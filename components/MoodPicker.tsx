@@ -1,10 +1,9 @@
 'use client';
 // Nov 28: a way in on a night he doesn't feel like learning. On Home, "How are you feeling?":
-// - 😴 Tired → Story mode: the next piece of the sugya as a scene (read it or hear it), ending on the open question;
-//   "Now let's see how the Gemara says it" opens the text right there.
+// - 😴 Tired → a story of Chazal (below).
 // - 🌀 Distracted → a sharp Torah question (a riddle, a logic puzzle on a din, a sevara, a paradox) from anywhere in
 //   Torah, not his last place; answer it, the chavrusa answers back, and that's the night (it counts). Another one any time.
-// - 🔥 Curious → straight back to his place.  🧠 Get me thinking → a sharp question that isn't Torah.  ⏱ Just N min → the five-minute promise.
+// - 🔥 Curious → Surprise me, or From the Gemara to today (below).  🧠 Get me thinking → a sharp question that isn't Torah.  ⏱ Just N min → the five-minute promise.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
@@ -25,39 +24,99 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function Story({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt: (ref: string, line: number) => void; onClose: () => void }) {
-  const [d, setD] = useState<{ story: string; line: number } | null>(null);
-  const [err, setErr] = useState('');
-  const [tick, setTick] = useState(0);
+// Nov 28 (later): 😴 Tired → a story of Chazal: a real aggadeta, retold from its text (fetched from Sefaria), to read or
+// hear with eyes closed; Another story; Open it inside. It counts as tonight.
+const SEEN_C = 'chavrusa-chazal-seen', SEEN_S = 'chavrusa-surprise-seen';
+const seenOf = (k: string): string[] => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const addSeen = (k: string, t: string) => { try { localStorage.setItem(k, JSON.stringify([...seenOf(k), t].slice(-30))); } catch { /* */ } };
+function useHear() {
   const [playing, setPlaying] = useState<'no' | 'wait' | 'yes'>('no');
   const audio = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => {
-    setErr(''); setD(null);
-    fetch(`/api/hook?kind=story&ref=${encodeURIComponent(cont.ref ?? '')}&line=${cont.line ?? 1}`).then((r) => r.json())
-      .then((x) => (x.story ? setD(x) : setErr(x.error || 'The story couldn’t be told just now.'))).catch(() => setErr('The story couldn’t be told just now.'));
-  }, [cont.ref, cont.line, tick]);
   useEffect(() => () => { audio.current?.pause(); }, []);
-  const hear = async () => {
-    if (playing === 'yes') { audio.current?.pause(); setPlaying('no'); return; }
-    if (!d) return;
+  const stop = () => { audio.current?.pause(); setPlaying('no'); };
+  const hear = async (text: string) => {
+    if (playing === 'yes') { stop(); return; }
     setPlaying('wait');
     try {
-      const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: d.story }) });
+      const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
       if (!r.ok) throw new Error();
       const a = new Audio(URL.createObjectURL(await r.blob())); audio.current = a;
       a.onended = () => setPlaying('no'); await a.play(); setPlaying('yes');
     } catch { setPlaying('no'); }
   };
+  return { playing, hear, stop };
+}
+function ChazalStory({ onOpenAt, onClose }: { onOpenAt: (ref: string, line: number) => void; onClose: () => void }) {
+  const [d, setD] = useState<{ title: string; ref: string; story: string; line: number } | null>(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  const { playing, hear, stop } = useHear();
+  useEffect(() => {
+    setErr(''); setD(null); stop();
+    fetch(`/api/hook?kind=chazal&seen=${encodeURIComponent(seenOf(SEEN_C).slice(-12).join(' | '))}`).then((r) => r.json())
+      .then((x) => { if (!x.story) { setErr(x.error || 'A story couldn’t be found just now.'); return; } setD(x); addSeen(SEEN_C, x.title); markLearned(); })
+      .catch(() => setErr('A story couldn’t be found just now.'));
+  }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Sheet title={`Story mode · ${spellName(cont.ref ?? '')}`} onClose={onClose}>
+    <Sheet title="A story of Chazal" onClose={onClose}>
       {err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></p>
-        : !d ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Setting the scene…</p>
+        : !d ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Finding a story…</p>
         : <>
-          <button className="hk-hear" onClick={hear} disabled={playing === 'wait'}>{playing === 'yes' ? '■ Stop' : playing === 'wait' ? 'Getting the voice…' : '🔊 Hear it, eyes closed'}</button>
+          <h3 className="hk-title" dir="auto">{d.title}<small> · {spellName(d.ref)}</small></h3>
+          <button className="hk-hear" onClick={() => void hear(d.story)} disabled={playing === 'wait'}>{playing === 'yes' ? '■ Stop' : playing === 'wait' ? 'Getting the voice…' : '🔊 Hear it, eyes closed'}</button>
           <div className="hk-story" dir="auto">{d.story.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
-          <button className="hk-go" onClick={() => { audio.current?.pause(); onClose(); onOpenAt(cont.ref ?? '', d.line); }}>Now let’s see how the Gemara says it ›</button>
-          <div className="ai-note">Told by AI · AI makes mistakes · ask your rav</div>
+          <button className="hk-go" onClick={() => setTick((k) => k + 1)}>Another story</button>
+          <button className="hk-soft" onClick={() => { stop(); onClose(); onOpenAt(d.ref, d.line); }}>Open it inside ›</button>
+          <div className="ai-note">Retold by AI from the Gemara’s text · AI makes mistakes · ask your rav</div>
         </>}
+    </Sheet>
+  );
+}
+
+// Nov 28 (later): 🔥 Curious → two ways: 🎲 Surprise me (a famous sugya anywhere in Shas, opened with a hook, then take
+// me there) and 🔗 From the Gemara to today (the din where he is, traced through halacha to a modern case).
+function Curious({ cont, onOpenAt, onContinue, onClose }: { cont: ContinueInfo; onOpenAt: (ref: string, line: number) => void; onContinue: () => void; onClose: () => void }) {
+  const [way, setWay] = useState<'pick' | 'surprise' | 'today'>('pick');
+  const [sur, setSur] = useState<{ title: string; ref: string; hook: string; line: number } | null>(null);
+  const [tod, setTod] = useState<{ steps: { label: string; text: string }[]; line: number } | null>(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (way === 'surprise') {
+      setErr(''); setSur(null);
+      fetch(`/api/hook?kind=surprise&seen=${encodeURIComponent(seenOf(SEEN_S).slice(-12).join(' | '))}`).then((r) => r.json())
+        .then((x) => { if (!x.hook) { setErr(x.error || 'Couldn’t find one just now.'); return; } setSur(x); addSeen(SEEN_S, x.title); })
+        .catch(() => setErr('Couldn’t find one just now.'));
+    } else if (way === 'today') {
+      setErr(''); setTod(null);
+      fetch(`/api/hook?kind=today&ref=${encodeURIComponent(cont.ref ?? '')}&line=${cont.line ?? 1}`).then((r) => r.json())
+        .then((x) => (x.steps?.length ? setTod(x) : setErr(x.error || 'There’s no din to trace on this page. Try Surprise me.')))
+        .catch(() => setErr('It couldn’t be traced just now.'));
+    }
+  }, [way, tick, cont.ref, cont.line]);
+  const wait = (t: string) => <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> {t}</p>;
+  return (
+    <Sheet title={way === 'surprise' ? 'Surprise me' : way === 'today' ? 'From the Gemara to today' : 'Curious?'} onClose={onClose}>
+      {way === 'pick' ? (
+        <div className="hk-ways">
+          <button onClick={() => setWay('surprise')}><b>🎲 Surprise me</b><span>A famous sugya from somewhere in Shas, with a hook</span></button>
+          <button onClick={() => setWay('today')}><b>🔗 From the Gemara to today</b><span>Your sugya, {spellName(cont.ref ?? '')}, all the way to a case today</span></button>
+          <button className="hk-soft" onClick={() => { onClose(); onContinue(); }}>Just take me to my place</button>
+        </div>
+      ) : err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button> · <button className="linklike" onClick={() => setWay('pick')}>Back</button></p>
+      : way === 'surprise' ? (!sur ? wait('Searching Shas…') : <>
+          <h3 className="hk-title" dir="auto">{sur.title}<small> · {spellName(sur.ref)}</small></h3>
+          <div className="hk-story" dir="auto"><p>{sur.hook}</p></div>
+          <button className="hk-go" onClick={() => { onClose(); onOpenAt(sur.ref, sur.line); }}>Take me there ›</button>
+          <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
+          <div className="ai-note">Written by AI from the Gemara’s text · AI makes mistakes · ask your rav</div>
+        </>)
+      : (!tod ? wait('Tracing it through…') : <>
+          <ol className="hk-steps">{tod.steps.map((x, i) => <li key={i}><b>{x.label}</b><span dir="auto">{x.text}</span></li>)}</ol>
+          <p className="hk-rav">For practical halacha, ask your rav.</p>
+          <button className="hk-go" onClick={() => { onClose(); onOpenAt(cont.ref ?? '', tod.line); }}>See it in the Gemara ›</button>
+          <div className="ai-note">Written by AI · AI makes mistakes · ask your rav</div>
+        </>)}
     </Sheet>
   );
 }
@@ -165,7 +224,7 @@ function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () =>
 }
 
 export default function MoodPicker({ cont, onContinue, onOpenAt, fiveLen = 5, five = true }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; fiveLen?: number; five?: boolean }) {
-  const [open, setOpen] = useState<'story' | 'q' | 'sharp' | null>(null);
+  const [open, setOpen] = useState<'story' | 'q' | 'sharp' | 'curious' | null>(null);
   if (!cont?.ref || !onOpenAt) return null;
   return (
     <div className="mood">
@@ -173,11 +232,12 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, fiveLen = 5, fi
       <div className="mood-row">
         <button onClick={() => setOpen('story')}>😴 Tired</button>
         <button onClick={() => setOpen('q')}>🌀 Distracted</button>
-        <button onClick={onContinue}>🔥 Curious</button>
+        <button onClick={() => setOpen('curious')}>🔥 Curious</button>
         <button onClick={() => setOpen('sharp')}>🧠 Get me thinking</button>
         {five && <button onClick={() => { startFive(fiveLen); onContinue(); }}>⏱ Just {fiveLen} min</button>}
       </div>
-      {open === 'story' && <Story cont={cont} onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
+      {open === 'story' && <ChazalStory onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
+      {open === 'curious' && <Curious cont={cont} onOpenAt={onOpenAt} onContinue={onContinue} onClose={() => setOpen(null)} />}
       {open === 'q' && <OneQuestion cont={cont} onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
       {open === 'sharp' && <Sharp onContinue={onContinue} onClose={() => setOpen(null)} />}
     </div>

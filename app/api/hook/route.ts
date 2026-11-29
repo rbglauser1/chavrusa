@@ -46,11 +46,72 @@ const SHARP = `You are a sharp, friendly chavrusa warming up the learner's mind 
 Reply with JSON only: {"q": "the question", "kind": "riddle|logic|dilemma|estimate|paradox"}`;
 const SHARP_REPLY = `You are a sharp, friendly chavrusa. The learner answered a thinking question (not about Torah). In 2 to 4 short sentences: say honestly how close he got and what was sharp in his thinking, give the answer or the key insight clearly, and end with one short line that turns him toward tonight's learning ("Now bring that sharpness to the Gemara."). Clean, warm, no lecturing.`;
 
+// Nov 28 (later): Tired → a story of Chazal; Curious → Surprise me (a famous sugya) or From the Gemara to today.
+// The story and the sugya are first picked, then the real text is fetched from Sefaria and the story or the opening is
+// written from it (not from memory), with the line it starts on, so "open it inside" lands there.
+const PICK_STORY = `Pick ONE well-known story of Chazal in the Talmud Bavli (an aggadeta) that is good for a tired learner at night: warm, moving or wondrous, with a lesson (for example Choni HaMe'agel, Hillel on the roof, Rabbi Akiva and the rock, Nachum Ish Gamzu, the oven of Achnai's heavenly voice, Rabbi Chanina ben Dosa's vinegar). Vary widely. Give the exact Sefaria reference of the amud where it begins, in Sefaria's English spelling (e.g. "Taanit 23a", "Yoma 35b", "Berakhot 61b").
+Reply with JSON only: {"title": "a short title", "ref": "Tractate 23a"}`;
+const TELL_STORY = `You are a warm chavrusa telling a tired learner a story of Chazal at night. The story named below is in this text. Retell it faithfully, from the text in front of you (and Rashi's plain meaning): 170 to 260 words, warm and vivid, easy to listen to, in the order it happens. Do not add events, dialogue or details that are not in the text (a few connecting words are fine). End with one short line of what Chazal teach through it. If the story is not in this text, reply {"story": ""}.
+Reply with JSON only: {"story": "…", "line": the number of the line where the story begins}`;
+const PICK_SUGYA = `Pick ONE famous, fascinating sugya from anywhere in the Talmud Bavli that a curious learner would love to discover (for example the oven of Achnai, two people with one canteen in the desert, the ox that gores, found objects, the lost tallis, the burning barrel, the ladder to the roof). Vary widely across Shas. Give the exact Sefaria reference of the amud where it begins, in Sefaria's English spelling (e.g. "Bava Metzia 59b").
+Reply with JSON only: {"title": "a short title", "ref": "Tractate 59b"}`;
+const HOOK_SUGYA = `You are a sharp, friendly chavrusa. The sugya named below begins in this text. In 2 to 4 sentences, open it with a hook that makes a curious learner want to go look: the case, what's surprising or at stake, and the question it raises. Do not give the resolution. Only what the text says. If the sugya isn't in this text, reply {"hook": ""}.
+Reply with JSON only: {"hook": "…", "line": the number of the line where it begins}`;
+const TO_TODAY = `You are a sharp chavrusa. Trace the din in these lines (starting at the marked line; if they have no din, the nearest one in this text) to today, in three short steps, each one to three sentences:
+1. "In the Gemara": the din and its reason, plainly.
+2. "In halacha": where it is paskened (the Rambam, the Shulchan Aruch), only where you are sure of it; otherwise say how the Rishonim take it, without a siman.
+3. "Today": a modern case it bears on (electricity, phones, cars, online shopping, a found item today…). Name a posek's view only if you are certain of it; otherwise put it as the question the poskim ask.
+Never invent a source or a ruling. If there is no din anywhere in this text, reply {"steps": []}.
+Reply with JSON only: {"steps": [{"label": "In the Gemara", "text": "…"}, {"label": "In halacha", "text": "…"}, {"label": "Today", "text": "…"}], "line": the line of the din}`;
+async function whole(ref: string) {
+  await needCredit();
+  const s = await getText(ref, await approvedList());
+  if (!s.verdict.allowed || !s.he.length) return null;
+  const clip = (t: string, k: number) => (t.length > k ? `${t.slice(0, k)}…` : t);
+  return { ref: s.ref, text: s.he.map((he, i) => `[${i + 1}] ${clip(stripNikud(he), 600)}${s.en[i] ? `\n    ${clip(s.en[i], 600)}` : ''}`).join('\n') };
+}
+async function pickAndWrite(pick: string, write: string, field: 'story' | 'hook', seen: string, tone: string, kind: string) {
+  for (let tries = 0; tries < 2; tries++) {
+    const p = await ask(pick, `Pick one.${seen ? ` Not one of these: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, `${kind}-pick`);
+    const ref = String(p.ref ?? '').trim(), title = String(p.title ?? '').trim();
+    if (!/^[A-Z][A-Za-z' ]+ \d+[ab]$/.test(ref)) continue;
+    const w = await whole(ref).catch(() => null);
+    if (!w) continue;
+    const j = await ask(write + tone, `${title} (${w.ref})\n\n${w.text.slice(0, 24000)}`, kind);
+    const out = String(j[field] ?? '').trim();
+    if (out.length > 60) return { title, ref: w.ref, [field]: out, line: Number(j.line) || 1 };
+    seen = `${seen} | ${title}`;
+  }
+  return null;
+}
+
 // GET ?kind=story|question&ref=Kiddushin 9b&line=3
 export async function GET(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get('kind');
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').replace(/:\d+$/, '');
   const n = Math.max(1, Number(req.nextUrl.searchParams.get('line') ?? 1) || 1);
+  if (kind === 'chazal' || kind === 'surprise') {
+    try {
+      const t = await toneNow();
+      const tone = t.custom ? `\n\n${customBlock(t.custom, kind === 'chazal' ? 'the story' : 'the opening')}` : '';
+      const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
+      const out = kind === 'chazal' ? await pickAndWrite(PICK_STORY, TELL_STORY, 'story', seen, tone, 'hook-chazal') : await pickAndWrite(PICK_SUGYA, HOOK_SUGYA, 'hook', seen, tone, 'hook-surprise');
+      return out ? NextResponse.json(out) : NextResponse.json({ error: 'Couldn’t find one just now. Try again.' }, { status: 500 });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
+  if (kind === 'today') {
+    const r0 = String(req.nextUrl.searchParams.get('ref') ?? '').replace(/:\d+$/, ''), n0 = Math.max(1, Number(req.nextUrl.searchParams.get('line') ?? 1) || 1);
+    if (!r0 || / on /i.test(r0) || /^Mine /.test(r0)) return NextResponse.json({ error: 'Nothing to trace here.' }, { status: 400 });
+    try {
+      const out = await keep('hook-today-v1', `${r0}:${n0}`, async () => {
+        const w = await whole(r0); if (!w) return { steps: [] as { label: string; text: string }[], line: n0 };
+        const j = await ask(TO_TODAY, `${w.ref}, starting at line ${n0}\n\n${w.text.slice(0, 24000)}`, 'hook-today');
+        const steps = (Array.isArray(j.steps) ? j.steps : []).map((x: { label?: unknown; text?: unknown }) => ({ label: String(x?.label ?? ''), text: String(x?.text ?? '') })).filter((x: { text: string }) => x.text.length > 10);
+        return { steps, line: Number(j.line) || n0 };
+      }, (x) => !x.steps.length);
+      return NextResponse.json(out);
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (kind === 'sharp') {
     try {
       await needCredit();
@@ -62,7 +123,7 @@ export async function GET(req: NextRequest) {
       return q.length > 15 ? NextResponse.json({ q }) : NextResponse.json({ error: 'The question didn’t come back. Try again.' }, { status: 500 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
-  if ((kind !== 'story' && kind !== 'question') || (kind === 'story' && (!ref || / on /i.test(ref) || /^Mine /.test(ref)))) return NextResponse.json({ error: 'Nothing to do here.' }, { status: 400 });
+  if ((kind !== 'story' && kind !== 'question' && kind !== 'today') || (kind === 'story' && (!ref || / on /i.test(ref) || /^Mine /.test(ref)))) return NextResponse.json({ error: 'Nothing to do here.' }, { status: 400 });
   try {
     const t = await toneNow();
     const tone = t.custom ? `\n\n${customBlock(t.custom, kind === 'story' ? 'the story' : 'the question')}` : '';

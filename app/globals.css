@@ -4002,3 +4002,15 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 .mood-row:has(> button:nth-child(3):last-child) button { padding: 8px 4px; font-size: 13.5px; }
 /* Nov 28: five buttons (Just N min on): the last one across the row */
 .mood-row > button:nth-child(5):last-child { grid-column: 1 / -1; }
+.hk-title { margin: 2px 0 8px; font: 600 20px/1.3 'Source Serif 4', var(--f-body, Georgia, serif); }
+.hk-title small { font: 500 13px var(--f-ui); color: var(--soft); }
+.hk-ways { display: flex; flex-direction: column; gap: 10px; }
+.hk-ways > button:not(.hk-soft) { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--accent) 6%, var(--surface, #fff)); color: var(--ink); text-align: start; }
+.hk-ways b { font: 600 16px var(--f-ui); }
+.hk-ways span { font: 13.5px var(--f-ui); color: var(--soft); }
+.hk-steps { margin: 4px 0 8px; padding: 0; list-style: none; counter-reset: s; }
+.hk-steps li { position: relative; margin: 0 0 12px; padding-inline-start: 34px; }
+.hk-steps li::before { counter-increment: s; content: counter(s); position: absolute; inset-inline-start: 0; top: 1px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font: 700 12px var(--f-ui); }
+.hk-steps b { display: block; font: 700 12px var(--f-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.hk-steps span { font: 16.5px/1.55 'Source Serif 4', var(--f-body, Georgia, serif); }
+.hk-rav { margin: 0 0 6px; font: italic 13.5px var(--f-ui); color: var(--soft); }
