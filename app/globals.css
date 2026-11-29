@@ -4076,3 +4076,35 @@ body:has(.tt) :is(.st-study-footer, .st-full-ctl, .daf-dock) { visibility: hidde
 :is(.tt-play, .hk-hear) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .tt-play .ic { color: var(--accent); }
 .tt-play.on .ic { color: currentColor; }
+
+/* Nov 29: the sugya chart, Simple: a flowchart (topic box, kashya ovals, answer boxes, joined by lines) */
+.sch-mode { display: inline-flex; margin-inline-start: auto; margin-inline-end: 8px; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.sch-mode button { padding: 5px 12px; border: 0; background: transparent; color: var(--soft); font: 600 12.5px var(--f-ui); }
+.sch-mode button.on { background: var(--accent); color: #fff; }
+.sfc { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 8px 6px 24px; }
+.sfc-topic { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.sfc-step { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.sfc-link { position: relative; width: 2px; height: 22px; background: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
+.sfc-link::after { content: ''; position: absolute; left: -4px; bottom: -1px; border: 5px solid transparent; border-top-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); border-bottom: 0; }
+.sfc-node { max-width: min(86%, 380px); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 16px; border: 1.5px solid var(--rule); background: var(--surface, #fff); color: var(--ink); font: 15px/1.35 var(--f-ui); text-align: center; }
+.sfc-node b { font: 700 10.5px var(--f-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--soft); }
+.sfc-node.box { border-radius: 10px; }
+.sfc-node.oval { border-radius: 999px; padding: 10px 22px; }
+.sfc-node.top { border: 0; background: var(--accent); color: #fff; font: 600 16px var(--f-ui); border-radius: 12px; padding: 11px 18px; }
+.sfc-node.ask { border-color: #c98a2b; background: #fdf6ea; }
+.sfc-node.ask b { color: #a86a14; }
+.sfc-node.ans { border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); background: color-mix(in srgb, var(--accent) 6%, var(--surface, #fff)); }
+.sfc-node.ans b { color: var(--accent); }
+.sfc-node.rej { border-style: dashed; color: var(--soft); }
+
+.sfc-node.split { border-color: #7a5ea8; background: #f5f1fb; }
+.sfc-node.split b { color: #6a4c98; }
+.sfc-node.end { border: 3px double #3d7a55; background: #eef7f1; }
+.sfc-node.end b { color: #2f6b47; }
+.sfc-node.me { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.sfc-topic:not(.here) { opacity: .82; }
+[data-paper='night'] .sfc-node.ask { background: #2b2416; } [data-paper='night'] .sfc-node.split { background: #241f2e; } [data-paper='night'] .sfc-node.end { background: #172a20; }
+.sfc-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.sfc-key .k { padding: 3px 10px; border: 1.5px solid var(--rule); font: 600 11px var(--f-ui); color: var(--soft); }
+.sfc-key .oval { border-radius: 999px; } .sfc-key .box { border-radius: 6px; }
+.sfc-key .ask { border-color: #c98a2b; } .sfc-key .ans { border-color: var(--accent); } .sfc-key .rej { border-style: dashed; } .sfc-key .end { border: 3px double #3d7a55; }

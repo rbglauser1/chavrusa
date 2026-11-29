@@ -44,6 +44,12 @@ export const MARK: Record<string, string> = {
 export const TONE: Record<string, 'ask' | 'ans' | 'base'> = { Question: 'ask', Rejection: 'ask', Dispute: 'ask', Rebuke: 'ask', Answer: 'ans', Proof: 'ans', Conclusion: 'ans', Ruling: 'ans', Comfort: 'ans', Song: 'ans', Prayer: 'ans' };
 export const INSIDE = new Set(['Answer', 'Rejection', 'Proof']); // these answer the step before them
 
+export type SimpleNode = { kind: string; text: string; line: number };
+export type SimpleChart = { topics: { title: string; line: number; nodes: SimpleNode[] }[] };
+const simpleKept = new Map<string, SimpleChart>();
+const SHAPE: Record<string, string> = { kashya: 'oval ask', answer: 'box ans', rejected: 'box rej', proof: 'box ans', says: 'box', machlokes: 'oval split', halacha: 'box end' };
+const TAG: Record<string, string> = { kashya: 'Kashya', answer: 'Answer', rejected: 'Pushed off', proof: 'Proof', says: '', machlokes: 'Machlokes', halacha: 'Halacha' };
+
 export default function SugyaChart({ refText, title, here, total, onGo, onClose }: {
   refText: string; title: string; here: number; total: number; onGo: (line: number) => void; onClose: () => void;
 }) {
@@ -51,6 +57,19 @@ export default function SugyaChart({ refText, title, here, total, onGo, onClose 
   const [err, setErr] = useState(false);
   const [tick, setTick] = useState(0);
   const [bigOpen, setBigOpen] = useState(false);
+  // Nov 29: Simple: a short flowchart (topic box on top, kashya in an oval, answers in boxes, joined by lines). Kept.
+  const [simple, setSimple] = useState<boolean>(() => { try { return localStorage.getItem('chavrusa-chart-simple') === '1'; } catch { return false; } });
+  const pickSimple = (v: boolean) => { setSimple(v); try { localStorage.setItem('chavrusa-chart-simple', v ? '1' : '0'); } catch { /* */ } };
+  const [flow, setFlow] = useState<SimpleChart | null>(simpleKept.get(refText) ?? null);
+  const [flowErr, setFlowErr] = useState('');
+  useEffect(() => {
+    if (!simple || !data || simpleKept.has(refText)) { if (simpleKept.has(refText)) setFlow(simpleKept.get(refText)!); return; }
+    let gone = false; setFlowErr('');
+    fetch('/api/map/simple', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, chart: data }) })
+      .then((r) => r.json()).then((d) => { if (gone) return; if (d.topics?.length) { simpleKept.set(refText, d); setFlow(d); } else setFlowErr(d.error || 'It couldn’t be drawn just now.'); })
+      .catch(() => { if (!gone) setFlowErr('It couldn’t be drawn just now.'); });
+    return () => { gone = true; };
+  }, [simple, data, refText, tick]);
   useEffect(() => {
     let gone = false;
     if (!chartKept.has(refText)) { setData(null); setErr(false); }
@@ -78,11 +97,37 @@ export default function SugyaChart({ refText, title, here, total, onGo, onClose 
       <div ref={sheet} className="sch" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sch-head">
           <span className="sch-title">{title}<small>{refText} · line {Math.min(here, total)} of {total}</small></span>
+          <span className="sch-mode" role="tablist"><button className={simple ? 'on' : ''} onClick={() => pickSimple(true)}>Simple</button><button className={!simple ? 'on' : ''} onClick={() => pickSimple(false)}>Full</button></span>
           <button className="sch-x" onClick={onClose} aria-label="Close">×</button>
         </div>
         {!data && !err && <div className="muted sch-wait"><span className="wait-dots"><span /><span /><span /></span> Drawing the chart… (the first time on this {/\d[ab]$/.test(refText) ? 'amud' : 'perek'} takes a moment)</div>}
         {err && <div className="muted sch-wait">The chart couldn’t be made just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>}
-        {data && (
+        {data && simple && (
+          !flow ? <div className="muted sch-wait">{flowErr ? <>{flowErr} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></> : <><span className="wait-dots"><span /><span /><span /></span> Drawing the simple chart…</>}</div>
+          : <div className="sfc">
+            {flow.topics.map((t, ti) => {
+              const start = Math.min(t.line, ...t.nodes.map((x) => x.line));
+              const nextStart = flow.topics[ti + 1] ? Math.min(flow.topics[ti + 1].line, ...flow.topics[ti + 1].nodes.map((x) => x.line)) : Infinity;
+              const hereTopic = here >= start && here < nextStart;
+              const atNode = hereTopic ? t.nodes.reduce((k, x, i) => (x.line <= here ? i : k), -1) : -1;
+              return (
+                <section key={ti} className={`sfc-topic${hereTopic ? ' here' : ''}`}>
+                  {t.title && <button className="sfc-node box top" onClick={() => onGo(start)}>{t.title}</button>}
+                  {t.nodes.map((x, i) => (
+                    <div key={i} className="sfc-step">
+                      <span className="sfc-link" aria-hidden="true" />
+                      <button className={`sfc-node ${SHAPE[x.kind] ?? 'box'}${i === atNode ? ' me' : ''}`} onClick={() => onGo(x.line)}>
+                        {TAG[x.kind] && <b>{TAG[x.kind]}</b>}<span>{x.text}</span>
+                      </button>
+                    </div>
+                  ))}
+                </section>
+              );
+            })}
+            <div className="sfc-key" aria-hidden="true"><span className="k oval ask">Kashya</span><span className="k box ans">Answer</span><span className="k box rej">Pushed off</span><span className="k box end">Halacha</span></div>
+          </div>
+        )}
+        {data && !simple && (
           <>
             {data.topics.length > 1 && (
               <div className="sch-strip" role="list">
