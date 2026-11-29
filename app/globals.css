@@ -3997,3 +3997,6 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 .hk-msg { font: 15px var(--f-ui); }
 .hk .ai-note { margin-top: 10px; }
 @keyframes hk-up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Nov 28: three feelings (Just N min turned off) sit in one even row, no gap */
+.mood-row:has(> button:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mood-row:has(> button:nth-child(3):last-child) button { padding: 8px 4px; font-size: 13.5px; }
