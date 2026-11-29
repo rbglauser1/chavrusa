@@ -98,6 +98,15 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   const [approvable, setApprovable] = useState<{ work: string; ref: string } | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [showRecent, setShowRecent] = useState(false);
+  // Nov 28: one card, 📅 Today's learning, that opens to Daf Yomi, Amud Yomi, Oraysa, Mishnah Yomis and the parsha.
+  const [showToday, setShowToday] = useState(false);
+  const [today, setToday] = useState<{ id: string; title: string; display: string; ref: string; focus?: number; note?: string }[] | null>(null);
+  useEffect(() => {
+    if (!showToday || today) return;
+    const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    fetch(`/api/today?d=${iso}`).then((r) => r.json()).then((d) => setToday(d.items ?? [])).catch(() => setToday([]));
+  }, [showToday, today]);
+  useBackLayer(shown && showToday, () => setShowToday(false));
   const [showMine, setShowMine] = useState(false); // Nov 16: "My seforim" is one card; it opens your own texts
   useEffect(() => { setRecent(loadRecent()); }, [path, book]);
   const nice = useMineTitles(recent.some((r) => /^Mine /.test(r.ref)));
@@ -191,8 +200,32 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           )}
         </div>
       )}
+      {!book && !path.length && !showMine && !showRecent && (
+        <div className="lib-recent">
+          {!showToday ? (
+            <button className="lib-item category" onClick={() => setShowToday(true)}>
+              <span className="en">📅 Today’s learning</span>
+              <span className="muted lib-sub">Daf Yomi · Amud Yomi · Oraysa · Mishnah · Parsha</span>
+              <span className="chev" aria-hidden="true">›</span>
+            </button>
+          ) : (
+            <>
+              <div className="lib-recent-head"><button className="linklike" onClick={() => setShowToday(false)}>‹ Today’s learning</button></div>
+              {today === null ? <div className="muted lib-hint">Looking up today…</div>
+                : !today.length ? <div className="muted lib-hint">Couldn’t look up today’s learning just now.</div>
+                : today.map((x) => (
+                  <button key={x.id} className="lib-item book lib-today" disabled={busy} onClick={() => open(x.ref, x.focus)}>
+                    <span className="en">{x.title}</span>
+                    <span className="lib-today-v">{spellName(x.display)}</span>
+                  </button>
+                ))}
+              {today?.some((x) => x.note) && <div className="muted lib-hint">{today.find((x) => x.note)?.note}</div>}
+            </>
+          )}
+        </div>
+      )}
       {/* Nov 16: one "Recent" card; it opens your last 8 places */}
-      {!book && !path.length && !showMine && recent.length > 0 && (
+      {!book && !path.length && !showMine && !showToday && recent.length > 0 && (
         <div className="lib-recent">
           {!showRecent ? (
             <button className="lib-item category" onClick={() => setShowRecent(true)}>
