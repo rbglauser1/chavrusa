@@ -108,9 +108,25 @@ async function makeWeave(ref: string, n: number, awake = false, custom: string |
   const ask = `${s.ref}, line ${n}\n\n${context(s.he, s.en, n)}\n\nThe phrases of line ${n}:\n${list.map((p, i) => `(${i + 1}) ${stripNikud(p.he)}${p.en ? `  —  ${p.en}` : ''}`).join('\n')}${together && iyun ? await meforshim(ref, n) : ''}`;
   // Nov 19: his own tone is said again at the end of the request, where it weighs most.
   const askT = `${ask}${toneTail({ awake, custom })}`;
-  const r = await runKept({ lang: true, model: model.id, system: `${PROMPT}\n\n${custom ? '' : `${styleForChat(st)}\n\n`}${SCOPE}${custom ? `\n\n${customBlock(custom, 'these notes (and anything before the text, and the questions)')}` : awake ? `\n\n${AWAKE}\nThis tone comes last and wins over any quieter tone asked for above; the content and accuracy rules above still hold.` : ''}${iyun ? `\n\n${IYUN_NOTES}` : ''}${together ? `\n\n${TOGETHER(iyun, awake, !!custom)}` : ''}`, history: [{ role: 'user', content: askT }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: together ? 14000 : 6000 });
+  const r = await runKept({ lang: true, model: model.id, system: `${PROMPT}\n\n${custom ? '' : `${styleForChat(st)}\n\n`}${SCOPE}${custom ? `\n\n${customBlock(custom, 'these notes (and anything before the text, and the questions)')}` : awake ? `\n\n${AWAKE}\nThis tone comes last and wins over any quieter tone asked for above; the content and accuracy rules above still hold.` : ''}${iyun ? `\n\n${IYUN_NOTES}` : ''}${together ? `\n\n${TOGETHER(iyun, awake, !!custom)}` : ''}`, history: [{ role: 'user', content: askT }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: together ? 14000 : custom ? 11000 : 8000 }); // Nov 29: more room (a long Mishnah line in his own tone ran out at 6000 and the JSON broke)
   await logCost({ sessionId: null, kind: 'weave', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
-  const j = (() => { try { return parseAiJson<{ phrases?: { en?: string; note?: string; ask?: string; hint?: string; deep?: string; before?: { kind?: string; text?: string } }[] }>(r.text, '{'); } catch { return null; } })();
+  type Raw = { en?: string; note?: string; ask?: string; hint?: string; deep?: string; before?: { kind?: string; text?: string } };
+  // Nov 29: a reply cut off before its end still gives the phrases it finished (each a whole {…} in the list).
+  const salvage = (t: string): { phrases: Raw[] } | null => {
+    const at = t.indexOf('"phrases"'); if (at < 0) return null;
+    const body = t.slice(t.indexOf('[', at) + 1);
+    const out: Raw[] = []; let depth = 0, start = -1, inStr = false, esc = false;
+    for (let i = 0; i < body.length; i++) {
+      const c = body[i];
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === '{') { if (depth === 0) start = i; depth++; }
+      else if (c === '}') { depth--; if (depth === 0 && start >= 0) { try { out.push(parseAiJson<Raw>(body.slice(start, i + 1), '{')); } catch { /* skip */ } start = -1; } }
+      else if (c === ']' && depth === 0) break;
+    }
+    return out.length ? { phrases: out } : null;
+  };
+  const j = (() => { try { return parseAiJson<{ phrases?: Raw[] }>(r.text, '{'); } catch { return salvage(r.text); } })();
   const out = j?.phrases ?? [];
   if (!out.length) throw new Error('The learning did not come back in the right form.');
   const phrases: Phrase[] = list.map((p, i) => {

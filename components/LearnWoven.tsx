@@ -174,6 +174,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
   };
   const [n, setN] = useState(Math.min(Math.max(1, start), total));
   const [data, setData] = useState<{ n: number; phrases: Phrase[] } | null>(null);
+  const [why, setWhy] = useState(''); // Nov 29: the reason it failed, shown (credit, a sefer not approved…)
   const [err, setErr] = useState(false);
   const [shown, setShown] = useState(1); // how many phrases of this line are out
   const [tick, setTick] = useState(0);
@@ -222,7 +223,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
     if (done) return;
     let gone = false;
     setData(null); setErr(false); setShown(1);
-    weave(refText, n).then((d) => { if (!gone) setData({ n, phrases: d.phrases }); }).catch(() => { if (!gone) setErr(true); });
+    weave(refText, n).then((d) => { if (!gone) setData({ n, phrases: d.phrases }); }).catch((e) => { if (!gone) { setErr(true); setWhy(String((e as Error)?.message ?? '')); } });
     if (n < total) void weave(refText, n + 1).catch(() => {}); // the next line, ready ahead of time
     return () => { gone = true; };
   }, [refText, n, tick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -551,7 +552,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
                   {onNext && <button className="lw-next" onClick={onNext}>On to the next ›</button>}
                 </div>
               ) : err ? (
-                <div className="muted">It couldn’t be prepared just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
+                <div className="muted">It couldn’t be prepared just now{why && why !== 'none' && !/right form|fetch|network|load/i.test(why) ? ` (${why})` : ''}. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
               ) : !phrases.length || !cur ? (
                 <div className="muted"><span className="wait-dots"><span /><span /><span /></span> Preparing line {n}…</div>
               ) : <>{n === 1 && shown === 1 && <Preview refText={refText} />}{topicChip}{lost && <LostBox refText={refText} n={n} onClose={() => setLost(false)} />}{shown === 1 && <QuestionBack refText={refText} n={n} />}<FlowTag refText={refText} n={n} />{renderStep(cur, shown - 1)}{lineEnd}</>}
@@ -627,7 +628,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
               {onNext && <button className="lw-next" onClick={onNext}>On to the next ›</button>}
             </div>
           ) : err ? (
-            <div className="muted">It couldn’t be prepared just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
+            <div className="muted">It couldn’t be prepared just now{why && why !== 'none' && !/right form|fetch|network|load/i.test(why) ? ` (${why})` : ''}. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
           ) : !phrases.length || !bcur ? (
             <div className="muted"><span className="wait-dots"><span /><span /><span /></span> Preparing line {n}…</div>
           ) : <>{n === 1 && shown === 1 && <Preview refText={refText} />}{lost && <LostBox refText={refText} n={n} onClose={() => setLost(false)} />}{shown === 1 && <QuestionBack refText={refText} n={n} />}<FlowTag refText={refText} n={n} />{renderStep(bcur, shown - 1)}{lineEnd}</>}
@@ -663,7 +664,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
               {onNext && <button className="lw-next" onClick={onNext}>On to the next ›</button>}
             </div>
           ) : err ? (
-            <div className="muted">It couldn’t be prepared just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
+            <div className="muted">It couldn’t be prepared just now{why && why !== 'none' && !/right form|fetch|network|load/i.test(why) ? ` (${why})` : ''}. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
           ) : !phrases.length ? (
             <div className="muted"><span className="wait-dots"><span /><span /><span /></span> Preparing line {n}…</div>
           ) : <>{n === 1 && <Preview refText={refText} />}{lost && <LostBox refText={refText} n={n} onClose={() => setLost(false)} />}<QuestionBack refText={refText} n={n} /><FlowTag refText={refText} n={n} />{steps.slice(0, shown).map((st, idx) => renderStep(st, idx))}{lineEnd}</>}
@@ -718,7 +719,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
           <>
             <div className="lw-deck-stack" aria-hidden="true"><span /><span /></div>
             <article className={`lw-deck-card ${flip ? 'flipped' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-              {err ? <div className="muted lw-deck-pad">It couldn’t be prepared just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
+              {err ? <div className="muted lw-deck-pad">It couldn’t be prepared just now{why && why !== 'none' && !/right form|fetch|network|load/i.test(why) ? ` (${why})` : ''}. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
                 : !phrases.length ? <div className="muted lw-deck-pad"><span className="wait-dots"><span /><span /><span /></span> Preparing line {n}…</div>
                 : !flip ? (
                   <>
@@ -808,7 +809,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
             {onNext && <button className="lw-next" onClick={onNext}>On to the next ›</button>}
           </div>
         ) : err ? (
-          <div className="muted">It couldn’t be prepared just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
+          <div className="muted">It couldn’t be prepared just now{why && why !== 'none' && !/right form|fetch|network|load/i.test(why) ? ` (${why})` : ''}. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>
         ) : !phrases.length ? (
           <div className="muted"><span className="wait-dots"><span /><span /><span /></span> Preparing line {n}…</div>
         ) : <>{n === 1 && <Preview refText={refText} />}{lost && <LostBox refText={refText} n={n} onClose={() => setLost(false)} />}<QuestionBack refText={refText} n={n} /><FlowTag refText={refText} n={n} />{steps.slice(0, shown).map((st, idx) => renderStep(st, idx))}{lineEnd}</>}
