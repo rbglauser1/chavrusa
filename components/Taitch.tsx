@@ -178,7 +178,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
         <div className="tt-opts">
           <label>Translate</label><Seg<By> value={p.by} options={[['word', 'Word by word'], ['phrase', 'Phrase by phrase'], ['line', 'Line by line']]} onPick={(v) => set({ by: v })} />
           <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
-          {(p.src === 'simple' || p.by === 'word' || p.lang !== 'en') && <><label>Simple translation made by</label><Seg value={p.quick ? 'quick' : 'full'} options={[['full', 'Full (Sonnet)'], ['quick', 'Quick (Haiku)']]} onPick={(v) => set({ quick: v === 'quick' })} /></>}
+          {(p.src === 'simple' || p.by === 'word' || p.lang !== 'en') && <><label>Simple translation made by</label><Seg value={p.quick ? 'quick' : 'full'} options={[['full', 'Full (main model)'], ['quick', 'Quick (Haiku)']]} onPick={(v) => set({ quick: v === 'quick' })} /></>}
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
           <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
           <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['faster', 'Faster']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
