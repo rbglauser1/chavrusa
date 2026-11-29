@@ -120,7 +120,12 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
       const [pe, pa] = (cur.dataset.p ?? '').split(':').map(Number);
       if (pe && pa && (pe !== at.perek || pa !== at.pasuk)) {
         const pos = { book: start.book, perek: pe, pasuk: pa }; setAt(pos);
-        try { localStorage.setItem(PLACE, JSON.stringify({ ...pos, title, end, at: Date.now() })); } catch { /* */ }
+        try {
+          localStorage.setItem(PLACE, JSON.stringify({ ...pos, title, end, at: Date.now() }));
+          // Nov 29: Home's "Return to your learning" picks up Shnayim Mikra too, when it was the last thing learned.
+          localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'shnayim', ref: `${pos.book} ${pos.perek}:${pos.pasuk}`, heRef: '', line: pos.pasuk, title, pos, end, at: Date.now() }));
+          window.dispatchEvent(new Event('chavrusa-last'));
+        } catch { /* */ }
       }
     }
   };

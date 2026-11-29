@@ -528,6 +528,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const seenTimer = useRef<number | null>(null);
   const latest = useRef({ sid: sessionId, ref: src?.ref });
   latest.current = { sid: sessionId, ref: src?.ref };
+  // Nov 29: opening a text counts as being there, even before any scrolling (Home's "Return to your learning").
+  useEffect(() => {
+    if (!onSeen || !src || / on /i.test(src.ref) || /:\d+(-\d+)?$/.test(src.ref)) return;
+    const sid = sessionId, from = src.ref;
+    const t = window.setTimeout(() => { if (latest.current.sid === sid && latest.current.ref === from) onSeen(src.ref, src.heRef, src.focus ?? 1); }, 1500);
+    return () => window.clearTimeout(t);
+  }, [src?.ref, sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (seenTimer.current) window.clearTimeout(seenTimer.current); }, []);
   // Nov 18: back to the exact spot after the app was closed: the same AI boxes open, and the screen where it was.
   const spotDone = useRef<string | null>(null);

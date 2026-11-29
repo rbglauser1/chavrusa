@@ -507,6 +507,8 @@ export default function Home() {
 
   useEffect(() => { threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: 'smooth' }); }, [items, status]);
 
+  const [lastBump, setLastBump] = useState(0); // Nov 29: Shnayim Mikra (an overlay) moved the last place
+  useEffect(() => { const on = () => setLastBump((v) => v + 1); window.addEventListener('chavrusa-last', on); return () => window.removeEventListener('chavrusa-last', on); }, []);
   // The new main screen's "pick up where you left off": the last session's place (only when nothing is open yet).
   useEffect(() => {
     if (view !== 'home') return;
@@ -520,9 +522,10 @@ export default function Home() {
       // Nov 29: "Return to your learning" didn't follow him: the newest place he scrolled to anywhere (in any session)
       // wins over an older tap or message, so Home shows where he really was last.
       try {
-        const g = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { sid: string; ref: string; heRef: string; line: number; at: number } | null;
+        const g = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { kind?: string; sid: string; ref: string; heRef: string; line: number; at: number; title?: string; pos?: ShnayimPos; end?: ShnayimPos } | null;
         const lastMsg = Math.max(0, ...((d.messages ?? []) as { created_at?: string }[]).map((m) => Date.parse(m.created_at ?? '') || 0));
         const lastTap = Math.max(0, ...((d.sources ?? []) as SourceData[]).map((x) => x.tappedAt ?? 0));
+        if (g?.kind === 'shnayim' && g.pos && g.at > Math.max(lastMsg, lastTap)) { setContInfo({ ref: `Shnayim Mikra · ${g.title ?? g.pos.book}`, title: 'shnayim', line: g.pos.pasuk ? undefined : undefined }); return; }
         if (g?.sid && g.ref && g.at > Math.max(lastMsg, lastTap)) { setContInfo({ id: g.sid, title: sessions.find((x) => x.id === g.sid)?.title, heRef: g.heRef, ref: g.ref, line: g.line }); return; }
       } catch { /* optional */ }
       const pl = (seenFor(id, d) ?? d.place) as { ref: string; heRef: string; line: number } | null;
@@ -531,7 +534,7 @@ export default function Home() {
       setContInfo(main ? { id, title: row?.title, heRef: main.heRef, ref: main.ref, line: main.focus } : { id, title: row?.title ?? d.session?.title, when: row?.updated_at });
     }).catch(() => {});
     return () => { gone = true; };
-  }, [view, sessionId, sessions, sessionsLoaded]);
+  }, [view, sessionId, sessions, sessionsLoaded, lastBump]);
 
   function refreshSessions() {
     fetch('/api/sessions').then((r) => r.json()).then((d) => { if (Array.isArray(d)) { setSessions(d); setSessionsLoaded(true); } });
@@ -567,7 +570,7 @@ export default function Home() {
     try {
       const all = readSeen();
       all[id] = { ref, heRef, line, at: Date.now() };
-      localStorage.setItem('chavrusa_last', JSON.stringify({ sid: id, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
+      localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'sefer', sid: id, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
       const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
       localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
     } catch { /* optional */ }
@@ -1017,6 +1020,7 @@ export default function Home() {
     };
     const homeContinue = async () => {
       const c = contInfo;
+      if (c?.title === 'shnayim') { try { const x = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null'); if (x?.pos) { window.dispatchEvent(new CustomEvent('chavrusa-shnayim', { detail: { start: x.pos, end: x.end, title: x.title } })); return; } } catch { /* fall through */ } }
       if (c?.id && c.id !== sessionId) await openSession(c.id); // opens it on its place
       else if (c?.ref) {
         // Already open: bring that amud / perek to the front, at the line.
