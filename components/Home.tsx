@@ -58,6 +58,7 @@ export function Home(p: {
   talkOn: boolean;
   busy?: boolean;
   onAsk?: (text: string) => void | Promise<void>;
+  onOpenAt?: (ref: string, line: number) => void; // Nov 28: story mode / one question open the text at a line
   onReview?: () => void;
   extras?: ReactNode; // the optional cards (Settings → Extras): chazara, progress
   five?: boolean; // Nov 16: "Just 5 minutes" on Home

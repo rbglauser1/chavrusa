@@ -1036,6 +1036,7 @@ export default function Home() {
             onContinue={() => void homeContinue()}
             onReview={() => setSandReview(true)}
             onAsk={async text => { await resumeLearning(); setDiscussionRequested(true); spokeLast.current = false; void send(text); }}
+            onOpenAt={(ref, line) => { goLearn(); void openExact(ref, line); }}
             onLibrary={() => { goLearn(); openLibrary(); setTextTick((n) => n + 1); }} // keep the text area up once the Library has opened
             onRecent={() => { refreshSessions(); setView('recent'); }}
             onThemes={() => setView('themes')}
