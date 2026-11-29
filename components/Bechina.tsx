@@ -5,6 +5,7 @@
 // (right / partly / not yet, and what was missing). At the end: the score, what to go back to, and a note in the
 // Notebook if he wants. Opened from the reader's ⋯ menu and from Review (event 'chavrusa-bechina').
 import { useEffect, useState } from 'react';
+import DocView from './DocView';
 import { nextSection, prevSection } from '@/lib/refs';
 
 type BQ = { type: 'mc' | 'open'; on: 'gemara' | 'tosafos'; ref: string; line: number; dh?: string; q: string; options?: string[]; answer: number | string; why: string };
@@ -26,6 +27,51 @@ function amudim(base: string, span: Span): string[] {
   return out;
 }
 
+// Nov 28: the bechina as a page to read, print or share: a title, a line for the name and date, the questions numbered
+// (choices to circle; lines to write on), and the answers on a page of their own at the end (or left off).
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function bechinaDoc(qs: BQ[], o: { lang: 'en' | 'he'; level: string; tosafos: string }, label: string, key: boolean, whereOf: (x: BQ) => string): string {
+  const he = o.lang === 'he';
+  const T = he
+    ? { title: 'בחינה', name: 'שם', date: 'תאריך', key: 'תשובות', lv: { basic: 'בסיסי', standard: 'רגיל', iyun: 'עיון' } as Record<string, string>, tos: 'עם תוספות', src: 'מקור' }
+    : { title: 'Bechina', name: 'Name', date: 'Date', key: 'Answers', lv: { basic: 'Basic', standard: 'Standard', iyun: 'Iyun' } as Record<string, string>, tos: 'with Tosafos', src: 'Source' };
+  const letters = he ? ['א', 'ב', 'ג', 'ד', 'ה', 'ו'] : ['a', 'b', 'c', 'd', 'e', 'f'];
+  const qHtml = qs.map((x, k) => `<li class="q"><div class="qt">${esc(x.q)}</div>${x.type === 'mc' && x.options
+    ? `<ol class="opts">${x.options.map((op, j) => `<li><span class="ltr">${letters[j]}</span>${esc(op)}</li>`).join('')}</ol>`
+    : '<div class="lines"><span></span><span></span><span></span><span></span></div>'}</li>`).join('');
+  const kHtml = key ? `<section class="key"><h2>${T.key}</h2><ol>${qs.map((x) => `<li><b>${x.type === 'mc' && x.options && typeof x.answer === 'number' ? `${letters[x.answer]}. ${esc(x.options[x.answer] ?? '')}` : esc(String(x.answer))}</b>${x.why ? `<div class="why">${esc(x.why)}</div>` : ''}<div class="src">${T.src}: ${esc(whereOf(x))}</div></li>`).join('')}</ol></section>` : '';
+  return `<!doctype html><html lang="${he ? 'he' : 'en'}" dir="${he ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${T.title} · ${esc(label)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+body{margin:0;padding:28px 26px 40px;background:#fff;color:#1d2433;font:16px/1.55 'Source Serif 4','Frank Ruhl Libre',Georgia,serif;direction:${he ? 'rtl' : 'ltr'}}
+.page{max-width:720px;margin:0 auto}
+h1{margin:0;font:600 28px/1.2 'Source Serif 4','Frank Ruhl Libre',Georgia,serif;color:#2F5F9E}
+.sub{margin:4px 0 0;color:#5a6274;font-size:14.5px}
+.who{display:flex;gap:24px;margin:20px 0 22px;padding-bottom:14px;border-bottom:1.5px solid #2F5F9E;font-size:14px;color:#5a6274}
+.who span{flex:1;border-bottom:1px solid #b9c0cc;padding-bottom:2px}
+ol.qs{margin:0;padding-${he ? 'right' : 'left'}:24px}
+li.q{margin:0 0 20px;break-inside:avoid;page-break-inside:avoid}
+.qt{font-weight:600}
+ol.opts{list-style:none;margin:8px 0 0;padding:0}
+ol.opts li{display:flex;align-items:baseline;gap:10px;margin:5px 0}
+.ltr{display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;border:1.5px solid #8a93a3;border-radius:50%;font-size:12.5px;line-height:1}
+.lines span{display:block;height:28px;border-bottom:1px solid #c9ced8}
+.key{break-before:page;page-break-before:always;margin-top:40px}
+.key h2{font:600 22px 'Source Serif 4','Frank Ruhl Libre',Georgia,serif;color:#2F5F9E;border-bottom:1.5px solid #2F5F9E;padding-bottom:8px}
+.key li{margin:0 0 12px;break-inside:avoid}
+.why{color:#3a4252;font-size:15px}
+.src{color:#5a6274;font-size:13px}
+.foot{margin-top:30px;color:#8a93a3;font-size:12px;text-align:center}
+@media print{body{padding:0}@page{margin:16mm}}
+</style></head><body><div class="page">
+<h1>${T.title}</h1><p class="sub">${esc(label)}${o.tosafos !== 'none' ? ` · ${T.tos}` : ''} · ${T.lv[o.level] ?? o.level} · ${qs.length}</p>
+<div class="who"><span>${T.name}:</span><span>${T.date}:</span></div>
+<ol class="qs">${qHtml}</ol>${kHtml}
+<p class="foot">Chavrusa · written by AI · AI makes mistakes · ask your rav</p>
+</div></body></html>`;
+}
+
 export default function Bechina({ refText, onGo, onClose }: { refText: string; onGo: (ref: string, line: number) => void; onClose: () => void }) {
   const base = refText.replace(/:\d+(-\d+)?$/, '');
   const talmud = /\d+[ab]$/.test(base);
@@ -40,17 +86,19 @@ export default function Bechina({ refText, onGo, onClose }: { refText: string; o
   const [draft, setDraft] = useState('');
   const [grading, setGrading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [doc, setDoc] = useState(false); // Nov 28: the bechina as a page (print, share)
+  const [withKey, setWithKey] = useState(true);
   const refs = amudim(base, talmud ? o.span : 'amud');
   const label = refs.length > 1 ? `${refs[0]} – ${shortRef(refs[refs.length - 1])}` : refs[0];
   const set1 = <K extends keyof Opts>(k: K, v: Opts[K]) => setO((x) => { const n = { ...x, [k]: v }; try { localStorage.setItem(OPT_KEY, JSON.stringify(n)); } catch { /* optional */ } return n; });
 
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
 
-  const start = (which = set) => {
+  const start = (which = set, page = false) => {
     setStage('wait'); setErr(''); setMarks({}); setI(0); setDraft(''); setSaved(false); setSet(which);
     fetch('/api/bechina', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refs, tosafos: talmud ? o.tosafos : 'none', format: o.format, count: o.count, level: o.level, set: which, lang: o.lang }) })
       .then((r) => r.json()).then((d) => {
-        if (d.questions?.length) { setQs(d.questions); setStage('quiz'); } else { setErr(d.error || 'The bechina couldn’t be made just now.'); setStage('setup'); }
+        if (d.questions?.length) { setQs(d.questions); setStage('quiz'); if (page) setDoc(true); } else { setErr(d.error || 'The bechina couldn’t be made just now.'); setStage('setup'); }
       }).catch(() => { setErr('The bechina couldn’t be made just now.'); setStage('setup'); });
   };
   const q = qs[i];
@@ -94,7 +142,9 @@ export default function Bechina({ refText, onGo, onClose }: { refText: string; o
   return (
     <div className="smap-back" onClick={onClose}>
       <div className="smap bx" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Bechina">
-        <div className="smap-head"><span>Bechina · {label}</span><button className="smap-x" onClick={onClose} aria-label="Close">×</button></div>
+        <div className="smap-head"><span>Bechina · {label}</span>{qs.length > 0 && stage !== 'setup' && stage !== 'wait' && <button className="bx-page" onClick={() => setDoc(true)}>📄 As a page</button>}<button className="smap-x" onClick={onClose} aria-label="Close">×</button></div>
+        {doc && qs.length > 0 && <DocView title={`Bechina · ${label}`} html={bechinaDoc(qs, o, label, withKey, where)} onClose={() => setDoc(false)}
+          extra={<span className="bx-seg docv-seg"><span className="docv-l">Answers</span><button type="button" className={withKey ? 'on' : ''} onClick={() => setWithKey(true)}>At the end</button><button type="button" className={!withKey ? 'on' : ''} onClick={() => setWithKey(false)}>Leave off</button></span>} />}
 
         {stage === 'setup' && (
           <div className="bx-setup">
@@ -107,6 +157,7 @@ export default function Bechina({ refText, onGo, onClose }: { refText: string; o
             <p className="muted bx-small">{label}{talmud && o.tosafos !== 'none' ? ', with Tosafos' : ''}. Written answers are marked by the AI; you can answer by typing or with the keyboard’s mic.</p>
             {err && <p className="bx-err">{err}</p>}
             <button className="bx-go" onClick={() => start(1)}>Start the bechina</button>
+            <button className="bx-go ghost" onClick={() => start(1, true)}>📄 Make it as a page to print</button>
             {hist.length > 0 && <div className="bx-hist"><b>Your last bechinos</b>{hist.map((h, k) => <span key={k}>{h.label} · {h.pct}%</span>)}</div>}
           </div>
         )}
