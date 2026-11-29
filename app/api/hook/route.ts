@@ -21,10 +21,10 @@ const RULES = `Only what the text in front of you and the plain pshat (Rashi) sa
 const STORY = `You are a chavrusa, and the learner is tired tonight. Tell him the next piece of this sugya, starting at the line marked, as a short scene that draws him in: 130 to 200 words. Put him in the room: the case, who says what, and what is at stake. Plain, warm, vivid sentences; learning terms as a yeshiva learner says them. Stop at the moment the Gemara's question or challenge lands, and end on it as an open question: do not give the answer.
 ${RULES}
 Reply with JSON only: {"story": "…", "line": the number of the line where the Gemara's own words of that question or challenge are}`;
-const QUESTION = `You are a chavrusa, and the learner is distracted tonight: give him ONE question to think about, nothing more. From the lines starting at the one marked, pick the moment that makes the best real-life case, and put it as a short case from everyday life that anyone can answer in a sentence without having learned it ("You find a wallet with a name inside, in the street…"), then the question. At most 45 words, no Hebrew needed, and don't hint at the answer.
+const QUESTION = `You are a sharp, friendly chavrusa, and the learner is distracted tonight: give him ONE sharp Torah question that gets him thinking, the way a good riddle or puzzle does. It can be a Torah riddle ("How can a person… ?", "When is… ?"), a logic puzzle built on a din, a sharp sevara question ("Why should it matter whether…?"), a paradox in the sugya, or a case where both sides sound right. Build it from the lines starting at the one marked when they have a good one (then give that line); otherwise from anything in Torah a yeshiva learner knows (then line is null). It must be answerable by thinking, have a real answer or line of reasoning, and stay exact to the sources. At most 50 words. Don't hint at the answer.
 ${RULES}
-Reply with JSON only: {"q": "the case and the question", "line": the number of the line where the Gemara takes this up}`;
-const REPLY = `You are a chavrusa. The learner answered tonight's one question in a sentence. In 2 to 4 short sentences: react honestly and warmly (what is right in his instinct, what he is missing), then say which way the Gemara goes on it, or how it begins to deal with it, in one line, and end with a short hook to look inside. ${RULES}`;
+Reply with JSON only: {"q": "the question", "line": the line in this text where it is taken up, or null}`;
+const REPLY = `You are a sharp, friendly chavrusa. The learner answered a sharp Torah question in a sentence or two. In 2 to 4 short sentences: say honestly how close he got and what was sharp in his thinking, give the answer or the key sevara clearly, with its source in a word (the Gemara here, Rashi, a pasuk), and end with a short hook into tonight's learning. ${RULES}`;
 
 async function lines(ref: string, n: number) {
   await needCredit();
@@ -77,13 +77,14 @@ export async function GET(req: NextRequest) {
       }, (x) => !x.story);
       return NextResponse.json(out);
     }
-    const out = await keep(`hook-q-v1-${t.tag}`, `${ref}:${n}`, async () => {
-      const l = await lines(ref, n); if (!l) return { q: '', line: n };
-      const j = await ask(QUESTION + tone, `${l.ref}, starting at line ${l.from}\n\n${l.text.slice(0, 20000)}`, 'hook-question');
-      const q = String(j.q ?? '').trim();
-      if (q.length < 30) throw new Error('The question didn’t come back. Try again.');
-      return { q, line: Number(j.line) || l.from };
-    }, (x) => !x.q);
+    // Nov 28: a sharp Torah question, new each time (Another one), not the same one kept for the place.
+    const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
+    const l = await lines(ref, n);
+    if (!l) return NextResponse.json({ error: 'This text can’t be opened here.' }, { status: 400 });
+    const j = await ask(QUESTION + tone, `${l.ref}, starting at line ${l.from}\n\n${l.text.slice(0, 20000)}${seen ? `\n\nNot one of these, nor like them: ${seen}` : ''}\n(Random seed: ${Math.random().toString(36).slice(2, 8)})`, 'hook-question');
+    const q = String(j.q ?? '').trim();
+    if (q.length < 20) return NextResponse.json({ error: 'The question didn’t come back. Try again.' }, { status: 500 });
+    const out = { q, line: Number(j.line) || null };
     return NextResponse.json(out);
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
