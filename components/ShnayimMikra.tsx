@@ -95,6 +95,14 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
     window.setTimeout(() => box.current?.querySelector(`[data-p="${start.perek}:${start.pasuk}"]`)?.scrollIntoView({ block: 'start' }), 60);
   }, [perakim]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Nov 29: opening it counts as the last thing learned (Home's Return to your learning, and Recent), before any scrolling.
+  useEffect(() => {
+    try {
+      localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'shnayim', ref: `${start.book} ${start.perek}:${start.pasuk}`, heRef: '', line: start.pasuk, title, pos: start, end, at: Date.now() }));
+      addHistory({ key: `sm:${title ?? start.book}`, kind: 'shnayim', title: `Shnayim Mikra · ${title ?? start.book}`, ref: `${start.book} ${start.perek}:${start.pasuk}`, pos: start, end });
+      window.dispatchEvent(new Event('chavrusa-last'));
+    } catch { /* */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Auto-scroll: a steady glide at his speed; the next perek comes as he nears the end; any touch pauses it.
   useEffect(() => {
     if (!rolling) return;

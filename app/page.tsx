@@ -514,6 +514,12 @@ export default function Home() {
   useEffect(() => {
     if (view !== 'home') return;
     const id = sessionId ?? sessions[0]?.id;
+    // Nov 29: Shnayim Mikra last (it has no session): it wins when newer than the session's last activity.
+    try {
+      const g0 = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { kind?: string; at: number; title?: string; pos?: ShnayimPos } | null;
+      const r0 = sessions.find((x) => x.id === id);
+      if (g0?.kind === 'shnayim' && g0.pos && g0.at > (Date.parse(r0?.updated_at ?? '') || 0)) { setContInfo({ ref: `Shnayim Mikra · ${g0.title ?? g0.pos.book}`, title: 'shnayim' }); return; }
+    } catch { /* optional */ }
     // The session list hasn't arrived yet: keep showing the place remembered on the phone (never "Begin learning" first).
     if (!id) { if (sessionsLoaded) { setContInfoState(null); try { localStorage.removeItem('chavrusa_cont'); } catch { /* optional */ } } return; }
     const row = sessions.find((x) => x.id === id);
