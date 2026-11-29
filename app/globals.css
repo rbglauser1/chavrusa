@@ -4060,3 +4060,10 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 .tt-play { flex: 1; min-height: 52px; border-radius: 14px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: 600 15px var(--f-ui); }
 .tt-play.on { border-color: var(--accent); color: var(--accent); }
 body:has(.tt) :is(.st-study-footer, .st-full-ctl, .daf-dock) { visibility: hidden; }
+/* Nov 29: Read & translate: drag the top to make it taller (or ⤢); the choices open over the words, not squeezing them */
+.tt { max-height: 96dvh; }
+.tt-grab { display: flex; justify-content: center; padding: 8px 0 0; touch-action: none; cursor: ns-resize; }
+.tt-grab span { width: 44px; height: 5px; border-radius: 3px; background: var(--rule); }
+.tt-head { padding-top: 4px; }
+.tt-opts { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; z-index: 2; max-height: none; padding: 8px 16px 16px; background: var(--surface, #fff); border-bottom: 0; }
+.tt-done { width: 100%; min-height: 48px; margin-top: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 600 15px var(--f-ui); }

@@ -8,7 +8,7 @@
 // - 🔊 Read it to me: plays the line piece by piece and moves on by itself, line after line, the shown piece following.
 // - Tap any piece to go to it; ‹ › go piece by piece and on to the next line. The sefer behind follows the line.
 // His choices are kept on this device.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
 import { pairPhrases } from '@/lib/interlinear';
@@ -47,6 +47,16 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   const [note, setNote] = useState('');
   const [tick, setTick] = useState(0);
   const [opts, setOpts] = useState(false);
+  // Nov 29: the panel can be made taller or shorter: drag its top (or tap ⤢ for the whole screen); kept on this device.
+  const [h, setH] = useState<number>(() => { try { return Number(localStorage.getItem('chavrusa-taitch-h')) || 72; } catch { return 72; } });
+  const drag = useRef<{ y: number; h: number } | null>(null);
+  const setHeight = (v: number) => { const c = Math.max(35, Math.min(96, Math.round(v))); setH(c); try { localStorage.setItem('chavrusa-taitch-h', String(c)); } catch { /* */ } };
+  const grab = {
+    onPointerDown: (e: RPointer) => { drag.current = { y: e.clientY, h }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); },
+    onPointerMove: (e: RPointer) => { const d = drag.current; if (!d) return; setHeight(d.h + ((d.y - e.clientY) / window.innerHeight) * 100); },
+    onPointerUp: () => { drag.current = null; },
+    onPointerCancel: () => { drag.current = null; },
+  };
   const [play, setPlay] = useState<'off' | 'wait' | 'on'>('off');
   const audio = useRef<HTMLAudioElement | null>(null);
   const playing = useRef(false);
@@ -133,23 +143,25 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   const cur = pieces?.[k];
   const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
   return createPortal(
-    <div className="tt" role="dialog" aria-label="Read and translate" onClick={(e) => e.stopPropagation()}>
+    <div className="tt" role="dialog" aria-label="Read and translate" style={{ height: `${h}dvh` }} onClick={(e) => e.stopPropagation()}>
+      <div className="tt-grab" {...grab} aria-hidden="true"><span /></div>
       <div className="tt-head">
         <div className="tt-where"><b>Read &amp; translate</b><span>{spellName(refText)} · line {n} of {total}</span></div>
+        <button className="tt-x" onClick={() => setHeight(h >= 90 ? 72 : 96)} aria-label={h >= 90 ? 'Smaller' : 'Whole screen'}>{h >= 90 ? '⤡' : '⤢'}</button>
         <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-expanded={opts}>{opts ? 'Done' : '⚙'}</button>
         <button className="tt-x" onClick={() => { stop(); onClose(); }} aria-label="Close">✕</button>
       </div>
-      {opts ? (
+      {opts && (
         <div className="tt-opts">
           <label>Translate</label><Seg<By> value={p.by} options={[['word', 'Word by word'], ['phrase', 'Phrase by phrase'], ['line', 'Line by line']]} onPick={(v) => set({ by: v })} />
           <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
           <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
           <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
+          <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
-      ) : (
-        <button className="tt-hint" onClick={() => setOpts(true)}>{hint}</button>
       )}
+      <button className="tt-hint" onClick={() => setOpts(true)}>{hint}</button>
       <div className="tt-body">
         {err ? <p className="muted">{err} <button className="linklike" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
           : !pieces ? <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Translating line {n}…</p>
