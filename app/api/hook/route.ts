@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { costUsd } from '@/lib/config';
-import { approvedList, logCost } from '@/lib/db';
+import { MODELS, costUsd } from '@/lib/config';
+import { approvedList, getSettings, logCost } from '@/lib/db';
 import { getText } from '@/lib/sefaria';
 import { stripNikud } from '@/lib/hebrew';
 import { keep } from '@/lib/keep';
@@ -33,8 +33,11 @@ async function lines(ref: string, n: number) {
   const from = Math.max(1, Math.min(n, s.he.length));
   return { ref: s.ref, from, text: s.he.map((he, i) => (i + 1 < from - 2 || i + 1 > from + 16 ? '' : `[${i + 1}]${i + 1 === from ? ' ← START HERE' : ''} ${clip(stripNikud(he), 500)}${s.en[i] ? `\n    ${clip(s.en[i], 500)}` : ''}`)).filter(Boolean).join('\n') };
 }
+// Nov 29: the light jobs that aren't Torah (the joke, Get me thinking and its reply) go to the cheap model of his
+// provider (Claude Haiku 5.5 or GPT-6 Luna), about 1/20 the price; anything with Torah content stays on the kept model.
+const LIGHT = new Set(['hook-joke', 'hook-sharp', 'hook-sharp-reply']);
 async function ask(system: string, user: string, kind: string, json = true) {
-  const model = await keptModel();
+  const model = LIGHT.has(kind) ? MODELS[(await getSettings()).provider].basic : await keptModel();
   const r = await runKept({ lang: true, model: model.id, system, history: [{ role: 'user', content: user }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1 });
   await logCost({ sessionId: null, kind, provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
   return json ? parseAiJson<Record<string, unknown>>(r.text, '{') : { text: r.text.replace(/\*\*|__/g, '').trim() };
