@@ -68,9 +68,9 @@ Never invent a source or a ruling. If there is no din anywhere in this text, rep
 Reply with JSON only: {"steps": [{"label": "In the Gemara", "text": "…"}, {"label": "In halacha", "text": "…"}, {"label": "Today", "text": "…"}], "line": the line of the din}`;
 // Nov 29: 💪 Chizuk in limud haTorah: a real source on the greatness of learning (the Gemara, a Mishnah, the Midrash,
 // the Rambam), fetched from Sefaria, and a short chizuk built on its words.
-const PICK_CHIZUK = `Pick ONE real source that gives chizuk in limud haTorah: the greatness of learning, its reward, what one line of Torah does, learning when it's hard, coming back after a break, learning even a little (for example Avos 2:16 "lo alecha hamelacha ligmor", Eruvin 54b, Menachos 99b "even one perek in the morning", Avodah Zarah 19a, Berachos 63b, Sanhedrin 99b, Shabbos 88b, Kiddushin 30b "barasi yetzer hara", the Rambam Hilchos Talmud Torah chapter 1 or 3). Vary widely. Give the Sefaria reference of the amud or chapter where it is, in Sefaria's English spelling (e.g. "Eruvin 54b", "Pirkei Avot 2", "Mishneh Torah, Torah Study 3").
-Reply with JSON only: {"title": "a short title", "ref": "the reference"}`;
-const TELL_CHIZUK = `You are a warm chavrusa giving the learner chizuk to learn today. The source named below is in this text. Build a short chizuk on it: 110 to 180 words. Quote its key words exactly (the Hebrew or Aramaic, then a plain translation), say what Chazal mean by them, and bring it home to him right now, tonight, even if he's tired or it's been a while. Warm and real, not preachy. End with one short line that turns him to the sefer. Only what the source and its plain meaning say: never invent a quote or a promise. If the source isn't in this text, reply {"chizuk": ""}.
+const PICK_CHIZUK = `Pick ONE real source that gives chizuk in limud haTorah: the greatness of learning, its reward, what even a little learning does, learning when it's hard, coming back after a break. Take it from a DIFFERENT sefer each time, across the whole range: the Gemara, the Mishnah (Pirkei Avos), the Midrash (Rabbah, Tanchuma), the Rambam (Hilchos Talmud Torah), the Shulchan Aruch (Yoreh De'ah 246), Nefesh HaChaim (Shaar 4), Mesillas Yesharim, Orchos Tzaddikim, the Tanya, Kitzur Shulchan Aruch, Sefer HaChinuch, the Chayei Adam, and other seforim of the gedolim. Give the reference exactly as Sefaria writes it, at the chapter, siman or amud (e.g. "Eruvin 54b", "Pirkei Avot 2", "Mishneh Torah, Torah Study 3", "Shulchan Arukh, Yoreh De'ah 246", "Mesillat Yesharim 1", "Sefer HaChinukh 419").
+Reply with JSON only: {"title": "a short title", "sefer": "the sefer's name", "ref": "the reference"}`;
+const TELL_CHIZUK = `Give straightforward chizuk in limud haTorah from the source named below, which is in this text: 90 to 150 words. Quote its key words exactly (the Hebrew or Aramaic, then a plain translation), say plainly what they mean, and say plainly what that means for a person learning today. Clear, direct and sincere, in a plain, neutral voice: no slang, no jokes, no drama, no addressing the reader by name. Only what the source and its plain meaning say: never invent a quote or a promise. If the source isn't in this text, reply {"chizuk": ""}.
 Reply with JSON only: {"chizuk": "…", "line": the number of the line where the source is}`;
 // Nov 29: 😄 Milei d'bedichusa: like Rabbah, who opened his shiur with something light so the talmidim smiled and their
 // hearts opened (Shabbos 30b), a short, clean, light-hearted joke before learning.
@@ -83,10 +83,10 @@ async function whole(ref: string) {
   const clip = (t: string, k: number) => (t.length > k ? `${t.slice(0, k)}…` : t);
   return { ref: s.ref, text: s.he.map((he, i) => `[${i + 1}] ${clip(stripNikud(he), 600)}${s.en[i] ? `\n    ${clip(s.en[i], 600)}` : ''}`).join('\n') };
 }
-async function pickAndWrite(pick: string, write: string, field: 'story' | 'hook' | 'chizuk', seen: string, tone: string, kind: string, refOk: RegExp = /^[A-Z][A-Za-z' ]+ \d+[ab]$/) {
-  for (let tries = 0; tries < 2; tries++) {
+async function pickAndWrite(pick: string, write: string, field: 'story' | 'hook' | 'chizuk', seen: string, tone: string, kind: string, refOk: RegExp = /^[A-Z][A-Za-z' ]+ \d+[ab]$/, maxTries = 2) {
+  for (let tries = 0; tries < maxTries; tries++) {
     const p = await ask(pick, `Pick one.${seen ? ` Not one of these: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, `${kind}-pick`);
-    const ref = String(p.ref ?? '').trim(), title = String(p.title ?? '').trim();
+    const ref = String(p.ref ?? '').trim(), title = `${String(p.title ?? '').trim()}${p.sefer ? ` (${String(p.sefer).trim()})` : ''}`;
     if (!refOk.test(ref)) continue;
     const w = await whole(ref).catch(() => null);
     if (!w) continue;
@@ -114,10 +114,9 @@ export async function GET(req: NextRequest) {
   }
   if (kind === 'chizuk') {
     try {
-      const t = await toneNow();
-      const tone = (t.custom ? `\n\n${customBlock(t.custom, 'the chizuk')}` : '') + (await nameNow());
+      // Nov 29: plain chizuk, the same for everyone: not in his tone, not by name.
       const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
-      const out = await pickAndWrite(PICK_CHIZUK, TELL_CHIZUK, 'chizuk', seen, tone, 'hook-chizuk', /^[A-Z][A-Za-z' ,]+ \d+[ab]?$/);
+      const out = await pickAndWrite(PICK_CHIZUK, TELL_CHIZUK, 'chizuk', seen, '', 'hook-chizuk', /^[A-Z][A-Za-z' ,]+ \d+[ab]?$/, 3);
       return out ? NextResponse.json(out) : NextResponse.json({ error: 'Couldn’t find one just now. Try again.' }, { status: 500 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
