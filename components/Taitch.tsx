@@ -18,7 +18,7 @@ import Icon from './Icon';
 type By = 'word' | 'phrase' | 'line';
 type Src = 'library' | 'simple';
 type Lang = 'en' | 'he' | 'yi' | 'es' | 'fr' | 'ru';
-type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'fast' | 'faster'; ramp?: boolean; quick?: boolean };
+type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'brisk' | 'fast' | 'faster'; ramp?: boolean; quick?: boolean };
 type Piece = { he: string; tr: string };
 const KEY = 'chavrusa-taitch';
 const LANGS: [Lang, string][] = [['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']];
@@ -152,7 +152,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   useEffect(() => {
     if (!auto || !pieces) return;
     const x = pieces[k]; if (!x) return;
-    const f = (p.speed === 'slow' ? 1.6 : p.speed === 'fast' ? 0.6 : p.speed === 'faster' ? 0.4 : 1) * (p.ramp ? ramp.current : 1);
+    const f = (p.speed === 'slow' ? 1.6 : p.speed === 'brisk' ? 0.8 : p.speed === 'fast' ? 0.6 : p.speed === 'faster' ? 0.4 : 1) * (p.ramp ? ramp.current : 1);
     clearT();
     if (phase === 'he') timer.current = window.setTimeout(() => setPhase('tr'), f * (700 + x.he.length * 70));
     else timer.current = window.setTimeout(() => {
@@ -181,7 +181,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
           {(p.src === 'simple' || p.by === 'word' || p.lang !== 'en') && <><label>Simple translation made by</label><Seg value={p.quick ? 'quick' : 'full'} options={[['full', 'Full (main model)'], ['quick', 'Quick (Haiku)']]} onPick={(v) => set({ quick: v === 'quick' })} /></>}
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
           <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
-          <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['faster', 'Faster']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
+          <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['brisk', 'Brisk'], ['fast', 'Fast'], ['faster', 'Faster']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
           <label>Speed up as I go</label><Seg value={p.ramp ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => set({ ramp: v === 'on' })} />
           <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept: Full by your main model, or Quick by Haiku, about 1/20 the price (fine for most words; check it on hard Aramaic). Speed up as I go makes ▶ Play a little faster each line. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
