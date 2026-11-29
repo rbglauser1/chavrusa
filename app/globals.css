@@ -4108,3 +4108,6 @@ body:has(.tt) :is(.st-study-footer, .st-full-ctl, .daf-dock) { visibility: hidde
 .sfc-key .k { padding: 3px 10px; border: 1.5px solid var(--rule); font: 600 11px var(--f-ui); color: var(--soft); }
 .sfc-key .oval { border-radius: 999px; } .sfc-key .box { border-radius: 6px; }
 .sfc-key .ask { border-color: #c98a2b; } .sfc-key .ans { border-color: var(--accent); } .sfc-key .rej { border-style: dashed; } .sfc-key .end { border: 3px double #3d7a55; }
+/* Nov 29: a Simple bubble that rose to fit its words has no point (it isn't at the button any more) */
+.smp.moved::before { display: none; }
+.smp .smp-text { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom: 14px; }

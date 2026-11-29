@@ -4,7 +4,7 @@
 // while the light is coming on), the plain explanation a sentence at a time, and Got it. Tap anywhere around it or go
 // Back, and it shrinks back into the button. (First made as a card in the middle of the screen; he wanted
 // it at the button.)
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isHebText } from './AiNote';
 
@@ -22,6 +22,18 @@ export default function SimplePop({ text, line, from, onClose, onRetry }: {
     document.addEventListener('touchmove', stop, { passive: false });
     return () => document.removeEventListener('touchmove', stop);
   }, []);
+  // Nov 29: when the words don't fit below the button, the bubble rises (as little as needed) so all of it shows; it
+  // still never starts lower than the button. Long ones scroll inside.
+  const card = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
+  const readyNow = !!text && text !== 'wait' && text !== 'err';
+  useLayoutEffect(() => {
+    const c = card.current, w = words.current;
+    if (!c || !from || !readyNow) return;
+    const need = c.offsetHeight - (w?.clientHeight ?? 0) + (w?.scrollHeight ?? 0);
+    const roomBelow = box.vh - from.top - 16;
+    if (need > roomBelow && box.vh - from.top >= 240) setShift(Math.min(need - roomBelow, from.top - 16));
+  }, [readyNow, text]); // eslint-disable-line react-hooks/exhaustive-deps
   if (typeof document === 'undefined') return null;
   const { vw, vh } = box;
   const w = Math.min(vw - 20, 380);
@@ -29,7 +41,7 @@ export default function SimplePop({ text, line, from, onClose, onRetry }: {
   const left = Math.min(Math.max(10, bx - 44), vw - w - 10);
   const up = !!from && vh - from.top < 240 && from.bottom > vh - from.top; // no room below: open above, its bottom at the button
   const pos: Record<string, string> = from
-    ? up ? { left: `${left}px`, top: 'auto', bottom: `${vh - from.bottom}px`, maxHeight: `${from.bottom - 16}px` } : { left: `${left}px`, top: `${from.top}px`, maxHeight: `${vh - from.top - 16}px` }
+    ? up ? { left: `${left}px`, top: 'auto', bottom: `${vh - from.bottom}px`, maxHeight: `${from.bottom - 16}px` } : { left: `${left}px`, top: `${from.top - shift}px`, maxHeight: `${vh - (from.top - shift) - 16}px` }
     : { left: `${(vw - w) / 2}px`, top: '18vh', maxHeight: '70vh' };
   const tipX = Math.min(Math.max(18, bx - left), w - 18);
   const ready = !!text && text !== 'wait' && text !== 'err';
@@ -38,7 +50,7 @@ export default function SimplePop({ text, line, from, onClose, onRetry }: {
   return createPortal(
     <div className={`smp-back${going ? ' going' : ''}`} onClick={close} role="presentation">
       <div
-        className={`smp${up ? ' up' : ''}${going ? ' going' : ''}`} role="dialog" aria-label="In simple words"
+        ref={card} className={`smp${up ? ' up' : ''}${shift ? ' moved' : ''}${going ? ' going' : ''}`} role="dialog" aria-label="In simple words"
         style={{ ...pos, width: `${w}px`, transformOrigin: `${tipX}px ${up ? '100%' : '0'}`, ['--tip' as string]: `${tipX}px` }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -51,7 +63,7 @@ export default function SimplePop({ text, line, from, onClose, onRetry }: {
         ) : !ready ? (
           <p className="smp-msg muted">Turning on the light…</p>
         ) : (
-          <div className={`smp-text${he ? ' he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>
+          <div ref={words} className={`smp-text${he ? ' he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>
             {parts.map((p, i) => <span key={i} style={{ animationDelay: `${120 + i * 260}ms` }}>{p} </span>)}
           </div>
         )}
