@@ -4130,3 +4130,31 @@ html[data-sbs='on'] .sefer-flow .il-pair > .il-he { grid-column: 2; grid-row: 1;
 html[data-sbs='on'] .sefer-flow .il-pair > .il-en { grid-column: 1; grid-row: 1; margin-top: 0; }
 html[data-sbs='on'] .sefer-flow .il-pair > .flow-tags { grid-row: auto; }
 html[data-sbs='on'] .sbs-say { margin-top: 4px; }
+
+/* Nov 29: Mikraos Gedolos: ✦ AI on a pasuk */
+.mg-ai-sheet .mg-sheet-body { padding-bottom: 20px; overflow: auto; }
+
+/* Nov 29: Shnayim Mikra */
+.sm { --accent: #2F5F9E; position: fixed; inset: 0; z-index: 88; display: flex; flex-direction: column; background: var(--bg, #fff); color: var(--ink); font-family: var(--f-ui); padding-top: env(safe-area-inset-top); }
+[data-paper='night'] .sm { --accent: #7fa6dc; }
+.sm-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; border-bottom: 1px solid var(--rule); background: var(--surface, #fff); }
+.sm-where { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sm-where b { font: 600 17px var(--f-he, 'Frank Ruhl Libre', serif); color: var(--accent); direction: rtl; text-align: start; }
+.sm-where span { font-size: 13px; color: var(--soft); }
+.sm-opts { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 62px); bottom: 0; z-index: 2; overflow: auto; padding: 10px 16px 20px; background: var(--surface, #fff); }
+.sm-opts label { display: block; margin: 10px 0 4px; font: 600 12px var(--f-ui); color: var(--soft); }
+.sm-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 18px 40vh; -webkit-overflow-scrolling: touch; }
+.sm-perek { margin: 18px 0 6px; text-align: center; font: 600 15px var(--f-he, 'Frank Ruhl Libre', serif); color: var(--accent); }
+.sm-pasuk { padding: 12px 0 10px; border-bottom: 1px solid var(--rule); }
+.sm-mikra { font: var(--sm-size, 26px)/1.6 var(--f-he, 'Frank Ruhl Libre', serif); }
+.sm-n { display: inline-block; min-width: 1.4em; margin-inline-end: 6px; font: 600 13px var(--f-ui); color: var(--soft); vertical-align: 4px; }
+.sm-x2 { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font: 700 11px var(--f-ui); vertical-align: 5px; }
+.sm-onk { margin-top: 6px; font: calc(var(--sm-size, 26px) * .78)/1.6 var(--f-he, 'Frank Ruhl Libre', serif); color: color-mix(in srgb, var(--ink) 78%, transparent); }
+.sm-rashi { margin-top: 6px; font: calc(var(--sm-size, 26px) * .66)/1.6 var(--f-rashi, 'Noto Rashi Hebrew', var(--f-he), serif); color: color-mix(in srgb, var(--ink) 80%, transparent); }
+.sm-lbl { display: inline-block; margin-inline-end: 8px; padding: 0 6px; border-radius: 6px; background: var(--rule); color: var(--soft); font: 700 11px var(--f-ui); vertical-align: 4px; }
+.sm-en { margin-top: 6px; font: 15.5px/1.5 var(--f-body, Georgia, serif); color: var(--soft); }
+.sm-ai { margin-top: 4px; }
+.sm-end { margin: 24px 0; padding: 16px; border-radius: 16px; text-align: center; background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); font: 600 16px var(--f-ui); }
+.sm-foot { display: flex; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--surface, #fff); }
+.sm-speed { margin-inline-start: 8px; padding: 0 7px; border-radius: 999px; background: var(--rule); font: 700 11px var(--f-ui); }
+.lib-sm .en { font-weight: 600; }

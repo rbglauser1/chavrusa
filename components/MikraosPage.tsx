@@ -9,6 +9,7 @@ const isAlert = (t: string) => /^(Microphone|Could not|The voice|The live|Live v
 import { MEFORSHIM, MG_DEFAULT } from '@/lib/mikraos';
 import { pairPhrases } from '@/lib/interlinear';
 import { heShower } from '@/lib/hebrew';
+import SayIt from './SayIt';
 
 type HeEn = { he: string; en: string };
 type Data = { ref: string; heRef: string; pesukim: string[]; pesukimEn: string[]; onkelos: HeEn[]; meforshim: { id: string; he: string; name: string; title?: string; perPasuk: HeEn[][]; missing?: boolean }[]; onRashi?: Record<string, { title: string; refs: string[] }[]> };
@@ -39,6 +40,7 @@ function Bolded({ t }: { t: string }) {
 
 export default function MikraosPage({ startRef, startPasuk, onClose, talk, status, settings, onChange, onLearn }: { startRef: string; startPasuk?: number; onClose: () => void; talk?: ReactNode; status?: string; settings: Settings; onChange: (p: Partial<Settings>) => void; onLearn?: (x: { label: string; he: string; en: string }) => void }) {
   const [sel, setSel] = useState<Sel | null>(null);
+  const [aiFor, setAiFor] = useState<string | null>(null); // Nov 29: the ✦ (Explain, Kashya, Meforshim, Ask…) on a pasuk, as in the reader
   // Nov 17: on a phone the printed page was too small to read. There it is one pasuk at a time, in the app's own colors
   // and sizes: the pasuk, Onkelos, then each chosen meforesh in turn, scrolling down; swipe or ‹ › for the next pasuk.
   const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
@@ -332,10 +334,17 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
             </div>
           )}
         </div>
+        {aiFor && (
+          <div className="mg-sheet mg-ai-sheet" role="dialog" aria-label={`✦ ${aiFor}`}>
+            <div className="mg-sheet-head"><b>✦ {aiFor}</b><button className="mg-action-x" onClick={() => setAiFor(null)} aria-label="Close">✕</button></div>
+            <div className="mg-sheet-body" key={aiFor}><SayIt lineRef={aiFor} shown /></div>
+          </div>
+        )}
         {sel && data && selItem() && (
           <div className="mg-action">
             <span className="mg-action-label">{selItem()!.label}</span>
             <button className="btn primary" onClick={() => { const x = selItem()!; onLearn?.({ label: x.label, he: x.he, en: x.en }); }}>▶ Learn this</button>
+            {sel.kind === 'p' && <button className="btn mg-ai" onClick={() => setAiFor(`${book} ${perek}:${sel.i + 1}`)}>✦ AI</button>}
             <button className="btn" onClick={selNext}>Next ›</button>
             <button className="mg-action-x" onClick={() => setSel(null)} aria-label="Clear">✕</button>
           </div>

@@ -1,4 +1,5 @@
 'use client';
+import { shnayimPlace } from './ShnayimMikra';
 import { spellName } from '@/lib/hebrew';
 import { useMineTitles } from './useMineTitles';
 import { useEffect, useState } from 'react';
@@ -100,7 +101,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   const [showRecent, setShowRecent] = useState(false);
   // Nov 28: one card, 📅 Today's learning, that opens to Daf Yomi, Amud Yomi, Oraysa, Mishnah Yomis and the parsha.
   const [showToday, setShowToday] = useState(false);
-  const [today, setToday] = useState<{ id: string; title: string; display: string; ref: string; focus?: number; note?: string }[] | null>(null);
+  const [today, setToday] = useState<{ id: string; title: string; display: string; ref: string; focus?: number; note?: string; range?: string }[] | null>(null);
   useEffect(() => {
     if (!showToday || today) return;
     const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
@@ -214,10 +215,19 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
               {today === null ? <div className="muted lib-hint">Looking up today…</div>
                 : !today.length ? <div className="muted lib-hint">Couldn’t look up today’s learning just now.</div>
                 : today.map((x) => (
-                  <button key={x.id} className="lib-item book lib-today" disabled={busy} onClick={() => open(x.ref, x.focus)}>
-                    <span className="en">{x.title}</span>
-                    <span className="lib-today-v">{spellName(x.display)}</span>
-                  </button>
+                  <div key={x.id} style={{ display: 'contents' }}>
+                    <button className="lib-item book lib-today" disabled={busy} onClick={() => open(x.ref, x.focus)}>
+                      <span className="en">{x.title}</span>
+                      <span className="lib-today-v">{spellName(x.display)}</span>
+                    </button>
+                    {/* Nov 29: Shnayim Mikra for this week's parsha (picks up where he stopped this week) */}
+                    {x.id === 'parsha' && x.range && (() => {
+                      const m = x.range.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+):(\d+)-(?:(\d+):)?(\d+)$/);
+                      if (!m) return null;
+                      const start = { book: m[1], perek: +m[2], pasuk: +m[3] }, end = { book: m[1], perek: m[4] ? +m[4] : +m[2], pasuk: +m[5] };
+                      return <button className="lib-item book lib-today lib-sm" onClick={() => { const last = shnayimPlace(); const from = last && last.title === x.display && last.book === start.book ? { book: last.book, perek: last.perek, pasuk: last.pasuk } : start; window.dispatchEvent(new CustomEvent('chavrusa-shnayim', { detail: { start: from, end, title: x.display } })); }}><span className="en">📜 Shnayim Mikra</span><span className="lib-today-v">{spellName(x.display)}{shnayimPlace()?.title === x.display ? ' · continue' : ''}</span></button>;
+                    })()}
+                  </div>
                 ))}
               {today?.some((x) => x.note) && <div className="muted lib-hint">{today.find((x) => x.note)?.note}</div>}
             </>

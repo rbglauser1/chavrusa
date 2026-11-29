@@ -35,6 +35,7 @@ import { isSitting, setSitting } from '@/lib/focus';
 import { HomePhotoLayer } from '@/components/HomePhoto';
 import TalkingFace from '@/components/TalkingFace';
 import { setSayPrefs } from '@/lib/sayPrefs';
+import ShnayimMikra, { type ShnayimPos } from '@/components/ShnayimMikra';
 import { stopClip, useClipPlaying } from '@/lib/voiceClip';
 
 type Item =
@@ -354,6 +355,9 @@ export default function Home() {
   useBackLayer(sandReview, () => setSandReview(false));
   // Nov 25: Bechina (a test on the Gemara, with Tosafos if he wants): from the ⋯ menu or from Review.
   const [bechina, setBechina] = useState(false);
+  // Nov 29: Shnayim Mikra (from Library → Today's learning, or the ⋯ menu in a Chumash)
+  const [shnayim, setShnayim] = useState<{ start: ShnayimPos; end?: ShnayimPos; title?: string } | null>(null);
+  useEffect(() => { const on = (e: Event) => setShnayim((e as CustomEvent).detail); window.addEventListener('chavrusa-shnayim', on); return () => window.removeEventListener('chavrusa-shnayim', on); }, []);
   useBackLayer(bechina, () => setBechina(false));
   useEffect(() => { const on = () => { setSandReview(false); setBechina(true); }; window.addEventListener('chavrusa-bechina', on); return () => window.removeEventListener('chavrusa-bechina', on); }, []);
   useEffect(() => { const go = () => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }; window.addEventListener('chavrusa-recent', go); return () => window.removeEventListener('chavrusa-recent', go); }); // Nov 16: ⋯ → Recent sessions
@@ -1025,7 +1029,7 @@ export default function Home() {
           </div>
         )}
         {experienceNav}
-        {sandReviewPanel}{bechinaPanel}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} onClose={() => setShnayim(null)} />}
         {quickTalkCard}
       <UpdateBar busy={live.active} />
         <UpdateBar busy={live.active} />
@@ -1098,7 +1102,7 @@ export default function Home() {
   return (
     <div className={`app ${minimal ? 'is-min' : ''} ${seferHome ? 'is-sefer-home' : ''}`}>
       {experienceNav}
-        {sandReviewPanel}{bechinaPanel}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} onClose={() => setShnayim(null)} />}
       {quickTalkCard}
       {settings.driveMode && view === 'learn' && !driving && <button className="drive-fab" onClick={() => setDriving(true)} aria-label="Driving mode">🚗</button>}
       {driving && <DriveMode live={live} place={sources[selected]?.ref ?? ''} onExit={() => setDriving(false)} />}
