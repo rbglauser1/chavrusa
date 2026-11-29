@@ -18,7 +18,7 @@ import Icon from './Icon';
 type By = 'word' | 'phrase' | 'line';
 type Src = 'library' | 'simple';
 type Lang = 'en' | 'he' | 'yi' | 'es' | 'fr' | 'ru';
-type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'fast' };
+type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'fast' | 'faster'; ramp?: boolean; quick?: boolean };
 type Piece = { he: string; tr: string };
 const KEY = 'chavrusa-taitch';
 const LANGS: [Lang, string][] = [['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']];
@@ -64,6 +64,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   // line, at his speed (Slow · Normal · Fast). Any tap on ‹ › or a piece stops it.
   const [auto, setAuto] = useState(false);
   const [phase, setPhase] = useState<'he' | 'tr'>('tr');
+  const ramp = useRef(1); // Nov 29: Speed up as I go: each line a little faster
   const timer = useRef<number | null>(null);
   const clearT = () => { if (timer.current) window.clearTimeout(timer.current); timer.current = null; };
   const stopAuto = () => { clearT(); setAuto(false); setPhase('tr'); };
@@ -78,9 +79,9 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     return null;
   };
   const simple = (i: number): Promise<Piece[]> => {
-    const key = `${p.by}|${p.lang}|${refText}:${i}`;
+    const key = `${p.quick ? 'q' : ''}${p.by}|${p.lang}|${refText}:${i}`;
     if (!got.has(key)) {
-      const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n: i, he: strip(he[i - 1] ?? ''), en: strip(en[i - 1] ?? ''), unit: p.by, lang: p.lang }) })
+      const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n: i, he: strip(he[i - 1] ?? ''), en: strip(en[i - 1] ?? ''), unit: p.by, lang: p.lang, quick: !!p.quick }) })
         .then((r) => r.json()).then((d) => { if (!d.pieces?.length) throw new Error(d.error || 'none'); return d.pieces as Piece[]; });
       got.set(key, pr); pr.catch(() => got.delete(key));
     }
@@ -101,7 +102,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     if (n < total && !library(n + 1)) void simple(n + 1).catch(() => {}); // the next line, ready
     onLine?.(n);
     return () => { gone = true; };
-  }, [n, p.by, p.src, p.lang, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [n, p.by, p.src, p.lang, p.quick, tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (pieces) setK((v) => Math.min(v, pieces.length - 1)); }, [pieces]);
   useEffect(() => () => { audio.current?.pause(); }, []);
@@ -151,19 +152,19 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   useEffect(() => {
     if (!auto || !pieces) return;
     const x = pieces[k]; if (!x) return;
-    const f = p.speed === 'slow' ? 1.6 : p.speed === 'fast' ? 0.6 : 1;
+    const f = (p.speed === 'slow' ? 1.6 : p.speed === 'fast' ? 0.6 : p.speed === 'faster' ? 0.4 : 1) * (p.ramp ? ramp.current : 1);
     clearT();
     if (phase === 'he') timer.current = window.setTimeout(() => setPhase('tr'), f * (700 + x.he.length * 70));
     else timer.current = window.setTimeout(() => {
       if (k < pieces.length - 1) { setK(k + 1); setPhase('he'); }
-      else if (n < total) { setN(n + 1); setK(0); setPhase('he'); }
+      else if (n < total) { ramp.current = Math.max(0.5, ramp.current * 0.94); setN(n + 1); setK(0); setPhase('he'); }
       else stopAuto();
     }, f * (1100 + x.tr.length * 45));
     return clearT;
   }, [auto, phase, k, pieces]); // eslint-disable-line react-hooks/exhaustive-deps
-  const startAuto = () => { if (playing.current) { playing.current = false; audio.current?.pause(); setPlay('off'); } setPhase('he'); setAuto(true); };
+  const startAuto = () => { ramp.current = 1; if (playing.current) { playing.current = false; audio.current?.pause(); setPlay('off'); } setPhase('he'); setAuto(true); };
   const cur = pieces?.[k];
-  const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
+  const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : p.quick ? 'Simple · Haiku' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
   return createPortal(
     <div className="tt" role="dialog" aria-label="Read and translate" style={{ height: `${h}dvh` }} onClick={(e) => e.stopPropagation()}>
       <div className="tt-grab" {...grab} aria-hidden="true"><span /></div>
@@ -177,10 +178,12 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
         <div className="tt-opts">
           <label>Translate</label><Seg<By> value={p.by} options={[['word', 'Word by word'], ['phrase', 'Phrase by phrase'], ['line', 'Line by line']]} onPick={(v) => set({ by: v })} />
           <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
+          {(p.src === 'simple' || p.by === 'word' || p.lang !== 'en') && <><label>Simple translation made by</label><Seg value={p.quick ? 'quick' : 'full'} options={[['full', 'Full (Sonnet)'], ['quick', 'Quick (Haiku)']]} onPick={(v) => set({ quick: v === 'quick' })} /></>}
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
           <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
-          <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
-          <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
+          <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['faster', 'Faster']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
+          <label>Speed up as I go</label><Seg value={p.ramp ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => set({ ramp: v === 'on' })} />
+          <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept: Full by your main model, or Quick by Haiku, about 1/20 the price (fine for most words; check it on hard Aramaic). Speed up as I go makes ▶ Play a little faster each line. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
       )}
