@@ -4117,3 +4117,16 @@ body:has(.tt) :is(.st-study-footer, .st-full-ctl, .daf-dock) { visibility: hidde
 .sch-linebig { margin: 0 0 10px; }
 .sch-linebig-btn { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--ink); font: 600 14px var(--f-ui); text-align: start; }
 .sch-linebig-body { padding: 10px 4px 0; }
+
+/* Nov 29: side by side, as on Sefaria: Hebrew on the right, English on the left; by line, or by sentence / phrase */
+html[data-sbs='on'] .sefer-flow .line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+html[data-sbs='on'] .sefer-flow .line > * { grid-column: 1 / -1; }
+html[data-sbs='on'] .sefer-flow .line > .he { grid-column: 2; grid-row: 1; }
+html[data-sbs='on'] .sefer-flow .line > .en { grid-column: 1; grid-row: 1; margin-top: 0; }
+html[data-sbs='on'] .sefer-flow .line:not(:has(> .en)) > .he { grid-column: 1 / -1; }
+html[data-sbs='on'] .sefer-flow .il-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+html[data-sbs='on'] .sefer-flow .il-pair > * { grid-column: 1 / -1; }
+html[data-sbs='on'] .sefer-flow .il-pair > .il-he { grid-column: 2; grid-row: 1; }
+html[data-sbs='on'] .sefer-flow .il-pair > .il-en { grid-column: 1; grid-row: 1; margin-top: 0; }
+html[data-sbs='on'] .sefer-flow .il-pair > .flow-tags { grid-row: auto; }
+html[data-sbs='on'] .sbs-say { margin-top: 4px; }

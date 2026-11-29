@@ -55,6 +55,7 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
             <Row label={`Under each ${layout === 'sentence' ? 'sentence' : 'phrase'}`} value={s.ilEn ?? (s.enMark === 'only' ? 'only' : 'full')}
               options={[['full', 'Full English'], ['only', 'Translation only']]} onPick={(v) => onSet({ ilEn: v as 'full' | 'only' })} />
           )}
+          <Row label="Side by side (as on Sefaria)" value={s.sbs ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onSet({ sbs: v === 'on' })} />
           <Row label="Translation" value={s.enBold === false ? 'off' : 'on'} options={[['on', 'Bold'], ['off', 'Not bold']]} onPick={(v) => onSet({ enBold: v === 'on' })} />
         </>
       )}

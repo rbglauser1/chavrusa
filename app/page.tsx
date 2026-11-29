@@ -464,6 +464,7 @@ export default function Home() {
     root.dataset.enmark = settings.enMark ?? 'plain';
     root.dataset.hespace = settings.heSpacing ?? 'normal';
     root.dataset.enbold = settings.enBold === false ? 'off' : 'on';
+    root.dataset.sbs = settings.sbs ? 'on' : 'off'; // Nov 29: side by side
     root.dataset.ilen = settings.ilEn ?? (settings.enMark === 'only' ? 'only' : 'full');
     for (const p of ['he', 'en', 'comm', 'intro'] as const) { root.setAttribute(`data-c-${p}`, colorOf(settings, p)); root.setAttribute(`data-b-${p}`, settings.bold?.[p] ? 'on' : 'off'); }
     root.style.setProperty('--he-size', `${settings.heSize}px`);
@@ -498,7 +499,7 @@ export default function Home() {
     root.dataset.commfont = cf === 'rashi' ? 'rashi' : cf === 'same' ? 'same' : 'chosen';
     const cs = fontStack(FONTS_COMM, cf);
     if (cf !== 'rashi' && cf !== 'same' && cs) root.style.setProperty('--f-comm', cs); else root.style.removeProperty('--f-comm');
-  }, [settings.guidedPalette, settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide]);
+  }, [settings.guidedPalette, settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide, settings.sbs]);
 
   useEffect(() => { threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: 'smooth' }); }, [items, status]);
 
