@@ -1,0 +1,189 @@
+'use client';
+// Nov 29: Read & translate (taitch), for any sefer in the library: the siddur, Chumash, Mishnah, Gemara, any sefer.
+// The line is cut word by word, phrase by phrase, or line by line, and each piece shows (and, if he wants, is read
+// aloud: the Hebrew, then its meaning) with its translation in the language he chose.
+// - Translation: "Library" (Sefaria's own translation: whole lines, or phrase by phrase where the library marks the
+//   word-for-word part) or "Simple" (a short taitch for each piece, made once per line and kept).
+// - Show: one piece at a time (big), or the whole line with each piece's meaning under it.
+// - 🔊 Read it to me: plays the line piece by piece and moves on by itself, line after line, the shown piece following.
+// - Tap any piece to go to it; ‹ › go piece by piece and on to the next line. The sefer behind follows the line.
+// His choices are kept on this device.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useBackLayer } from '@/lib/back';
+import { pairPhrases } from '@/lib/interlinear';
+import { spellName } from '@/lib/hebrew';
+
+type By = 'word' | 'phrase' | 'line';
+type Src = 'library' | 'simple';
+type Lang = 'en' | 'he' | 'yi' | 'es' | 'fr' | 'ru';
+type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all' };
+type Piece = { he: string; tr: string };
+const KEY = 'chavrusa-taitch';
+const LANGS: [Lang, string][] = [['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']];
+const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/[\u0002\u0003]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const got = new Map<string, Promise<Piece[]>>();
+const audioOf = new Map<string, string>();
+
+function Seg<T extends string>({ value, options, onPick }: { value: T; options: [T, string][]; onPick: (v: T) => void }) {
+  return <span className="tt-seg">{options.map(([k, t]) => <button key={k} type="button" className={value === k ? 'on' : ''} onClick={() => onPick(k)}>{t}</button>)}</span>;
+}
+
+export default function Taitch({ refText, he, en, enB, start, onLine, onClose }: {
+  refText: string; he: string[]; en: string[]; enB?: (string | undefined)[]; start: number; onLine?: (n: number) => void; onClose: () => void;
+}) {
+  useBackLayer(true, onClose);
+  const total = he.length;
+  const [p, setP] = useState<Prefs>(() => {
+    const d: Prefs = { by: 'phrase', src: 'library', lang: ((typeof document !== 'undefined' && document.documentElement.dataset.ailang) as Lang) || 'en', show: 'one' };
+    if (!LANGS.some(([k]) => k === d.lang)) d.lang = 'en';
+    try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; }
+  });
+  const set = (x: Partial<Prefs>) => setP((o) => { const n = { ...o, ...x }; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* */ } return n; });
+  const [n, setN] = useState(Math.min(Math.max(1, start), total || 1)); // 1-based line
+  const [k, setK] = useState(0); // the piece
+  const [pieces, setPieces] = useState<Piece[] | null>(null);
+  const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
+  const [tick, setTick] = useState(0);
+  const [opts, setOpts] = useState(false);
+  const [play, setPlay] = useState<'off' | 'wait' | 'on'>('off');
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const playing = useRef(false);
+
+  // The library's own pieces, when it has them (English only; no word by word).
+  const library = (i: number): Piece[] | null => {
+    const t = strip(en[i - 1] ?? ''), h = strip(he[i - 1] ?? '');
+    if (!t || !h || p.lang !== 'en') return null;
+    if (p.by === 'line') return [{ he: h, tr: t }];
+    if (p.by === 'phrase') { const pr = pairPhrases(he[i - 1], enB?.[i - 1], en[i - 1], 'phrase'); return pr && pr.length > 1 ? pr.map((x) => ({ he: strip(x.he), tr: strip(x.en) })) : null; }
+    return null;
+  };
+  const simple = (i: number): Promise<Piece[]> => {
+    const key = `${p.by}|${p.lang}|${refText}:${i}`;
+    if (!got.has(key)) {
+      const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n: i, he: strip(he[i - 1] ?? ''), en: strip(en[i - 1] ?? ''), unit: p.by, lang: p.lang }) })
+        .then((r) => r.json()).then((d) => { if (!d.pieces?.length) throw new Error(d.error || 'none'); return d.pieces as Piece[]; });
+      got.set(key, pr); pr.catch(() => got.delete(key));
+    }
+    return got.get(key)!;
+  };
+  const piecesOf = (i: number): { lib: Piece[] | null; ai: Promise<Piece[]> | null } => {
+    const lib = p.src === 'library' ? library(i) : null;
+    return { lib, ai: lib ? null : simple(i) };
+  };
+
+  useEffect(() => {
+    let gone = false;
+    setErr(''); setPieces(null); setNote('');
+    const { lib, ai } = piecesOf(n);
+    if (p.src === 'library' && !lib) setNote(p.lang !== 'en' ? 'The library has English only, so this is the simple translation.' : p.by === 'word' ? 'The library has no word-by-word translation, so this is the simple one.' : 'The library has no phrase-by-phrase here, so this is the simple one.');
+    if (lib) setPieces(lib);
+    else ai!.then((x) => { if (!gone) setPieces(x); }).catch((e) => { if (!gone) setErr(String((e as Error).message) === 'none' ? 'It couldn’t be translated just now.' : String((e as Error).message)); });
+    if (n < total && !library(n + 1)) void simple(n + 1).catch(() => {}); // the next line, ready
+    onLine?.(n);
+    return () => { gone = true; };
+  }, [n, p.by, p.src, p.lang, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (pieces) setK((v) => Math.min(v, pieces.length - 1)); }, [pieces]);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  const stop = () => { playing.current = false; audio.current?.pause(); setPlay('off'); };
+  useEffect(() => { if (playing.current) { audio.current?.pause(); } }, [p.by, p.src, p.lang]);
+
+  const next = () => { stop(); if (pieces && k < pieces.length - 1) setK(k + 1); else if (n < total) { setN(n + 1); setK(0); } };
+  const back = () => { stop(); if (k > 0) setK(k - 1); else if (n > 1) { setN(n - 1); setK(9999); } };
+
+  // 🔊 the line, piece by piece (the Hebrew, then its meaning), the shown piece following along; then the next line.
+  const speakLine = async (ps: Piece[], from: number) => {
+    const script = ps.slice(from).map((x) => `${x.he}. ${x.tr}.`).join(' ');
+    const key = `${p.by}|${p.lang}|${p.src}|${refText}:${n}:${from}`;
+    let url = audioOf.get(key);
+    if (!url) {
+      const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: script }) });
+      if (!r.ok) throw new Error();
+      url = URL.createObjectURL(await r.blob()); audioOf.set(key, url);
+    }
+    if (!playing.current) return;
+    const a = new Audio(url); audio.current = a;
+    const w = ps.slice(from).map((x) => x.he.length * 1.4 + x.tr.length), sum = w.reduce((s, x) => s + x, 0) || 1;
+    a.ontimeupdate = () => {
+      if (!a.duration) return;
+      let at = (a.currentTime / a.duration) * sum, i = 0;
+      while (i < w.length - 1 && at > w[i]) { at -= w[i]; i++; }
+      setK(from + i);
+    };
+    a.onended = () => {
+      if (!playing.current) return;
+      if (n < total) { setN((v) => v + 1); setK(0); } else stop();
+    };
+    await a.play(); setPlay('on');
+  };
+  useEffect(() => {
+    if (!playing.current || !pieces) return;
+    setPlay('wait');
+    speakLine(pieces, 0).catch(() => stop());
+  }, [pieces]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = () => {
+    if (playing.current) { stop(); return; }
+    if (!pieces) return;
+    playing.current = true; setPlay('wait');
+    speakLine(pieces, k).catch(() => stop());
+  };
+
+  const cur = pieces?.[k];
+  const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
+  return createPortal(
+    <div className="tt" role="dialog" aria-label="Read and translate" onClick={(e) => e.stopPropagation()}>
+      <div className="tt-head">
+        <div className="tt-where"><b>Read &amp; translate</b><span>{spellName(refText)} · line {n} of {total}</span></div>
+        <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-expanded={opts}>{opts ? 'Done' : '⚙'}</button>
+        <button className="tt-x" onClick={() => { stop(); onClose(); }} aria-label="Close">✕</button>
+      </div>
+      {opts ? (
+        <div className="tt-opts">
+          <label>Translate</label><Seg<By> value={p.by} options={[['word', 'Word by word'], ['phrase', 'Phrase by phrase'], ['line', 'Line by line']]} onPick={(v) => set({ by: v })} />
+          <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
+          <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
+          <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
+          <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
+        </div>
+      ) : (
+        <button className="tt-hint" onClick={() => setOpts(true)}>{hint}</button>
+      )}
+      <div className="tt-body">
+        {err ? <p className="muted">{err} <button className="linklike" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
+          : !pieces ? <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Translating line {n}…</p>
+          : p.show === 'all' ? (
+            <div className="tt-grid" dir="rtl">
+              {pieces.map((x, i) => (
+                <button key={i} className={`tt-cell${i === k ? ' on' : ''}`} onClick={() => { stop(); setK(i); }}>
+                  <span className="tt-he">{x.he}</span>
+                  <span className="tt-tr" dir="auto">{x.tr}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="tt-line" dir="rtl">
+                {pieces.map((x, i) => <button key={i} className={`tt-chip${i === k ? ' on' : ''}${i < k ? ' done' : ''}`} onClick={() => { stop(); setK(i); }}>{x.he}</button>)}
+              </div>
+              {cur && (
+                <div className="tt-card">
+                  <div className="tt-big-he" dir="rtl">{cur.he}</div>
+                  <div className="tt-big-tr" dir="auto">{cur.tr}</div>
+                </div>
+              )}
+            </>
+          )}
+        {note && pieces && <p className="tt-note">{note}</p>}
+        {p.src === 'simple' || !library(n) ? <div className="ai-note">Translated by AI · AI makes mistakes · ask your rav</div> : null}
+      </div>
+      <div className="tt-foot">
+        <button className="tt-nav" onClick={back} disabled={n === 1 && k === 0} aria-label="Back">‹</button>
+        <button className={`tt-play${play !== 'off' ? ' on' : ''}`} onClick={toggle} disabled={!pieces}>{play === 'on' ? '■ Stop' : play === 'wait' ? 'Getting the voice…' : '🔊 Read it to me'}</button>
+        <button className="tt-nav go" onClick={next} disabled={n === total && !!pieces && k >= pieces.length - 1} aria-label="Next">›</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

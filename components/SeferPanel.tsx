@@ -13,6 +13,7 @@ import { VoiceRecord, VoicePlay } from './VoiceNote';
 import MyButtonBox from './MyButtonBox';
 import { type HubAction } from './AiHub';
 import MapPeek from './MapPeek';
+import Taitch from './Taitch';
 import LearnWoven from './LearnWoven'; // Nov 18: the woven Learn with me (the older one is kept in LearnWithMe.tsx)
 import LineChat from './LineChat';
 import Clamp from './Clamp';
@@ -866,6 +867,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const toAmud = () => window.setTimeout(() => amudTop.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
   // Learn with me (from a line, or from the top) and this line's piece of the map (Nov 15): whole sections only.
   const [lwmAt, setLwmAt] = useState<number | null>(null);
+  const [taitchAt, setTaitchAt] = useState<number | null>(null); // Nov 29: Read & translate, from this line (1-based)
   const [peekAt, setPeekAt] = useState<number | null>(null);
   // Nov 18: Learn with me carries on into the next amud (or perek) without closing, from its first line.
   const lwmCarry = useRef(false);
@@ -901,6 +903,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const askOn = at != null && aiX && (settings.explainLine !== false || settings.lineChat !== false);
     return [
       ...(wholeSec ? [{ label: '✦ Learn with me (I’ll lead)', run: () => setLwmAt(at != null ? at + 1 : 1) }] : []),
+      ...(src.he.length ? [{ label: '🔤 Read & translate', run: () => setTaitchAt(at != null ? at + 1 : 1) }] : []), // Nov 29
       ...(askOn ? [{ label: '✦ Ask about this line (you lead)', run: () => { if (settings.explainLine !== false) addIn(setXOpen, at!); if (settings.lineChat !== false) addIn(setCOpen, at!); } }] : []),
       ...(at != null && c && (c.sources || c.elsewhere || c.halacha || mapOn) ? [{ label: '⇄ Where it goes', run: () => openWhere(at) }] : []),
       ...(at != null && lineX && settings.byHeart !== false && (kind === 'mishnah' || /^Pirkei Avot/.test(src.ref) || (kind === 'tanakh' && settings.byHeart === true)) ? [{ label: '🧠 By heart', run: () => addIn(setHeartOpen, at) }] : []),
@@ -934,6 +937,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       const what = (e as CustomEvent<string>).detail;
       const act = hubAmud.find((x) => (what === 'sheet' && /Source sheet/.test(x.label)) || (what === 'listen' && /Listen/.test(x.label)) || (what === 'review' && /Review questions/.test(x.label)));
       if (what === 'map') { setMapOpen(true); toAmud(); return; }
+      if (what === 'taitch') { setTaitchAt(picked != null ? picked + 1 : 1); return; } // Nov 29: Read & translate
       act?.run();
     };
     window.addEventListener('chavrusa-page-tool', on);
@@ -954,6 +958,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         {/* Nov 27: the floating terracotta ✦ is gone: its choices are in the ✦ at the end of each line (lineActs). */}
         {peekAt != null && <MapPeek refText={src.ref} line={peekAt} onGo={goLine} onFull={() => { setMapOpen(true); toAmud(); }} onClose={() => setPeekAt(null)} />}
         {embedded && src && !isComm && !showLib && wholeSec && <FocusHelp settings={settings} refText={src.ref} total={src.he.length} focus={src.focus} picked={picked} talkOn={!!talk?.on} />}
+        {taitchAt != null && src && <Taitch refText={src.ref} he={src.he} en={src.en} enB={src.enB} start={taitchAt} onClose={() => setTaitchAt(null)} onLine={(l) => bodyRef.current?.querySelector(`[data-line="${l}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })} />}
         {lwmAt != null && <LearnWoven still={lwmStill.current} refText={src.ref} total={src.he.length} start={lwmAt} lineEl={(n) => bodyRef.current?.querySelector<HTMLElement>(`[data-line="${n}"]`) ?? null} onNext={nextRef ? () => { lwmCarry.current = true; void turn(nextRef); } : undefined} onVoice={voiceLead} onClose={() => { lwmStill.current = false; setLwmAt(null); }} />}
       </>
     : null;
