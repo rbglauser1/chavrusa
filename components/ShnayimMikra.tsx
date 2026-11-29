@@ -14,7 +14,7 @@ import Icon from './Icon';
 type Pos = { book: string; perek: number; pasuk: number };
 type HeEn = { he: string; en: string };
 type Perek = { perek: number; pesukim: string[]; en: string[]; onk: HeEn[]; rashi: HeEn[][] };
-type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: number; size: number; tr: 'off' | 'word' | 'phrase'; trLang: string; quick: boolean };
+type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: number; size: number; tr: 'off' | 'word' | 'phrase'; trLang: string; quick: boolean; trOn?: 'pasuk' | 'targum' | 'both' };
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
 const SPEEDS = [6, 9, 12, 16, 21, 27, 34, 42, 52, 64]; // pixels a second
 const BOOKS: Record<string, string> = { Genesis: 'בראשית', Exodus: 'שמות', Leviticus: 'ויקרא', Numbers: 'במדבר', Deuteronomy: 'דברים' };
@@ -143,6 +143,8 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <label>Translate under each pasuk</label>
           <span className="tt-seg">{([['off', 'Off'], ['word', 'Word by word'], ['phrase', 'Phrase by phrase']] as const).map(([k, t]) => <button key={k} className={p.tr === k ? 'on' : ''} onClick={() => set({ tr: k })}>{t}</button>)}</span>
           {p.tr !== 'off' && <>
+            <label>Under</label>
+            <span className="tt-seg">{([['pasuk', 'The pasuk (Hebrew)'], ['targum', 'The Targum (Aramaic)'], ['both', 'Both']] as const).map(([k, t]) => <button key={k} className={(p.trOn ?? 'pasuk') === k ? 'on' : ''} onClick={() => set({ trOn: k })}>{t}</button>)}</span>
             <label>In</label>
             <span className="tt-seg">{([['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']] as const).map(([k, t]) => <button key={k} className={p.trLang === k ? 'on' : ''} onClick={() => set({ trLang: k })}>{t}</button>)}</span>
             <label>Made by</label>
@@ -164,8 +166,9 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
             <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)} <span className="sm-x2" title="Read it twice">×2</span></div>
             {(p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
+            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'pasuk' && (p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {(p.third === 'rashi' || p.third === 'both') && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
-            {p.tr !== 'off' && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
+            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'targum' && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
             <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
           </div>

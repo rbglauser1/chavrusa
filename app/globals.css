@@ -4166,3 +4166,6 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 .sm-tr-tr { font: 12.5px/1.3 var(--f-ui); color: var(--accent); text-align: center; max-width: 9em; }
 .sm-ai { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
 .sm-tt { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--soft); font: 600 12px var(--f-ui); }
+.sm-onk + .sm-tr { background: color-mix(in srgb, #8a6d2b 7%, transparent); }
+.sm-onk + .sm-tr .sm-tr-tr { color: #8a6d2b; }
+[data-paper='night'] .sm-onk + .sm-tr .sm-tr-tr { color: #d9b86a; }
