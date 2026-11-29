@@ -160,7 +160,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <label>English</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
           <label>Size</label>
-          <span className="tt-seg">{[22, 26, 30, 34].map((n) => <button key={n} className={p.size === n ? 'on' : ''} onClick={() => set({ size: n })}>{n === 22 ? 'A' : n === 26 ? 'A+' : n === 30 ? 'A++' : 'A+++'}</button>)}</span>
+          <span className="tt-seg">{[22, 26, 30, 34, 39, 45].map((n, k) => <button key={n} className={p.size === n ? 'on' : ''} onClick={() => set({ size: n })}>{`A${'+'.repeat(k)}`}</button>)}</span>
           <p className="muted tt-help">Read each pasuk twice, then the Targum (Rashi may be learned in its place). The ✦ by each pasuk has Explain, Kashya, Meforshim, Ask and the rest. Auto-scroll glides at your speed and stops when you touch the page; your place is kept for the week.</p>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
