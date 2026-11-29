@@ -4014,3 +4014,9 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 .hk-steps b { display: block; font: 700 12px var(--f-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
 .hk-steps span { font: 16.5px/1.55 'Source Serif 4', var(--f-body, Georgia, serif); }
 .hk-rav { margin: 0 0 6px; font: italic 13.5px var(--f-ui); color: var(--soft); }
+
+/* Nov 29: one button for every way in */
+.mood-open { width: 100%; min-height: 46px; margin-top: 12px; border-radius: 14px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: 600 15px var(--f-ui); }
+.hk .mood-row button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
+.hk .mood-row button small { font: 500 11.5px var(--f-ui); color: var(--soft); }
+.hk .mood-q { color: var(--soft); }

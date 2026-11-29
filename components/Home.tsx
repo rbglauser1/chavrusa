@@ -62,6 +62,7 @@ export function Home(p: {
   onReview?: () => void;
   extras?: ReactNode; // the optional cards (Settings → Extras): chazara, progress
   five?: boolean; // Nov 16: "Just 5 minutes" on Home
+  start?: boolean; // Nov 29: ✨ Help me get started (all the ways in, behind one button)
   fiveLen?: number;
   leftQ?: { ref: string; line: number; text: string; at: string } | null;
   teasersOn?: boolean;

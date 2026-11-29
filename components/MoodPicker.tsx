@@ -100,7 +100,7 @@ function Curious({ cont, onOpenAt, onContinue, onClose }: { cont: ContinueInfo; 
       {way === 'pick' ? (
         <div className="hk-ways">
           <button onClick={() => setWay('surprise')}><b>🎲 Surprise me</b><span>A famous sugya from somewhere in Shas, with a hook</span></button>
-          <button onClick={() => setWay('today')}><b>🔗 From the Gemara to today</b><span>Your sugya, {spellName(cont.ref ?? '')}, all the way to a case today</span></button>
+          {cont.ref && <button onClick={() => setWay('today')}><b>🔗 From the Gemara to today</b><span>Your sugya, {spellName(cont.ref ?? '')}, all the way to a case today</span></button>}
           <button className="hk-soft" onClick={() => { onClose(); onContinue(); }}>Just take me to my place</button>
         </div>
       ) : err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button> · <button className="linklike" onClick={() => setWay('pick')}>Back</button></p>
@@ -223,23 +223,38 @@ function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () =>
   );
 }
 
-export default function MoodPicker({ cont, onContinue, onOpenAt, fiveLen = 5, five = true }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; fiveLen?: number; five?: boolean }) {
-  const [open, setOpen] = useState<'story' | 'q' | 'sharp' | 'curious' | null>(null);
-  if (!cont?.ref || !onOpenAt) return null;
+// Nov 29: all the ways in, behind ONE button on Home (✨ Help me get started), turned on or off in Settings → Focus help
+// with one switch. It opens a sheet: How are you feeling? (Tired, Distracted, Curious, Get me thinking) and Start
+// small (Just N min, One line).
+export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, fiveLen = 5 }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; onLibrary?: () => void; fiveLen?: number }) {
+  const [open, setOpen] = useState<'menu' | 'story' | 'q' | 'sharp' | 'curious' | null>(null);
+  const has = !!cont?.ref && !!onOpenAt;
+  const go = () => (cont ? onContinue() : onLibrary?.());
+  const openAt = (ref: string, line: number) => (onOpenAt ? onOpenAt(ref, line) : go());
+  const c: ContinueInfo = cont ?? ({ ref: '', line: 1 } as unknown as ContinueInfo);
   return (
     <div className="mood">
-      <span className="mood-q">How are you feeling?</span>
-      <div className="mood-row">
-        <button onClick={() => setOpen('story')}>😴 Tired</button>
-        <button onClick={() => setOpen('q')}>🌀 Distracted</button>
-        <button onClick={() => setOpen('curious')}>🔥 Curious</button>
-        <button onClick={() => setOpen('sharp')}>🧠 Get me thinking</button>
-        {five && <button onClick={() => { startFive(fiveLen); onContinue(); }}>⏱ Just {fiveLen} min</button>}
-      </div>
-      {open === 'story' && <ChazalStory onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
-      {open === 'curious' && <Curious cont={cont} onOpenAt={onOpenAt} onContinue={onContinue} onClose={() => setOpen(null)} />}
-      {open === 'q' && <OneQuestion cont={cont} onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
-      {open === 'sharp' && <Sharp onContinue={onContinue} onClose={() => setOpen(null)} />}
+      <button className="mood-open" onClick={() => setOpen('menu')}>✨ Help me get started</button>
+      {open === 'menu' && (
+        <Sheet title="A way in" onClose={() => setOpen(null)}>
+          <span className="mood-q">How are you feeling?</span>
+          <div className="mood-row">
+            <button onClick={() => setOpen('story')}>😴 Tired<small>A story of Chazal</small></button>
+            <button onClick={() => setOpen('q')}>🌀 Distracted<small>A sharp Torah question</small></button>
+            <button onClick={() => setOpen('curious')}>🔥 Curious<small>Surprise me · to today</small></button>
+            <button onClick={() => setOpen('sharp')}>🧠 Get me thinking<small>A sharp question, not Torah</small></button>
+          </div>
+          <span className="mood-q" style={{ marginTop: 14 }}>Start small</span>
+          <div className="mood-row">
+            <button onClick={() => { setOpen(null); startFive(fiveLen); go(); }}>⏱ Just {fiveLen} min<small>A gentle timer</small></button>
+            {has && <button onClick={() => { setOpen(null); try { sessionStorage.setItem('chavrusa-oneline', '1'); } catch { /* optional */ } onContinue(); }}>☝ One line<small>Just the line you’re on</small></button>}
+          </div>
+        </Sheet>
+      )}
+      {open === 'story' && <ChazalStory onOpenAt={openAt} onClose={() => setOpen(null)} />}
+      {open === 'curious' && <Curious cont={c} onOpenAt={openAt} onContinue={go} onClose={() => setOpen(null)} />}
+      {open === 'q' && <OneQuestion cont={c} onOpenAt={(r, l) => (r ? openAt(r, l) : go())} onClose={() => setOpen(null)} />}
+      {open === 'sharp' && <Sharp onContinue={go} onClose={() => setOpen(null)} />}
     </div>
   );
 }

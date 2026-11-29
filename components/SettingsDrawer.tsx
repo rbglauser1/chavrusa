@@ -749,14 +749,14 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The app counts the time you learn (a page open and in use, or a call), and shows today and this week on Home. A goal adds a line that fills up through the day.</div>
             </div>
           </Group>
-          <Group id="focus" title="Focus help" hint={[s.focusMode === 'window' && 'window', s.oneLine && 'one line', s.glowLine && 'glow', s.wins !== false && 'wins', s.fiveMin !== false && '5 minutes', s.sitWithMe !== false && 'sit with me'].filter(Boolean).join(' · ') || 'all off'}>
+          <Group id="focus" title="Focus help" hint={[s.focusMode === 'window' && 'window', s.oneLine && 'one line', s.glowLine && 'glow', s.wins !== false && 'wins', s.homeStart !== false && 'ways in', s.sitWithMe !== false && 'sit with me'].filter(Boolean).join(' · ') || 'all off'}>
             <div className="muted" style={{ fontSize: 12.5, margin: '0 0 10px' }}>For getting into the learning and staying with it: helpful for ADHD, and for anyone on a distracted day.</div>
             <div className="field">
-              <label>“Just {s.fiveLen ?? 5} minutes” on Home</label>
-              <Seg value={s.fiveMin !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ fiveMin: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A button under Continue: it opens your place with a gentle timer at the top. When it’s up: keep going, more minutes, or done for now. Starting small makes starting easier.</div>
-              {s.fiveMin !== false && <>
-                <label style={{ marginTop: 10 }}>How long (minutes)</label>
+              <label>Ways in on Home (✨ Help me get started)</label>
+              <Seg value={s.homeStart !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ homeStart: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>One button under Continue that opens every way in: 😴 Tired (a story of Chazal), 🌀 Distracted (a sharp Torah question), 🔥 Curious (Surprise me, or From the Gemara to today), 🧠 Get me thinking (a sharp question, not Torah), ⏱ Just {s.fiveLen ?? 5} min (a gentle timer), ☝ One line.</div>
+              {s.homeStart !== false && <>
+                <label style={{ marginTop: 10 }}>“Just … min”: how long (minutes)</label>
                 <Seg value={String(s.fiveLen ?? 5)} options={[['2', '2'], ['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], ['30', '30']]} onPick={(v) => onChange({ fiveLen: Number(v) })} />
               </>}
             </div>
@@ -802,11 +802,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <label>Teasers while learning</label>
               <Seg value={s.teasers !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ teasers: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Now and then, a small card about the exact words you’re on, the way a chavrusa draws you in: a question to start a page, “What would you say?” before the Gemara answers, “Did you notice?”, a Rishon’s question, how it plays out today, and in Mishnah and Chumash, what changed in the case or what caught Rashi’s eye. About one for every two or three lines, shown as you reach them (not more often than every 40 seconds), never twice the same day. Made once per page and kept (a few cents the first time).</div>
-            </div>
-            <div className="field">
-              <label>One line button on Home</label>
-              <Seg value={s.homeOneLine !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ homeOneLine: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>☝ One line under Continue: opens your place showing just the line you’re on.</div>
             </div>
             <div className="field">
               <label>Days in a row on Home</label>

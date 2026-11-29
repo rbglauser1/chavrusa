@@ -1045,6 +1045,7 @@ export default function Home() {
             talkSupported={voice.supported}
             talkOn={talking}
             five={settings.fiveMin !== false}
+            start={settings.homeStart !== false}
             fiveLen={settings.fiveLen ?? 5}
             leftQ={settings.leftQ ?? null}
             teasersOn={settings.homeTeaser !== false}
