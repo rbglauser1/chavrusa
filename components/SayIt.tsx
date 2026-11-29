@@ -8,7 +8,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
-import SimplePop from './SimplePop';
 import { useBackLayer } from '@/lib/back';
 import { useKept, wasKept } from '@/lib/uiKeep';
 import { SAY_GROUPS, SAY_ITEMS, lastUsed, noteUse, useSayPrefs, type SayGroup } from '@/lib/sayPrefs';
@@ -79,6 +78,18 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   };
   const [text, setText] = useKept<string | null>(`${K}:text`, null);
   const [err, setErr] = useState('');
+  // Nov 29: one ✦ Explain, with its depth inside (Simple · Plain · Whole move), and Ask always at its end. (Simple, In my
+  // words and Pshat were three buttons; Big picture moved into the Sugya chart.)
+  type Lvl = 'simple' | 'plain' | 'move';
+  const [exp, setExp] = useKept(`${K}:exp`, false);
+  const [lvl, setLvl] = useKept<Lvl>(`${K}:lvl`, (() => { try { return (localStorage.getItem('chavrusa-explain-lvl') as Lvl) || 'simple'; } catch { return 'simple'; } })());
+  const loadLvl = (l: Lvl) => {
+    if (l === 'simple' && (!simple || simple === 'err')) { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }
+    if (l === 'plain' && !text) { setErr(''); post({ say: true, piece: piece ?? '', si: si ?? 0 }).then((d) => (d.text ? setText(d.text) : setErr(d.error || 'It couldn’t explain just now.'))).catch(() => setErr('It couldn’t explain just now.')); }
+  };
+  const pickLvl = (l: Lvl) => { setLvl(l); try { localStorage.setItem('chavrusa-explain-lvl', l); } catch { /* */ } loadLvl(l); };
+  const toggleExplain = () => { const l: Lvl = lvl === 'move' && !pshat?.length ? 'simple' : lvl; if (!exp) { setLvl(l); loadLvl(l); } setExp((v) => !v); };
+  const expText = (): string => (lvl === 'simple' ? (simple && simple !== 'wait' && simple !== 'err' ? simple : '') : lvl === 'plain' ? (wholeOpen && typeof whole === 'string' && whole !== 'wait' && whole !== 'err' ? whole : text ?? '') : (pshat ?? []).join('\n'));
   const [thread, setThread] = useKept<QA[]>(`${K}:thread`, []);
   const [q, setQ] = useState('');
   const inp = useRef<HTMLInputElement | null>(null);
@@ -108,10 +119,11 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       .then((d) => (d.text ? setText(d.text) : setErr(d.error || 'It couldn’t explain just now.')))
       .catch(() => setErr('It couldn’t explain just now.'));
   };
-  const anyText = (open && !!text) || exOrder.some((k) => !!ex[k]?.text); // Nov 27: Simple is its own pop card now
+  const anyText = exOrder.some((k) => !!ex[k]?.text); // Nov 29: Explain has its own Ask
   // Nov 26: coming back (from Settings, or a redraw): anything that was still on its way when he left is asked for again
   // (it was kept on the server, so it comes right back).
   useEffect(() => {
+    if (exp) loadLvl(lvl);
     if (open && !text) post({ say: true, piece: piece ?? '', si: si ?? 0 }).then((d) => (d.text ? setText(d.text) : setErr(d.error || 'It couldn’t explain just now.'))).catch(() => setErr('It couldn’t explain just now.'));
     if (simpleOpen && (simple === 'wait' || simple === null)) { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }
     if (wholeOpen && (whole === 'wait' || whole === null)) { setWhole('wait'); post({ say: true, piece: '', si: 0 }).then((d) => setWhole(d.text || 'err')).catch(() => setWhole('err')); }
@@ -141,12 +153,12 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     post({ say: true, piece: '', si: 0 }).then((d) => setWhole(d.text || 'err')).catch(() => setWhole('err'));
   };
   const ask = () => {
-    const qq = q.trim(); if (!qq || (!anyText && !askOpen)) return;
+    const qq = q.trim(); if (!qq || (!anyText && !askOpen && !exp)) return;
     const before = thread.filter((x) => x.a && !x.bad).map((x) => ({ q: x.q, a: x.a as string }));
     setThread((t) => [...t, { q: qq, a: null }]); setQ('');
     const put = (a: string, bad = false) => setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a, bad } : x)));
     const more = exOrder.map((k) => (ex[k]?.text ? `\n${DEEPER.find((d) => d[0] === k)?.[1]}: ${ex[k]!.text}` : '')).join('');
-    post({ ask: qq, card: `${piece ? `The sentence: ${piece}\n` : ''}${simpleOpen && simple && simple !== 'wait' && simple !== 'err' ? `In simple words you told him: ${simple}\n` : ''}${text && open ? `What you told him about it: ${text}` : ''}${more}` || '(He asks about this line.)', thread: before })
+    post({ ask: qq, card: `${piece ? `The sentence: ${piece}\n` : ''}${exp && expText() ? `What you told him about it (${lvl === 'simple' ? 'in simple words' : lvl === 'move' ? 'the pshat of the whole move' : 'plainly'}): ${expText()}\n` : ''}${more}` || '(He asks about this line.)', thread: before })
       .then((d) => (d.text ? put(d.text) : put(d.error || 'It couldn’t answer just now.', true)))
       .catch(() => put('It couldn’t answer just now.', true));
   };
@@ -158,13 +170,10 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const core = (id: string, on: boolean, run: It['run'], label?: string): It => { const c = cat(id)!; return { id, icon: c.icon, label: label ?? c.label, group: c.group, on, run }; };
   const menuBody = () => {
     const items: It[] = [
-      core('simple', simpleOpen, (ev) => goSimple(ev)),
-      core('words', open, go),
-      ...(pshat?.length ? [core('pshat', showPshat, () => setShowPshat((v) => !v))] : []),
+      core('explain', exp, () => toggleExplain()),
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
-      ...(bp ? [core('bigpic', bpOpen, () => setBpOpen((v) => !v))] : []),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
-      core('ask', askOpen, () => { setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); }),
+      core('ask', askOpen, () => { if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); }),
       core('bechina', false, () => window.dispatchEvent(new Event('chavrusa-bechina'))), // Nov 28: test yourself (was in the ⋯ menu)
     ];
     const m = acts?.();
@@ -189,9 +198,15 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     <span className="sayit" onClick={(e) => e.stopPropagation()}>
       <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>
       {menu && menuBody()}
-      {open && (
-        <span className="sayit-box" role="region" aria-label="In my words">
-          <span className="sayit-ex-label">In my words</span>
+      {exp && (
+        <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
+          <span className="sf-seg sayit-seg" role="radiogroup" aria-label="How deep">
+            <button type="button" role="radio" aria-checked={lvl === 'simple'} className={lvl === 'simple' ? 'on' : ''} onClick={() => pickLvl('simple')}>Simple</button>
+            <button type="button" role="radio" aria-checked={lvl === 'plain'} className={lvl === 'plain' ? 'on' : ''} onClick={() => pickLvl('plain')}>Plain</button>
+            {!!pshat?.length && <button type="button" role="radio" aria-checked={lvl === 'move'} className={lvl === 'move' ? 'on' : ''} onClick={() => pickLvl('move')}>Whole move</button>}
+          </span>
+          {lvl === 'simple' && (() => { const t = simple && simple !== 'wait' && simple !== 'err' ? simple : null; const h = !!t && isHebText(t); return <span className={`sayit-text ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t ?? (simple === 'err' ? <>It couldn’t explain just now. <button type="button" className="linklike" onClick={() => { setSimple(null); loadLvl('simple'); }}>Try again</button></> : <span className="wait-dots"><span /><span /><span /></span>)}</span>; })()}
+          {lvl === 'plain' && <>
           {wholeToo && (
             <span className="sf-seg sayit-seg" role="radiogroup" aria-label="Explain">
               <button type="button" role="radio" aria-checked={!wholeOpen} className={!wholeOpen ? 'on' : ''} onClick={() => { if (wholeOpen) setWholeOpen(false); }}>This sentence</button>
@@ -201,18 +216,25 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           {wholeToo && wholeOpen
             ? (() => { const h = typeof whole === 'string' && whole !== 'wait' && whole !== 'err' && isHebText(whole); return <span className={`sayit-text ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{!whole || whole === 'wait' ? <span className="wait-dots"><span /><span /><span /></span> : whole === 'err' ? 'It couldn’t explain just now.' : whole}</span>; })()
             : <span className={`sayit-text ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>{text ?? (err || <span className="wait-dots"><span /><span /><span /></span>)}</span>}
+          </>}
+          {lvl === 'move' && (pshat ?? []).map((t, k) => { const h = isHebText(t); return <span key={k} className={`pshat ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t}</span>; })}
+          {thread.map((x, i) => {
+            const h = !!x.a && isHebText(x.a);
+            return (
+              <span key={i} className="sayit-qa">
+                <span className="sayit-q" dir="auto">{x.q}</span>
+                <span className={`sayit-a ${x.bad ? 'bad' : ''} ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{x.a ?? <span className="wait-dots"><span /><span /><span /></span>}</span>
+              </span>
+            );
+          })}
+          <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+            <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about it, in your own words…'} enterKeyHint="send" dir="auto" />
+            <button type="submit" disabled={!q.trim()}>Ask</button>
+          </form>
         </span>
       )}
-      {simpleOpen && <SimplePop text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
-      {showPshat && !!pshat?.length && (
-        <span className="sayit-box" role="region" aria-label="Pshat">
-          <span className="sayit-ex-label">Pshat</span>
-          {pshat.map((t, k) => { const h = isHebText(t); return <span key={k} className={`pshat ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t}</span>; })}
-        </span>
-      )}
-      {chart && <SugyaChart refText={chartRef} title={/\d+[ab]$/.test(chartRef) ? 'Sugya chart' : /^Mishnah |^[A-Z][A-Za-z' ]+ \d+$/.test(chartRef) ? 'Perek chart' : 'Chart'} here={chartHere} total={chartTotal.current} onGo={goChartLine} onClose={() => setChart(false)} />}
-      {bp && bpOpen && <span className="sayit-box" role="region" aria-label="Big picture">{bp()}</span>}
-      {(exOrder.length > 0 || anyText || askOpen) && (
+      {chart && <SugyaChart refText={chartRef} title={/\d+[ab]$/.test(chartRef) ? 'Sugya chart' : /^Mishnah |^[A-Z][A-Za-z' ]+ \d+$/.test(chartRef) ? 'Perek chart' : 'Chart'} here={chartHere} total={chartTotal.current} onGo={goChartLine} onClose={() => setChart(false)} extra={bp ? bp() : undefined} />}
+      {(exOrder.length > 0 || (!exp && (anyText || askOpen))) && (
         <span className="sayit-box sayit-more" role="region" aria-label="Go deeper">
           {exOrder.map((k) => {
             const e = ex[k] ?? {};
@@ -251,7 +273,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
               </span>
             );
           })}
-          {(askOpen || anyText) && thread.map((x, i) => { // Nov 26: tapping Ask again folds the questions away (kept for next time)
+          {!exp && (askOpen || anyText) && thread.map((x, i) => { // Nov 26: tapping Ask again folds the questions away (kept for next time)
             const h = !!x.a && isHebText(x.a);
             return (
               <span key={i} className="sayit-qa">
@@ -260,8 +282,8 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
               </span>
             );
           })}
-          {askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
-          {(anyText || askOpen) && (
+          {!exp && askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
+          {!exp && (anyText || askOpen) && (
             <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
               <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : anyText ? 'Ask a follow-up…' : 'Ask about this line, in your own words…'} enterKeyHint="send" dir="auto" />
               <button type="submit" disabled={!q.trim()}>Ask</button>

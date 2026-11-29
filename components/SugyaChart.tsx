@@ -6,7 +6,7 @@
 // "You are here", what's ahead is faint. Tap a step to learn from there.
 // Nov 26 (the road): the topics are stops on a road, one under the other: the ones learned ✓, the one we're on ringed,
 // the ones ahead plain. Only the topic we're on shows its steps; the others open on a tap. In the look's own colors.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSwipeDown } from '@/lib/swipeDown';
 
@@ -50,9 +50,10 @@ const simpleKept = new Map<string, SimpleChart>();
 const SHAPE: Record<string, string> = { kashya: 'oval ask', answer: 'box ans', rejected: 'box rej', proof: 'box ans', says: 'box', machlokes: 'oval split', halacha: 'box end' };
 const TAG: Record<string, string> = { kashya: 'Kashya', answer: 'Answer', rejected: 'Pushed off', proof: 'Proof', says: '', machlokes: 'Machlokes', halacha: 'Halacha' };
 
-export default function SugyaChart({ refText, title, here, total, onGo, onClose }: {
-  refText: string; title: string; here: number; total: number; onGo: (line: number) => void; onClose: () => void;
+export default function SugyaChart({ refText, title, here, total, onGo, onClose, extra }: {
+  refText: string; title: string; here: number; total: number; onGo: (line: number) => void; onClose: () => void; extra?: ReactNode;
 }) {
+  const [lineBig, setLineBig] = useState(false); // Nov 29: this line in the big picture (was its own ✦ button)
   const [data, setData] = useState<ChartData | null>(chartKept.get(refText) ?? null);
   const [err, setErr] = useState(false);
   const [tick, setTick] = useState(0);
@@ -100,6 +101,7 @@ export default function SugyaChart({ refText, title, here, total, onGo, onClose 
           <span className="sch-mode" role="tablist"><button className={simple ? 'on' : ''} onClick={() => pickSimple(true)}>Simple</button><button className={!simple ? 'on' : ''} onClick={() => pickSimple(false)}>Full</button></span>
           <button className="sch-x" onClick={onClose} aria-label="Close">×</button>
         </div>
+        {extra && <div className="sch-linebig"><button className="sch-linebig-btn" onClick={() => setLineBig((v) => !v)}>🔭 This line in the big picture {lineBig ? '▴' : '▾'}</button>{lineBig && <div className="sch-linebig-body">{extra}</div>}</div>}
         {!data && !err && <div className="muted sch-wait"><span className="wait-dots"><span /><span /><span /></span> Drawing the chart… (the first time on this {/\d[ab]$/.test(refText) ? 'amud' : 'perek'} takes a moment)</div>}
         {err && <div className="muted sch-wait">The chart couldn’t be made just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>}
         {data && simple && (
