@@ -69,6 +69,10 @@ const PICK_CHIZUK = `Pick ONE real source that gives chizuk in limud haTorah: th
 Reply with JSON only: {"title": "a short title", "ref": "the reference"}`;
 const TELL_CHIZUK = `You are a warm chavrusa giving the learner chizuk to learn today. The source named below is in this text. Build a short chizuk on it: 110 to 180 words. Quote its key words exactly (the Hebrew or Aramaic, then a plain translation), say what Chazal mean by them, and bring it home to him right now, tonight, even if he's tired or it's been a while. Warm and real, not preachy. End with one short line that turns him to the sefer. Only what the source and its plain meaning say: never invent a quote or a promise. If the source isn't in this text, reply {"chizuk": ""}.
 Reply with JSON only: {"chizuk": "…", "line": the number of the line where the source is}`;
+// Nov 29: 😄 Milei d'bedichusa: like Rabbah, who opened his shiur with something light so the talmidim smiled and their
+// hearts opened (Shabbos 30b), a short, clean, light-hearted joke before learning.
+const JOKE = `You are a warm, witty chavrusa. Before learning, the way Rabbah opened his shiur with a milsa d'bedichusa, tell ONE short, light-hearted, clean joke that makes a yeshiva learner smile: yeshiva and shul life, a chavrusa, a bochur and his mashgiach, a shadchan, Chelm, a clever kid, a play on words, everyday life. At most 70 words, with a clear punchline. Strictly clean: nothing crude, nothing that makes light of Hashem, the Torah, mitzvos or talmidei chachamim, nothing that mocks any group or person, no lashon hara, no politics. Gentle and kind.
+Reply with JSON only: {"joke": "…"}`;
 async function whole(ref: string) {
   await needCredit();
   const s = await getText(ref, await approvedList());
@@ -96,6 +100,15 @@ export async function GET(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get('kind');
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').replace(/:\d+$/, '');
   const n = Math.max(1, Number(req.nextUrl.searchParams.get('line') ?? 1) || 1);
+  if (kind === 'joke') {
+    try {
+      await needCredit();
+      const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
+      const j = await ask(JOKE, `Tell me one.${seen ? ` Not one of these, nor like them: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, 'hook-joke');
+      const joke = String(j.joke ?? '').trim();
+      return joke.length > 20 ? NextResponse.json({ joke }) : NextResponse.json({ error: 'Nothing came back. Try again.' }, { status: 500 });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (kind === 'chizuk') {
     try {
       const t = await toneNow();

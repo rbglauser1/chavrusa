@@ -104,6 +104,32 @@ function Chizuk({ onOpenAt, onContinue, onClose }: { onOpenAt: (ref: string, lin
   );
 }
 
+// Nov 29: 😄 מילי דבדיחותא: a light, clean joke first, the way Rabbah opened his shiur (Shabbos 30b); then the learning.
+const SEEN_J = 'chavrusa-joke-seen';
+function Joke({ onContinue, onClose }: { onContinue: () => void; onClose: () => void }) {
+  const [joke, setJoke] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    setErr(''); setJoke(null);
+    fetch(`/api/hook?kind=joke&seen=${encodeURIComponent(seenOf(SEEN_J).slice(-12).join(' | '))}`).then((r) => r.json())
+      .then((x) => { if (!x.joke) { setErr(x.error || 'Nothing came back just now.'); return; } setJoke(x.joke); addSeen(SEEN_J, x.joke.slice(0, 80)); })
+      .catch(() => setErr('Nothing came back just now.'));
+  }, [tick]);
+  return (
+    <Sheet title="מילי דבדיחותא" onClose={onClose}>
+      {err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></p>
+        : !joke ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Thinking of a good one…</p>
+        : <>
+          <div className="hk-story hk-joke" dir="auto">{joke.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
+          <p className="hk-rav">Rabbah would open his shiur with a milsa d’bedichusa, and the talmidim would smile (Shabbos 30b).</p>
+          <button className="hk-go" onClick={() => { onClose(); onContinue(); }}>Now into the learning ›</button>
+          <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
+        </>}
+    </Sheet>
+  );
+}
+
 // Nov 28 (later): 🔥 Curious → two ways: 🎲 Surprise me (a famous sugya anywhere in Shas, opened with a hook, then take
 // me there) and 🔗 From the Gemara to today (the din where he is, traced through halacha to a modern case).
 function Curious({ cont, onOpenAt, onContinue, onClose }: { cont: ContinueInfo; onOpenAt: (ref: string, line: number) => void; onContinue: () => void; onClose: () => void }) {
@@ -258,7 +284,7 @@ function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () =>
 // with one switch. It opens a sheet: How are you feeling? (Tired, Distracted, Curious, Get me thinking) and Start
 // small (Just N min, One line).
 export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, fiveLen = 5 }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; onLibrary?: () => void; fiveLen?: number }) {
-  const [open, setOpen] = useState<'menu' | 'story' | 'q' | 'sharp' | 'curious' | 'chizuk' | null>(null);
+  const [open, setOpen] = useState<'menu' | 'story' | 'q' | 'sharp' | 'curious' | 'chizuk' | 'joke' | null>(null);
   const has = !!cont?.ref && !!onOpenAt;
   const go = () => (cont ? onContinue() : onLibrary?.());
   const openAt = (ref: string, line: number) => (onOpenAt ? onOpenAt(ref, line) : go());
@@ -274,7 +300,8 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, five
             <button onClick={() => setOpen('q')}>🌀 Distracted<small>A sharp Torah question</small></button>
             <button onClick={() => setOpen('curious')}>🔥 Curious<small>Surprise me · to today</small></button>
             <button onClick={() => setOpen('sharp')}>🧠 Get me thinking<small>A sharp question, not Torah</small></button>
-            <button className="mood-wide" onClick={() => setOpen('chizuk')}>💪 I need chizuk<small>Chazal on the greatness of learning</small></button>
+            <button onClick={() => setOpen('chizuk')}>💪 I need chizuk<small>Chazal on learning</small></button>
+            <button onClick={() => setOpen('joke')}>😄 <span dir="rtl">מילי דבדיחותא</span><small>A light, clean joke</small></button>
           </div>
           <span className="mood-q" style={{ marginTop: 14 }}>Start small</span>
           <div className="mood-row">
@@ -287,6 +314,7 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, five
       {open === 'curious' && <Curious cont={c} onOpenAt={openAt} onContinue={go} onClose={() => setOpen(null)} />}
       {open === 'q' && <OneQuestion cont={c} onOpenAt={(r, l) => (r ? openAt(r, l) : go())} onClose={() => setOpen(null)} />}
       {open === 'sharp' && <Sharp onContinue={go} onClose={() => setOpen(null)} />}
+      {open === 'joke' && <Joke onContinue={go} onClose={() => setOpen(null)} />}
       {open === 'chizuk' && <Chizuk onOpenAt={openAt} onContinue={go} onClose={() => setOpen(null)} />}
     </div>
   );
