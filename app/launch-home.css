@@ -378,9 +378,9 @@
    quartz with soft veins; Stone is honey Yerushalayim stone in large dressed blocks. Each brings its own color. They
    replace Light stone (a learner who had it now gets Stone). */
 :root {
-  --pt2-tx-q-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .52  0 0 0 1.4 -.78'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(#g)'/%3E%3C/svg%3E");
-  --pt2-tx-q-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0044 .0078' numOctaves='5' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6  0 0 0 0 .61  0 0 0 0 .63  -4 0 0 0 .78'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(#v)'/%3E%3C/svg%3E");
-  --pt2-tx-q-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .56  0 0 0 0 .58  0 0 0 -.8 .4'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(#c)'/%3E%3C/svg%3E");
+  --pt2-tx-q-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .52  0 0 0 1.4 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E");
+  --pt2-tx-q-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0044 .0078' numOctaves='5' seed='14' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6  0 0 0 0 .61  0 0 0 0 .63  -4 0 0 0 .78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23v%29'/%3E%3C/svg%3E");
+  --pt2-tx-q-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .56  0 0 0 0 .58  0 0 0 -.8 .4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23c%29'/%3E%3C/svg%3E");
 }
 /* Nov 18 (2): "Stone" is the Ink and stone look's white quartz (the learner's wish); the Yerushalayim stone is gone. */
 :is([data-look='clay'],[data-look='chatgpt']):is([data-tex='ink'],[data-tex='stone']) :is(.hpage-body, .nb, .lib),
@@ -556,3 +556,11 @@
 
 /* Nov 19: which tone is writing, under the line count in Learn with me */
 .lw-where .lw-tone { display: block; margin-top: 2px; font: 500 11px var(--f-ui); letter-spacing: .02em; color: var(--soft); opacity: .85; }
+
+/* Nov 28: Stone on Night is a dark stone, not the same fibers as Paper (the two looked identical there): the quartz's
+   veins and clouds, under a heavy wash of the night color so they show as faint light veins. */
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night']:is([data-tex='ink'],[data-tex='stone']) :is(.hpage-body, .nb, .lib),
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night']:is([data-tex='ink'],[data-tex='stone']) .sefer-flow::before {
+  background-image: linear-gradient(color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 78%, transparent)), var(--pt2-tx-q-veins), var(--pt2-tx-q-cloud), var(--pt-fib-n);
+  background-size: auto, 900px 900px, 800px 800px, 520px 520px;
+}
