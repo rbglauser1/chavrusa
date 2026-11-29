@@ -17,6 +17,7 @@ import { HomePhotoPicker } from './HomePhoto';
 import { DrawnFacePreview, FacePhotoPicker } from './TalkingFace';
 import MyButtons from './MyButtons';
 import SayButtons from './SayButtons';
+import MyName from './MyName';
 
 interface Props {
   settings: Settings; onChange: (p: Partial<Settings>) => void; onClose: () => void; onHelp: () => void; liveActive?: boolean;
@@ -435,6 +436,10 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When I tap it: each phrase’s Go deeper is written the first time you open it. With the cards: all of a line’s Go deepers are written together with its cards, so they open at once. With the cards is cheaper if you open Go deeper on most phrases (about two or more a line), and costs more if you rarely do. Either way each one is made once and kept. Lines already made are made again once.</div>
             </div>
             <div className="field">
+              <label>Your name</label>
+              <MyName name={s.learnerName} say={s.learnerSay} onChange={onChange} />
+            </div>
+            <div className="field">
               <label>Tone</label>
               <Seg value={s.lwTone ?? 'awake'} options={[['awake', 'Wake me up'], ['calm', 'Calm'], ['custom', 'My own']]} onPick={(v) => onChange({ lwTone: v as 'awake' | 'calm' | 'custom' })} />
               {s.lwTone === 'custom' && (() => {
@@ -463,14 +468,14 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                           {t.text.trim() && <button className={`tone-use ${t.id === active ? 'on' : ''}`} onClick={() => onChange({ customTone: t.text.trim(), customToneId: t.id })}>{t.id === active ? '✓ In use' : 'Use this'}</button>}
                         </div>
                         <textarea key={`x${t.id}${t.text}`} className="tone-box" rows={2} maxLength={500} defaultValue={t.text}
-                          placeholder={i === 0 ? 'e.g. “like a Brisker rosh yeshiva, short and sharp”' : i === 1 ? 'e.g. “like a coach at halftime”' : i === 2 ? 'e.g. “explain it like I’m 12, with a joke now and then”' : 'e.g. “a warm grandfather telling a story”'}
+                          placeholder={i === 0 ? 'e.g. “like a Brisker rosh yeshiva, short and sharp”' : i === 1 ? 'e.g. “I’m 16, talk like my friends: bro, pull up, I’m out”' : i === 2 ? 'e.g. “I love sports: explain it with sports, and bring what’s going on”' : 'e.g. “a warm grandfather telling a story”'}
                           onBlur={(e) => { const v = e.currentTarget.value.trim(); if (v !== t.text) save(t.id, { text: v }); }} />
                       </div>
                     ))}
                   </div>
                 );
               })()}
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>For Learn with me, the Steps and the amud intro. Wake me up: they pull you into the text, in a mix of voices: the rebbi who won’t let you coast (loud, in words), the detective, the sports commentator, the storyteller, dry humor; each ends with a hook into what comes next. Calm: plain and quiet. My own: describe any tone you like, in your words; anything goes within derech eretz (no cursing, no crude jokes, nothing improper), and a part that asks for that is left out. Each tone is made once and kept, so switching back finds it again.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>For Learn with me, the Steps, the amud intro, the chavrusa’s replies, and calls (My own). Wake me up: they pull you into the text, in a mix of voices: the rebbi who won’t let you coast (loud, in words), the detective, the sports commentator, the storyteller, dry humor; each ends with a hook into what comes next. Calm: plain and quiet. My own: describe any tone you like, in your words; anything goes within derech eretz (no cursing, no crude jokes, nothing improper), and a part that asks for that is left out. Each tone is made once and kept, so switching back finds it again.</div>
             </div>
             </Group>
             <Group id="ai-model" level={2} title="Depth and cost" hint={`${MODELS[s.provider][s.tier].label}${s.saver !== false ? ' · Saver' : ''}`}>

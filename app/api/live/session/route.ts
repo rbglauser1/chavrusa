@@ -11,6 +11,7 @@ import { currentPlace } from '@/lib/place';
 import { styleById, styleCard } from '@/lib/config';
 import { gptLine, sayNote } from '@/lib/geminiPron';
 import { forVoice } from '@/lib/geminiSpeech';
+import { learnerName, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -120,12 +121,15 @@ export async function POST(req: NextRequest) {
   const FLAVORS = ['that it is good to be learning together again', 'a warm "good to have you back" in your own words', 'a quick, friendly "let\'s get back into it"', 'a word of real enjoyment at sitting down to learn', 'a short, warm word that he came back to learn (no flattery)', 'a light, friendly line about picking the sugya back up', 'a cheerful "ready to go" in your own words', 'a brief, warm word about the learning waiting for us'];
   const BACK = ['a light "okay, back to it"', 'a quick "alright, where were we"', 'a friendly "good, let\'s keep going"', 'a short word that he is back', 'a relaxed "so, we were right in the middle"', 'a quick, upbeat "let\'s pick it up"'];
   const away = mins === null ? 'a while' : mins < 24 * 60 ? 'earlier today' : mins < 48 * 60 ? 'yesterday' : `${Math.round(mins / 1440)} days ago`;
+  // Nov 28: every call starts with a friendly greeting (the learner's wish), even right after learning: then a quick hi.
+  const ln = learnerName(s);
+  const byName = ln ? `, with his name (${ln.say || ln.name})` : '';
   const greet = mins !== null && mins < 20
-    ? 'no greeting; we were just learning'
+    ? `a quick, friendly hi in a few words${byName}, like a chavrusa sitting back down (for example "hey, back at it"), different each time, no question that waits for an answer`
     : mins !== null && mins < 180
     // (Nov 10: "a few natural words" was so loose the voice usually said nothing; now a real line, kept light.)
-    ? `one short, casual line first, the way a chavrusa does coming back after a little break, for example ${BACK[Math.floor(Math.random() * BACK.length)]}. Say it in your own words, different from any other time, one short sentence, no question that waits for an answer`
-    : `we last learned ${away}: start with one short, friendly hello the way a real chavrusa does when you sit down to learn again, for example ${FLAVORS[Math.floor(Math.random() * FLAVORS.length)]}. Say it in your own words, different from any other time, one sentence, no question that waits for an answer`;
+    ? `one short, casual, friendly line first${byName}, the way a chavrusa does coming back after a little break, for example ${BACK[Math.floor(Math.random() * BACK.length)]}. Say it in your own words, different from any other time, one short sentence, no question that waits for an answer`
+    : `we last learned ${away}: start with one short, friendly hello${byName} the way a real chavrusa does when you sit down to learn again, for example ${FLAVORS[Math.floor(Math.random() * FLAVORS.length)]}. Say it in your own words, different from any other time, one sentence, no question that waits for an answer`;
   // Keep going by itself (Settings): the opening doesn't ask whether to go on; the app goes on after it by itself.
   const auto = s.autoGo === true && !preview;
   // "Open calls the Nov 3 way" (Settings, a test): everything about how a call opens as it was on Nov 3 at 9:23 PM,
@@ -140,14 +144,15 @@ export async function POST(req: NextRequest) {
   const pointOpen = point && !oldOpen ? `Do not speak first, and do not say, read or recite any text yourself. In a moment the app hands you the line the learner chose (${point.ref}, line ${point.n}); when it arrives, begin with ${greet}, and then do exactly what it says.${recapBlock}` : '';
   const guide = voiceGuide(req.nextUrl.searchParams); // Learn with me by voice: the chavrusa leads (lib/voiceGuide)
   if (guide) context += guide.block;
+  if (!preview) context += voiceLearnerBlock(s); // Nov 28: his name (as he says it) and his own tone
   const hello = pointOpen ? pointOpen : autoOpen
     ? `Do not speak first, and do not say, read, recite or summarize any text yourself. In a moment the app hands you the next piece of the text${placeName ? ` (we are on ${placeName})` : ''}; when it arrives, begin with ${greet}, and then read it exactly as given, every word of it.${recapBlock}`
     : pointed
     ? `Speak first, briefly: ${greet}. ${pointed} Then listen.${recapBlock}`
     : !recap
-    ? `Speak first, briefly and naturally, the way a chavrusa would when sitting down to learn: a short, warm, natural opener (not a formula, and different each time), ${placeName ? `then mention that last time we were on ${placeName} and ask if he wants to pick up there` : 'then ask what we are learning today'}. Then stop and listen.`
+    ? `Speak first, briefly and naturally, the way a chavrusa would when sitting down to learn: a short, warm, friendly greeting${byName} (not a formula, and different each time), ${placeName ? `then mention that last time we were on ${placeName} and ask if he wants to pick up there` : 'then ask what we are learning today'}. Then stop and listen.`
     : mins !== null && mins < 20
-      ? `We were learning together just a few minutes ago. Do not greet. Speak first, very briefly, and simply continue from your last message: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again in a few words; otherwise ${goOnAsk}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then listen.${recapBlock}`
+      ? `We were learning together just a few minutes ago. Speak first, very briefly: ${greet}; then simply continue from your last message: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again in a few words; otherwise ${goOnAsk}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then listen.${recapBlock}`
       : `Speak first, briefly and naturally: ${greet}. In one sentence say where we were${placeName ? ` (${placeName})` : ''}. Your last message was: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again briefly; otherwise ${goOnAsk}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then stop and listen.${recapBlock}`;
   const resumeNote = pointOpen ? pointOpen : pointed ? `The call is resuming after a short pause. Do not greet. ${pointed}${recapBlock}` : `The call is resuming after a short pause, in the middle of learning. Do not greet and do not recap. Continue exactly where you left off. Your last message was: "${lastSaid}". If the learner hasn't answered it yet, wait for him; when he speaks, carry on from there.${recapBlock}`;
   // A pronunciation test (Settings → Voice → Test it): say one line, spelled the way a call would get it.
@@ -225,7 +230,7 @@ export async function POST(req: NextRequest) {
   }
   // How much text OpenAI got at the start of this call (for the call recorder: some calls never start, and it may be
   // the size or content of what a particular learning session sends).
-  const opening = preview ? '' : fv(resume ? resumeNote : guide ? guide.opening : hello);
+  const opening = preview ? '' : fv(resume ? resumeNote : guide ? `Begin with ${greet}. Then: ${guide.opening}` : hello);
   const heCount = (t: string) => (t.match(/[\u05D0-\u05EA]/g) ?? []).length;
   const instr = build(rulesFinal);
   const sizes = `instructions ${instr.length} chars (${heCount(instr)} Hebrew letters) · context ${context.length} · opening ${opening.length} (${heCount(opening)} Hebrew) · recap ${recap.length} · tapped line ${pointed ? 'yes' : 'no'}`;

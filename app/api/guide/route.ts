@@ -11,7 +11,7 @@ import { keep } from '@/lib/keep';
 import { needCredit } from '@/lib/credits';
 import { keptModel, runKept } from '@/lib/keptModel';
 import { SCOPE } from '@/lib/scope';
-import { toneNow, customBlock, AWAKE_REPLY, unlabel } from '@/lib/tone';
+import { toneNow, customBlock, AWAKE_REPLY, unlabel, nameNow } from '@/lib/tone';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
     const run = settings.provider === 'openai' ? runOpenAI : runAnthropic;
     // Nov 19: his answers in Learn with me are answered in the same tone as the rest of it.
     const t = await toneNow();
-    const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
+    const toneText = (t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '') + await nameNow(); // Nov 28: + his name, now and then
     const r = await run({
       lang: true, model: model.id, system: `${REPLY}\n\n${styleForChat(settings)}\n\n${SCOPE}${toneText}${await rulesBlock()}`,
       history: [{ role: 'user', content: `${s.ref}, line ${n}${await endOfPrevious(m[1], n, approved)}\n\n${lineText(s.he, s.en, n)}\n\n---\nYou asked: ${String(b.question ?? '').slice(0, 500)}\nHe answered: ${answer}` }],
@@ -153,7 +153,7 @@ async function askOnCard(b: { ask?: unknown; card?: unknown; thread?: unknown },
   const model = MODELS[settings.provider][settings.tier];
   const run = settings.provider === 'openai' ? runOpenAI : runAnthropic;
   const t = await toneNow();
-  const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
+  const toneText = (t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '') + await nameNow(); // Nov 28: + his name, now and then
   const card = String(b.card ?? '').slice(0, 3000);
   const earlier = (Array.isArray(b.thread) ? b.thread : []).slice(-4)
     .map((x: { q?: unknown; a?: unknown }) => `He asked: ${String(x?.q ?? '').slice(0, 800)}\nYou answered: ${String(x?.a ?? '').slice(0, 1500)}`)
@@ -194,7 +194,7 @@ async function sugyaWork(b: Record<string, unknown>, m: RegExpMatchArray | null)
   const what = String(b.work);
   const from = Math.round(Number(b.from) || 1), to = Math.round(Number(b.to) || Number(m[2]) || 1);
   const t = await toneNow();
-  const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
+  const toneText = (t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '') + await nameNow(); // Nov 28: + his name, now and then
   const kept = async (kind: string, system: string, maxTokens: number) => keep(kind, `${m[1]}:${from}-${to}`, async () => {
     await needCredit();
     const got = await sugyaLines(m[1], from, to);
@@ -244,7 +244,7 @@ async function mine(b: Record<string, unknown>, m: RegExpMatchArray | null, what
   const model = MODELS[settings.provider][settings.tier];
   const run = settings.provider === 'openai' ? runOpenAI : runAnthropic;
   const t = await toneNow();
-  const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
+  const toneText = (t.custom ? `\n\n${customBlock(t.custom, 'your replies')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '') + await nameNow(); // Nov 28: + his name, now and then
   let extra = '';
   if (what === 'sayover') extra = `What was on his cards for this line:\n${String(b.card ?? '').slice(0, 4000) || '(the line)'}\n\n---\nHe says it over:\n${his}`;
   if (what === 'tryanswer') extra = `The Gemara asks (line ${Math.round(Number(b.qline) || n)}): ${String(b.q ?? '').slice(0, 600)}\nThe Gemara's own answer${b.aline ? ` (line ${Math.round(Number(b.aline))})` : ''}: ${String(b.a ?? '').slice(0, 800) || '(see the lines that follow)'}\n\n---\nHis answer: ${his}`;

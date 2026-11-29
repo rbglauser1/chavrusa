@@ -10,6 +10,7 @@ import { forVoice } from '@/lib/geminiSpeech';
 import { englishFor } from '@/lib/literal';
 import { voicePhrases } from '@/lib/interlinear';
 import { voiceGuide } from '@/lib/voiceGuide';
+import { learnerName, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -88,18 +89,23 @@ export async function POST(req: NextRequest) {
   }
   const guide = voiceGuide(req.nextUrl.searchParams); // Learn with me by voice: the chavrusa leads (lib/voiceGuide)
   if (guide) context += guide.block;
+  context += voiceLearnerBlock(s); // Nov 28: his name (as he says it) and his own tone
   const resume = req.nextUrl.searchParams.get('resume') === '1';
   const placeName = context.match(/The learner is on (.*?), line \d+/)?.[1] ?? null;
   const recapBlock = recap ? `\n\n# The conversation so far in this session (most recent last)\n${recap}` : '';
   // How the call opens depends on the circumstances, like a real chavrusa: no formal hello if we were just learning.
   const mins = lastAt ? (Date.now() - new Date(lastAt).getTime()) / 60000 : null;
+  // Nov 28: every call starts with a friendly greeting (with his name, if he gave it), even right after learning.
+  const ln = learnerName(s);
+  const byName = ln ? `, with his name (${ln.say || ln.name})` : '';
+  const hi = mins !== null && mins < 20 ? `a quick, friendly hi in a few words${byName} ("hey, back at it"), different each time` : `a short, warm, friendly hello${byName}, in your own words, different each time`;
   const hello = pointed
-    ? `Speak first, briefly. ${mins !== null && mins < 20 ? 'We were just learning; do not greet.' : 'At most a short natural opener; no formal greeting.'} ${pointed} Then listen.${recapBlock}`
+    ? `Speak first, briefly: start with ${hi}. ${pointed} Then listen.${recapBlock}`
     : !recap
-    ? `Speak first, briefly and naturally, the way a chavrusa would when sitting down to learn: a short, warm, natural opener (not a formula, and different each time), ${placeName ? `then mention that last time we were on ${placeName} and ask if he wants to pick up there` : 'then ask what we are learning today'}. Then stop and listen.`
+    ? `Speak first, briefly and naturally, the way a chavrusa would when sitting down to learn: ${hi} (not a formula), ${placeName ? `then mention that last time we were on ${placeName} and ask if he wants to pick up there` : 'then ask what we are learning today'}. Then stop and listen.`
     : mins !== null && mins < 20
-      ? `We were learning together just a few minutes ago. Do not greet. Speak first, very briefly, and simply continue from your last message: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again in a few words; otherwise ${s.autoGo ? 'say in a few words that we will go on (do not ask; the app brings the next piece)' : 'ask in a few words if he\'s ready to go on'}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then listen.${recapBlock}`
-      : `Speak first, briefly and naturally. Use a short, casual opener only if it fits (we last learned ${mins !== null && mins < 24 * 60 ? 'earlier today' : 'on an earlier day'}); no formal greeting. In one sentence say where we were${placeName ? ` (${placeName})` : ''}. Your last message was: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again briefly; otherwise ${s.autoGo ? 'say in a few words that we will go on (do not ask; the app brings the next piece)' : 'ask if he\'s ready to go on'}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then stop and listen.${recapBlock}`;
+      ? `We were learning together just a few minutes ago. Speak first, very briefly: ${hi}; then simply continue from your last message: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again in a few words; otherwise ${s.autoGo ? 'say in a few words that we will go on (do not ask; the app brings the next piece)' : 'ask in a few words if he\'s ready to go on'}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then listen.${recapBlock}`
+      : `Speak first, briefly and naturally. Start with ${hi} (we last learned ${mins !== null && mins < 24 * 60 ? 'earlier today' : 'on an earlier day'}). In one sentence say where we were${placeName ? ` (${placeName})` : ''}. Your last message was: "${lastSaid}". If it ended with a question the learner hasn't answered, ask it again briefly; otherwise ${s.autoGo ? 'say in a few words that we will go on (do not ask; the app brings the next piece)' : 'ask if he\'s ready to go on'}. Do not read, recite or summarize the text yourself, and do not go on to the next line yourself: when he says to go on, delegate. Then stop and listen.${recapBlock}`;
   const resumeNote = pointed ? `The call is resuming after a short pause. Do not greet. ${pointed}${recapBlock}` : `The call is resuming after a short pause, in the middle of learning. Do not greet and do not recap. Continue exactly where you left off. Your last message was: "${lastSaid}". If the learner hasn't answered it yet, wait for him; when he speaks, carry on from there.${recapBlock}`;
 
   const { pron, myWayNote } = geminiPronunciation(s);
@@ -151,7 +157,7 @@ export async function POST(req: NextRequest) {
       outputAudioTranscription: {},
       contextWindowCompression: { slidingWindow: {} },
     },
-    opening: resume ? resumeNote : guide ? guide.opening : hello, // the phone applies Gemini's spelling and list to it
+    opening: resume ? resumeNote : guide ? `Begin with ${hi}. Then: ${guide.opening}` : hello, // the phone applies Gemini's spelling and list to it
     speech: { spell, myWay, house, nusach: s.nusach },
   });
 }
