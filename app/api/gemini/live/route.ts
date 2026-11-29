@@ -10,7 +10,7 @@ import { forVoice } from '@/lib/geminiSpeech';
 import { englishFor } from '@/lib/literal';
 import { voicePhrases } from '@/lib/interlinear';
 import { voiceGuide } from '@/lib/voiceGuide';
-import { learnerName, voiceLearnerBlock } from '@/lib/learner';
+import { learnerName, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
   }
   const guide = voiceGuide(req.nextUrl.searchParams); // Learn with me by voice: the chavrusa leads (lib/voiceGuide)
   if (guide) context += guide.block;
-  context += voiceLearnerBlock(s); // Nov 28: his name (as he says it) and his own tone
+  context += voiceLearnerBlock(s) + voiceLangBlock(s); // Nov 28: his name (as he says it), his own tone, the call's language
   const resume = req.nextUrl.searchParams.get('resume') === '1';
   const placeName = context.match(/The learner is on (.*?), line \d+/)?.[1] ?? null;
   const recapBlock = recap ? `\n\n# The conversation so far in this session (most recent last)\n${recap}` : '';

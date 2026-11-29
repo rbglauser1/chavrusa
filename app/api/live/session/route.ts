@@ -11,7 +11,7 @@ import { currentPlace } from '@/lib/place';
 import { styleById, styleCard } from '@/lib/config';
 import { gptLine, sayNote } from '@/lib/geminiPron';
 import { forVoice } from '@/lib/geminiSpeech';
-import { learnerName, voiceLearnerBlock } from '@/lib/learner';
+import { learnerName, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
   const pointOpen = point && !oldOpen ? `Do not speak first, and do not say, read or recite any text yourself. In a moment the app hands you the line the learner chose (${point.ref}, line ${point.n}); when it arrives, begin with ${greet}, and then do exactly what it says.${recapBlock}` : '';
   const guide = voiceGuide(req.nextUrl.searchParams); // Learn with me by voice: the chavrusa leads (lib/voiceGuide)
   if (guide) context += guide.block;
-  if (!preview) context += voiceLearnerBlock(s); // Nov 28: his name (as he says it) and his own tone
+  if (!preview) context += voiceLearnerBlock(s) + voiceLangBlock(s); // Nov 28: his name (as he says it), his own tone, the call's language
   const hello = pointOpen ? pointOpen : autoOpen
     ? `Do not speak first, and do not say, read, recite or summarize any text yourself. In a moment the app hands you the next piece of the text${placeName ? ` (we are on ${placeName})` : ''}; when it arrives, begin with ${greet}, and then read it exactly as given, every word of it.${recapBlock}`
     : pointed

@@ -1,10 +1,12 @@
-// The language the AI writes in (Settings → The AI writes in; Nov 13): English, Hebrew, or both. Applies to everything
+// The language the AI writes in (Settings → The AI writes in; Nov 13): English, Hebrew, or both (Nov 28: or Yiddish, or Spanish). Applies to everything
 // the AI writes for the screen — the chat, ✦ Chat, Explain, Ideas, the map, outlines, steps, review, Chazara, notes.
 // Not to the voice (it speaks English with Ashkenazi lashon kodesh), not to translations of the texts.
 import { getSettings } from './db';
 
-export type AiLang = 'en' | 'he' | 'both';
-export const aiLangOf = (v: unknown): AiLang => (v === 'he' || v === 'both' ? v : 'en');
+export type AiLang = 'en' | 'he' | 'both' | 'yi' | 'es'; // Nov 28: + Yiddish, Spanish
+export const aiLangOf = (v: unknown): AiLang => (v === 'he' || v === 'both' || v === 'yi' || v === 'es' ? v : 'en');
+/** How much more room to write than English (Hebrew letters take more tokens). */
+export const langRoom = (l: AiLang): number => (l === 'both' ? 3.2 : l === 'he' || l === 'yi' ? 2.5 : l === 'es' ? 1.4 : 1);
 export async function aiLang(): Promise<AiLang> { return aiLangOf((await getSettings().catch(() => null))?.aiLang); }
 
 /** Added at the end of the AI's instructions. Empty for English (the instructions are already in English). */
@@ -16,6 +18,24 @@ Write everything you write in clear, simple Hebrew, the Hebrew of seforim and th
 - Quotes from the text and the meforshim stay exactly as they are written.
 - Names of seforim and people as a yeshiva learner says them (רש"י, תוספות, רבי יוחנן).
 - Keep every required format exactly: JSON keys, "- " bullets and their nesting, labels the app reads. Only the words you write are in Hebrew. A short English label the app asks for (like a step's "label") may stay in English.
+- Inside JSON, write Hebrew abbreviations with the Hebrew mark ״ (רש״י, חז״ל), never a plain " , which would break the JSON.`;
+  if (l === 'yi') return `
+
+# Language: Yiddish
+Write everything you write in Yiddish: the warm, natural Yiddish of the beis medrash, the way a bochur and his chavrusa talk while learning (not a stiff, academic Yiddish), in Hebrew letters with the usual yeshiva spelling (ער איז, נישט, דער, וואס, מ'זעט, ס'איז). This overrides any instruction above to write in English.
+- Lashon kodesh and Aramaic words keep their own spelling and are used freely, as in the beis medrash (גמרא, משנה, קשיא, תירוץ, סברא, פשט, ממילא, היינו).
+- Quotes from the text and the meforshim stay exactly as they are written.
+- Names of seforim and people as a yeshiva learner says them (רש"י, תוספות, רבי יוחנן, די גמרא).
+- Keep every required format exactly: JSON keys, "- " bullets and their nesting, labels the app reads. Only the words you write are in Yiddish. A short English label the app asks for (like a step's "label") may stay in English.
+- Inside JSON, write Hebrew abbreviations with the Hebrew mark ״ (רש״י, חז״ל), never a plain " , which would break the JSON.`;
+  if (l === 'es') return `
+
+# Language: Spanish
+Write everything you write in clear, natural Spanish. This overrides any instruction above to write in English.
+- The learning words stay as a learner says them, in their yeshiva form (Guemará/Gemara, Mishná, Rashi, Tosafot, kashya, terutz, sugya, pshat, sevará), with a few words of explanation in Spanish the first time one appears if it isn't obvious.
+- Quotes from the text and the meforshim stay exactly as they are written, in Hebrew letters.
+- Names of seforim and people as a yeshiva learner says them (Rashi, Tosafot, Rabí Yojanán).
+- Keep every required format exactly: JSON keys, "- " bullets and their nesting, labels the app reads. Only the words you write are in Spanish. A short English label the app asks for (like a step's "label") may stay in English.
 - Inside JSON, write Hebrew abbreviations with the Hebrew mark ״ (רש״י, חז״ל), never a plain " , which would break the JSON.`;
   if (l === 'both') return `
 

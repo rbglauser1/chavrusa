@@ -419,11 +419,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When you open a commentary, a sentence or two under each comment saying what it explains or asks (not a literal translation). Made once per commentator per amud (about 1–2 cents), then kept, free. Only for commentaries you open.</div>
             </div>
             </Group>
-            <Group id="ai-write" level={2} title="How it writes" hint={`${(s.aiLang ?? 'en') === 'en' ? 'English' : s.aiLang === 'he' ? 'Hebrew' : 'English and Hebrew'}`}>
+            <Group id="ai-write" level={2} title="How it writes" hint={({ en: 'English', he: 'Hebrew', both: 'English and Hebrew', yi: 'Yiddish', es: 'Spanish' } as Record<string, string>)[s.aiLang ?? 'en']}>
             <div className="field">
               <label>The AI writes in</label>
-              <Seg value={s.aiLang ?? 'en'} options={[['en', 'English'], ['he', 'Hebrew'], ['both', 'Both']]} onPick={(v) => onChange({ aiLang: v as 'en' | 'he' | 'both' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Everything the AI writes on the screen: the chat, ✦ Chat, Explain, Ideas, the sugya map, outlines, steps, review questions, Chazara and notes. Both: the English, then the same in Hebrew. Quotes stay as written. The voice in a call stays in English. Things already made are made again in the new language the first time you open them (a few cents each), then kept.</div>
+              <Seg value={s.aiLang ?? 'en'} options={[['en', 'English'], ['he', 'Hebrew'], ['both', 'Both'], ['yi', 'Yiddish'], ['es', 'Spanish']]} onPick={(v) => onChange({ aiLang: v as 'en' | 'he' | 'both' | 'yi' | 'es' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Everything the AI writes on the screen: the chat, ✦ Chat, Explain, Ideas, the sugya map, outlines, steps, review questions, Chazara and notes. Both: the English, then the same in Hebrew. Yiddish: the Yiddish of the beis medrash. Spanish: with the learning words as a learner says them. Quotes stay as written. The voice has its own language (Settings → Voice). Things already made are made again in the new language the first time you open them (a few cents each), then kept.</div>
             </div>
             <div className="field">
               <label>Learn with me looks like</label>
@@ -560,6 +560,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               )}
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A new voice applies the next time you tap Talk.</div>
             </Group>
+            <div className="field" style={{ padding: '0 2px' }}>
+              <label>The voice talks in</label>
+              <Seg value={s.voiceLang ?? 'en'} options={[['en', 'English'], ['es', 'Spanish'], ['yi', 'Yiddish']]} onPick={(v) => onChange({ voiceLang: v as 'en' | 'es' | 'yi' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In a call: what it explains, asks and answers. The lashon kodesh is still read inside the way you set it. Yiddish is newer for the voices: try it and see how it sounds to you.</div>
+            </div>
             <Group id="voice-speed" level={2} title="Speed and pauses" hint={`${({ slow: 'Slow', relaxed: 'Relaxed', natural: 'Normal', brisk: 'Brisk' } as Record<string, string>)[s.livePace ?? 'natural']} · pauses ${s.livePauses ?? 'normal'}`}>
               {(
                 <div className="field">

@@ -476,7 +476,8 @@ export interface Settings {
   aiHeFont?: 'text' | 'times'; // the font of the AI's Hebrew: the text's Hebrew font, or Times New Roman
   aiSize?: number; // px: what the AI writes (Explain, Chat, Ideas, outlines…); unset: follows the English size
   aiHub?: boolean; // the AI tools in one floating ✦ (default) instead of buttons under each line and atop the amud
-  aiLang?: 'en' | 'he' | 'both'; // the language the AI writes in for the screen (not the voice, not translations)
+  aiLang?: 'en' | 'he' | 'both' | 'yi' | 'es'; // Nov 28: + Yiddish, Spanish
+  voiceLang?: 'en' | 'es' | 'yi'; // Nov 28: the language the voice talks in (the lashon kodesh stays read as before) // the language the AI writes in for the screen (not the voice, not translations)
   partGap?: 'normal' | 'more' | 'most';   // room between the parts of the text (after the English, before the next Hebrew)
   sideMargin?: 'narrow' | 'normal' | 'wider' | 'widest'; // the text a little further in from the screen's edges
   justify?: boolean;        // the text's Hebrew and English justified (even edges on both sides), like a printed sefer
@@ -680,7 +681,7 @@ export function forNusach<T extends { nusach?: string; heRead?: string; houseSay
 
 // Settings with no default (unset means "as before" or "on"): the server must still accept and save them. Without
 // this list a change to one of them was dropped and came back on the next load (the Credits switch never stayed on).
-export const OPTIONAL_SETTING_KEYS = ['learnerName', 'learnerSay', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'bigPictureText', 'bigPicture', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiHub', 'aiLang', 'partGap', 'sideMargin', 'guidedPalette', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'explainLine', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'lineChat', 'myQuestions', 'hideQuestions', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
+export const OPTIONAL_SETTING_KEYS = ['learnerName', 'learnerSay', 'voiceLang', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'bigPictureText', 'bigPicture', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiHub', 'aiLang', 'partGap', 'sideMargin', 'guidedPalette', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'explainLine', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'lineChat', 'myQuestions', 'hideQuestions', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
 
 export const OWNER_ID = 'owner';
 
