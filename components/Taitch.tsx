@@ -5,7 +5,7 @@
 // - Translation: "Library" (Sefaria's own translation: whole lines, or phrase by phrase where the library marks the
 //   word-for-word part) or "Simple" (a short taitch for each piece, made once per line and kept).
 // - Show: one piece at a time (big), or the whole line with each piece's meaning under it.
-// - 🔊 Read it to me: plays the line piece by piece and moves on by itself, line after line, the shown piece following.
+// - ▶ Play: the piece shows, then its translation, then the next, by itself (no sound). 🔊 Read aloud: the same, spoken.
 // - Tap any piece to go to it; ‹ › go piece by piece and on to the next line. The sefer behind follows the line.
 // His choices are kept on this device.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointer } from 'react';
@@ -17,7 +17,7 @@ import { spellName } from '@/lib/hebrew';
 type By = 'word' | 'phrase' | 'line';
 type Src = 'library' | 'simple';
 type Lang = 'en' | 'he' | 'yi' | 'es' | 'fr' | 'ru';
-type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all' };
+type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'fast' };
 type Piece = { he: string; tr: string };
 const KEY = 'chavrusa-taitch';
 const LANGS: [Lang, string][] = [['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']];
@@ -59,6 +59,13 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   };
   const [play, setPlay] = useState<'off' | 'wait' | 'on'>('off');
   const audio = useRef<HTMLAudioElement | null>(null);
+  // Nov 29: ▶ Play (no sound): the word or phrase shows, then its translation, then the next one, by itself, line after
+  // line, at his speed (Slow · Normal · Fast). Any tap on ‹ › or a piece stops it.
+  const [auto, setAuto] = useState(false);
+  const [phase, setPhase] = useState<'he' | 'tr'>('tr');
+  const timer = useRef<number | null>(null);
+  const clearT = () => { if (timer.current) window.clearTimeout(timer.current); timer.current = null; };
+  const stopAuto = () => { clearT(); setAuto(false); setPhase('tr'); };
   const playing = useRef(false);
 
   // The library's own pieces, when it has them (English only; no word by word).
@@ -97,7 +104,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
 
   useEffect(() => { if (pieces) setK((v) => Math.min(v, pieces.length - 1)); }, [pieces]);
   useEffect(() => () => { audio.current?.pause(); }, []);
-  const stop = () => { playing.current = false; audio.current?.pause(); setPlay('off'); };
+  const stop = () => { playing.current = false; audio.current?.pause(); setPlay('off'); stopAuto(); };
   useEffect(() => { if (playing.current) { audio.current?.pause(); } }, [p.by, p.src, p.lang]);
 
   const next = () => { stop(); if (pieces && k < pieces.length - 1) setK(k + 1); else if (n < total) { setN(n + 1); setK(0); } };
@@ -140,6 +147,20 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     speakLine(pieces, k).catch(() => stop());
   };
 
+  useEffect(() => {
+    if (!auto || !pieces) return;
+    const x = pieces[k]; if (!x) return;
+    const f = p.speed === 'slow' ? 1.6 : p.speed === 'fast' ? 0.6 : 1;
+    clearT();
+    if (phase === 'he') timer.current = window.setTimeout(() => setPhase('tr'), f * (700 + x.he.length * 70));
+    else timer.current = window.setTimeout(() => {
+      if (k < pieces.length - 1) { setK(k + 1); setPhase('he'); }
+      else if (n < total) { setN(n + 1); setK(0); setPhase('he'); }
+      else stopAuto();
+    }, f * (1100 + x.tr.length * 45));
+    return clearT;
+  }, [auto, phase, k, pieces]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startAuto = () => { if (playing.current) { playing.current = false; audio.current?.pause(); setPlay('off'); } setPhase('he'); setAuto(true); };
   const cur = pieces?.[k];
   const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
   return createPortal(
@@ -157,6 +178,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
           <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
           <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
+          <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
           <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
@@ -170,7 +192,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
               {pieces.map((x, i) => (
                 <button key={i} className={`tt-cell${i === k ? ' on' : ''}`} onClick={() => { stop(); setK(i); }}>
                   <span className="tt-he">{x.he}</span>
-                  <span className="tt-tr" dir="auto">{x.tr}</span>
+                  <span className="tt-tr" dir="auto">{auto && (i > k || (i === k && phase === 'he')) ? '…' : x.tr}</span>
                 </button>
               ))}
             </div>
@@ -182,7 +204,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
               {cur && (
                 <div className="tt-card">
                   <div className="tt-big-he" dir="rtl">{cur.he}</div>
-                  <div className="tt-big-tr" dir="auto">{cur.tr}</div>
+                  <div className={`tt-big-tr${auto && phase === 'he' ? ' hid' : ''}`} dir="auto">{auto && phase === 'he' ? '…' : cur.tr}</div>
                 </div>
               )}
             </>
@@ -192,7 +214,8 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
       </div>
       <div className="tt-foot">
         <button className="tt-nav" onClick={back} disabled={n === 1 && k === 0} aria-label="Back">‹</button>
-        <button className={`tt-play${play !== 'off' ? ' on' : ''}`} onClick={toggle} disabled={!pieces}>{play === 'on' ? '■ Stop' : play === 'wait' ? 'Getting the voice…' : '🔊 Read it to me'}</button>
+        <button className={`tt-play${auto ? ' on' : ''}`} onClick={() => (auto ? stopAuto() : startAuto())} disabled={!pieces}>{auto ? '■ Pause' : '▶ Play'}</button>
+        <button className={`tt-play${play !== 'off' ? ' on' : ''}`} onClick={() => { stopAuto(); toggle(); }} disabled={!pieces}>{play === 'on' ? '■ Stop' : play === 'wait' ? '…' : '🔊 Read aloud'}</button>
         <button className="tt-nav go" onClick={next} disabled={n === total && !!pieces && k >= pieces.length - 1} aria-label="Next">›</button>
       </div>
     </div>,

@@ -4067,3 +4067,5 @@ body:has(.tt) :is(.st-study-footer, .st-full-ctl, .daf-dock) { visibility: hidde
 .tt-head { padding-top: 4px; }
 .tt-opts { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; z-index: 2; max-height: none; padding: 8px 16px 16px; background: var(--surface, #fff); border-bottom: 0; }
 .tt-done { width: 100%; min-height: 48px; margin-top: 14px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 600 15px var(--f-ui); }
+.tt-big-tr.hid { color: var(--rule); }
+.tt-foot .tt-play { font-size: 14px; }
