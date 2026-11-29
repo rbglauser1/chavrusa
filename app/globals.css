@@ -4020,3 +4020,4 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 .hk .mood-row button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; }
 .hk .mood-row button small { font: 500 11.5px var(--f-ui); color: var(--soft); }
 .hk .mood-q { color: var(--soft); }
+.mood-row > button.mood-wide { grid-column: 1 / -1; }

@@ -73,6 +73,37 @@ function ChazalStory({ onOpenAt, onClose }: { onOpenAt: (ref: string, line: numb
   );
 }
 
+// Nov 29: 💪 Chizuk: a real source on the greatness of limud haTorah, with a short chizuk built on its words; hear it,
+// another one, open the source, or straight into the learning.
+const SEEN_Z = 'chavrusa-chizuk-seen';
+function Chizuk({ onOpenAt, onContinue, onClose }: { onOpenAt: (ref: string, line: number) => void; onContinue: () => void; onClose: () => void }) {
+  const [d, setD] = useState<{ title: string; ref: string; chizuk: string; line: number } | null>(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  const { playing, hear, stop } = useHear();
+  useEffect(() => {
+    setErr(''); setD(null); stop();
+    fetch(`/api/hook?kind=chizuk&seen=${encodeURIComponent(seenOf(SEEN_Z).slice(-12).join(' | '))}`).then((r) => r.json())
+      .then((x) => { if (!x.chizuk) { setErr(x.error || 'Couldn’t find one just now.'); return; } setD(x); addSeen(SEEN_Z, x.title); })
+      .catch(() => setErr('Couldn’t find one just now.'));
+  }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <Sheet title="Chizuk in limud haTorah" onClose={onClose}>
+      {err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></p>
+        : !d ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Finding words of chizuk…</p>
+        : <>
+          <h3 className="hk-title" dir="auto">{d.title}<small> · {spellName(d.ref)}</small></h3>
+          <button className="hk-hear" onClick={() => void hear(d.chizuk)} disabled={playing === 'wait'}>{playing === 'yes' ? '■ Stop' : playing === 'wait' ? 'Getting the voice…' : '🔊 Hear it'}</button>
+          <div className="hk-story" dir="auto">{d.chizuk.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
+          <button className="hk-go" onClick={() => { stop(); onClose(); onContinue(); }}>Now into the learning ›</button>
+          <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
+          <button className="hk-soft" onClick={() => { stop(); onClose(); onOpenAt(d.ref, d.line); }}>See the source inside ›</button>
+          <div className="ai-note">Written by AI from the source’s text · AI makes mistakes · ask your rav</div>
+        </>}
+    </Sheet>
+  );
+}
+
 // Nov 28 (later): 🔥 Curious → two ways: 🎲 Surprise me (a famous sugya anywhere in Shas, opened with a hook, then take
 // me there) and 🔗 From the Gemara to today (the din where he is, traced through halacha to a modern case).
 function Curious({ cont, onOpenAt, onContinue, onClose }: { cont: ContinueInfo; onOpenAt: (ref: string, line: number) => void; onContinue: () => void; onClose: () => void }) {
@@ -227,7 +258,7 @@ function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () =>
 // with one switch. It opens a sheet: How are you feeling? (Tired, Distracted, Curious, Get me thinking) and Start
 // small (Just N min, One line).
 export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, fiveLen = 5 }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; onLibrary?: () => void; fiveLen?: number }) {
-  const [open, setOpen] = useState<'menu' | 'story' | 'q' | 'sharp' | 'curious' | null>(null);
+  const [open, setOpen] = useState<'menu' | 'story' | 'q' | 'sharp' | 'curious' | 'chizuk' | null>(null);
   const has = !!cont?.ref && !!onOpenAt;
   const go = () => (cont ? onContinue() : onLibrary?.());
   const openAt = (ref: string, line: number) => (onOpenAt ? onOpenAt(ref, line) : go());
@@ -243,6 +274,7 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, five
             <button onClick={() => setOpen('q')}>🌀 Distracted<small>A sharp Torah question</small></button>
             <button onClick={() => setOpen('curious')}>🔥 Curious<small>Surprise me · to today</small></button>
             <button onClick={() => setOpen('sharp')}>🧠 Get me thinking<small>A sharp question, not Torah</small></button>
+            <button className="mood-wide" onClick={() => setOpen('chizuk')}>💪 I need chizuk<small>Chazal on the greatness of learning</small></button>
           </div>
           <span className="mood-q" style={{ marginTop: 14 }}>Start small</span>
           <div className="mood-row">
@@ -255,6 +287,7 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, onLibrary, five
       {open === 'curious' && <Curious cont={c} onOpenAt={openAt} onContinue={go} onClose={() => setOpen(null)} />}
       {open === 'q' && <OneQuestion cont={c} onOpenAt={(r, l) => (r ? openAt(r, l) : go())} onClose={() => setOpen(null)} />}
       {open === 'sharp' && <Sharp onContinue={go} onClose={() => setOpen(null)} />}
+      {open === 'chizuk' && <Chizuk onOpenAt={openAt} onContinue={go} onClose={() => setOpen(null)} />}
     </div>
   );
 }

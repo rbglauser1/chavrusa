@@ -63,6 +63,12 @@ const TO_TODAY = `You are a sharp chavrusa. Trace the din in these lines (starti
 3. "Today": a modern case it bears on (electricity, phones, cars, online shopping, a found item today…). Name a posek's view only if you are certain of it; otherwise put it as the question the poskim ask.
 Never invent a source or a ruling. If there is no din anywhere in this text, reply {"steps": []}.
 Reply with JSON only: {"steps": [{"label": "In the Gemara", "text": "…"}, {"label": "In halacha", "text": "…"}, {"label": "Today", "text": "…"}], "line": the line of the din}`;
+// Nov 29: 💪 Chizuk in limud haTorah: a real source on the greatness of learning (the Gemara, a Mishnah, the Midrash,
+// the Rambam), fetched from Sefaria, and a short chizuk built on its words.
+const PICK_CHIZUK = `Pick ONE real source that gives chizuk in limud haTorah: the greatness of learning, its reward, what one line of Torah does, learning when it's hard, coming back after a break, learning even a little (for example Avos 2:16 "lo alecha hamelacha ligmor", Eruvin 54b, Menachos 99b "even one perek in the morning", Avodah Zarah 19a, Berachos 63b, Sanhedrin 99b, Shabbos 88b, Kiddushin 30b "barasi yetzer hara", the Rambam Hilchos Talmud Torah chapter 1 or 3). Vary widely. Give the Sefaria reference of the amud or chapter where it is, in Sefaria's English spelling (e.g. "Eruvin 54b", "Pirkei Avot 2", "Mishneh Torah, Torah Study 3").
+Reply with JSON only: {"title": "a short title", "ref": "the reference"}`;
+const TELL_CHIZUK = `You are a warm chavrusa giving the learner chizuk to learn today. The source named below is in this text. Build a short chizuk on it: 110 to 180 words. Quote its key words exactly (the Hebrew or Aramaic, then a plain translation), say what Chazal mean by them, and bring it home to him right now, tonight, even if he's tired or it's been a while. Warm and real, not preachy. End with one short line that turns him to the sefer. Only what the source and its plain meaning say: never invent a quote or a promise. If the source isn't in this text, reply {"chizuk": ""}.
+Reply with JSON only: {"chizuk": "…", "line": the number of the line where the source is}`;
 async function whole(ref: string) {
   await needCredit();
   const s = await getText(ref, await approvedList());
@@ -70,11 +76,11 @@ async function whole(ref: string) {
   const clip = (t: string, k: number) => (t.length > k ? `${t.slice(0, k)}…` : t);
   return { ref: s.ref, text: s.he.map((he, i) => `[${i + 1}] ${clip(stripNikud(he), 600)}${s.en[i] ? `\n    ${clip(s.en[i], 600)}` : ''}`).join('\n') };
 }
-async function pickAndWrite(pick: string, write: string, field: 'story' | 'hook', seen: string, tone: string, kind: string) {
+async function pickAndWrite(pick: string, write: string, field: 'story' | 'hook' | 'chizuk', seen: string, tone: string, kind: string, refOk: RegExp = /^[A-Z][A-Za-z' ]+ \d+[ab]$/) {
   for (let tries = 0; tries < 2; tries++) {
     const p = await ask(pick, `Pick one.${seen ? ` Not one of these: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, `${kind}-pick`);
     const ref = String(p.ref ?? '').trim(), title = String(p.title ?? '').trim();
-    if (!/^[A-Z][A-Za-z' ]+ \d+[ab]$/.test(ref)) continue;
+    if (!refOk.test(ref)) continue;
     const w = await whole(ref).catch(() => null);
     if (!w) continue;
     const j = await ask(write + tone, `${title} (${w.ref})\n\n${w.text.slice(0, 24000)}`, kind);
@@ -90,6 +96,15 @@ export async function GET(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get('kind');
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').replace(/:\d+$/, '');
   const n = Math.max(1, Number(req.nextUrl.searchParams.get('line') ?? 1) || 1);
+  if (kind === 'chizuk') {
+    try {
+      const t = await toneNow();
+      const tone = (t.custom ? `\n\n${customBlock(t.custom, 'the chizuk')}` : '') + (await nameNow());
+      const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
+      const out = await pickAndWrite(PICK_CHIZUK, TELL_CHIZUK, 'chizuk', seen, tone, 'hook-chizuk', /^[A-Z][A-Za-z' ,]+ \d+[ab]?$/);
+      return out ? NextResponse.json(out) : NextResponse.json({ error: 'Couldn’t find one just now. Try again.' }, { status: 500 });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (kind === 'chazal' || kind === 'surprise') {
     try {
       const t = await toneNow();
