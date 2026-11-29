@@ -517,6 +517,14 @@ export default function Home() {
     let gone = false;
     fetch(`/api/sessions/${id}`).then((r) => r.json()).then((d) => {
       if (gone || d?.error) return;
+      // Nov 29: "Return to your learning" didn't follow him: the newest place he scrolled to anywhere (in any session)
+      // wins over an older tap or message, so Home shows where he really was last.
+      try {
+        const g = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { sid: string; ref: string; heRef: string; line: number; at: number } | null;
+        const lastMsg = Math.max(0, ...((d.messages ?? []) as { created_at?: string }[]).map((m) => Date.parse(m.created_at ?? '') || 0));
+        const lastTap = Math.max(0, ...((d.sources ?? []) as SourceData[]).map((x) => x.tappedAt ?? 0));
+        if (g?.sid && g.ref && g.at > Math.max(lastMsg, lastTap)) { setContInfo({ id: g.sid, title: sessions.find((x) => x.id === g.sid)?.title, heRef: g.heRef, ref: g.ref, line: g.line }); return; }
+      } catch { /* optional */ }
       const pl = (seenFor(id, d) ?? d.place) as { ref: string; heRef: string; line: number } | null;
       if (pl) { setContInfo({ id, title: row?.title, heRef: pl.heRef, ref: pl.ref, line: pl.line }); return; }
       const main = Array.isArray(d.sources) ? [...(d.sources as SourceData[])].reverse().find((x) => !/ on /i.test(x.ref)) : null;
@@ -559,6 +567,7 @@ export default function Home() {
     try {
       const all = readSeen();
       all[id] = { ref, heRef, line, at: Date.now() };
+      localStorage.setItem('chavrusa_last', JSON.stringify({ sid: id, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
       const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
       localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
     } catch { /* optional */ }
