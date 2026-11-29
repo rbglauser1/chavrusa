@@ -165,6 +165,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       ...(bp ? [core('bigpic', bpOpen, () => setBpOpen((v) => !v))] : []),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
       core('ask', askOpen, () => { setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); }),
+      core('bechina', false, () => window.dispatchEvent(new Event('chavrusa-bechina'))), // Nov 28: test yourself (was in the ⋯ menu)
     ];
     const m = acts?.();
     if (m) {

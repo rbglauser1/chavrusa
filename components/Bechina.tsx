@@ -3,7 +3,7 @@
 // whether to be asked on Tosafos too (no / some / mostly Tosafos), multiple choice or written answers or both, how many
 // questions, and the level (basic / standard / iyun). One question at a time; a written answer is marked by the AI
 // (right / partly / not yet, and what was missing). At the end: the score, what to go back to, and a note in the
-// Notebook if he wants. Opened from the reader's ⋯ menu and from Review (event 'chavrusa-bechina').
+// Notebook if he wants. Opened from the line's ✦ (Practice → Bechina) and from Review (event 'chavrusa-bechina').
 import { useEffect, useState } from 'react';
 import DocView from './DocView';
 import { nextSection, prevSection } from '@/lib/refs';
