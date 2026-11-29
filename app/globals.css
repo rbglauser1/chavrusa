@@ -3960,3 +3960,15 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 /* Nov 28: Library → Today's learning */
 .lib-item.lib-today { display: flex; align-items: baseline; gap: 10px; }
 .lib-today-v { margin-left: auto; font: 600 14px var(--f-ui); color: var(--accent, var(--ink)); text-align: right; }
+
+/* Nov 28: the parshiyos as an even grid: every tile the same size (two across, three on a wide screen), English on the
+   left, Hebrew on the right; an opened parsha takes the whole row for its aliyos. */
+.lib .parsha-list { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 700px) { .lib .parsha-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lib .parsha-list .parsha { min-width: 0; margin: 0; }
+.lib .parsha-list .parsha.on { grid-column: 1 / -1; }
+.lib .parsha-list .parsha > .lib-item { width: 100% !important; max-width: none !important; min-height: 52px; height: 100%; margin: 0 !important; padding: 8px 12px !important; display: flex; align-items: center; gap: 6px; border-radius: 14px !important; }
+.lib .parsha-list .parsha > .lib-item .en { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.lib .parsha-list .parsha > .lib-item .he { flex: none; font-size: 15px; }
+.lib .parsha-list .parsha > .lib-item .chev { display: none; }
+.lib .parsha-list .parsha.on > .lib-item .chev { display: inline; }
