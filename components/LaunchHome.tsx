@@ -4,11 +4,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ContinueInfo } from './Home';
 import { SandIcon } from './SandTeal';
 import { useBackLayer } from '@/lib/back';
-import { startFive, streak } from '@/lib/focus';
+import { fiveEnd, startFive, stopFive, streak } from '@/lib/focus';
 import MoodPicker from './MoodPicker';
 
 type View = 'home' | 'learn' | 'recent' | 'themes' | 'settings';
-export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => void; onLibrary: () => void; onNotebook: () => void; onRecent: () => void; onThemes: () => void; onSettings: () => void; onReview: () => void }) {
+export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => void; onLibrary: () => void; onNotebook: () => void; onRecent: () => void; onThemes: () => void; onSettings: () => void; onReview: () => void; onTalk?: () => void; talkOn?: boolean; onGuide?: () => void; fiveLen?: number }) {
   const [more, setMore] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -21,7 +21,61 @@ export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => voi
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', outside); };
   }, [more]);
   const go = (fn: () => void) => { setMore(false); fn(); };
-  return <>{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button><button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
+  return <><DeskNav {...p} />{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button><button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
+}
+// Nov 29: the desktop and tablet side menu (the learner's mockup and Claude's desktop design). Shown from 1050px wide
+// (app/desk.css): a full menu with words on a computer, a slim strip of icons on a tablet held sideways. Under that,
+// phones and upright tablets keep the tabs at the bottom.
+function DeskNav(p: { view: View; onHome: () => void; onLibrary: () => void; onNotebook: () => void; onRecent: () => void; onSettings: () => void; onTalk?: () => void; talkOn?: boolean; onGuide?: () => void; fiveLen?: number }) {
+  const learn = p.view === 'learn';
+  const [days, setDays] = useState(0);
+  const [end, setEnd] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [one, setOne] = useState(false);
+  useEffect(() => {
+    setDays(streak());
+    const read = () => { setEnd(fiveEnd()); try { setOne(sessionStorage.getItem('chavrusa-oneline') === '1'); } catch { /* optional */ } };
+    read();
+    window.addEventListener('chavrusa-five', read); window.addEventListener('chavrusa-oneline', read);
+    return () => { window.removeEventListener('chavrusa-five', read); window.removeEventListener('chavrusa-oneline', read); };
+  }, [p.view]);
+  useEffect(() => { if (!end) return; const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, [end]);
+  const left = end ? Math.max(0, Math.ceil((end - now) / 1000)) : 0;
+  const len = p.fiveLen ?? 5;
+  const toggleOne = () => {
+    try { if (one) sessionStorage.removeItem('chavrusa-oneline'); else sessionStorage.setItem('chavrusa-oneline', '1'); } catch { /* optional */ }
+    window.dispatchEvent(new Event('chavrusa-oneline'));
+  };
+  const item = (cur: boolean, icon: Parameters<typeof SandIcon>[0]['name'], label: string, go: () => void) => (
+    <button aria-current={cur ? 'page' : undefined} onClick={go} title={label}><SandIcon name={icon} size={20} /><span>{label}</span></button>
+  );
+  return (
+    <aside className="desk-nav" aria-label="Main menu">
+      <button className="desk-brand" onClick={p.onHome} title="Home"><span className="desk-star" aria-hidden="true">✦</span><span>Chavrusa</span></button>
+      <nav className="desk-main" aria-label="Main navigation">
+        {item(p.view === 'home', 'home', 'Home', p.onHome)}
+        {learn && item(true, 'open', 'Learning now', () => {})}
+        {item(false, 'library', 'Library', p.onLibrary)}
+        {item(p.view === 'recent', 'clock', 'Recents', p.onRecent)}
+        {item(false, 'notes', 'Notebook', p.onNotebook)}
+      </nav>
+      {learn && (
+        <div className="desk-focus" aria-label="Focus">
+          <span className="desk-focus-label">FOCUS</span>
+          {left > 0
+            ? <button className="on" onClick={stopFive} aria-label="Stop the timer">⏱ {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left</button>
+            : <button className="first" onClick={() => startFive(len)}>Just {len} minutes</button>}
+          <button className={one ? 'on' : undefined} aria-pressed={one} onClick={toggleOne}>One line at a time</button>
+          {days >= 1 && <span className="desk-days">{days === 1 ? 'Learning today' : `${days} days in a row`}</span>}
+        </div>
+      )}
+      <div className="desk-foot">
+        {p.onTalk && item(false, 'phone', p.talkOn ? 'Return to call' : 'Voice call', p.onTalk)}
+        {p.onGuide && item(false, 'compass', 'Learning guide', p.onGuide)}
+        {item(p.view === 'settings', 'settings', 'Settings', p.onSettings)}
+      </div>
+    </aside>
+  );
 }
 export type LaunchHomeProps = { start?: boolean; five?: boolean; fiveLen?: number; leftQ?: { ref: string; line: number; text: string; at: string } | null; teasersOn?: boolean; oneLineOn?: boolean; streakOn?: boolean; busy?: boolean; cont: ContinueInfo | null; onContinue: () => void; onLibrary: () => void; onRecent: () => void; onThemes: () => void; onTalk: () => void; talkSupported: boolean; talkOn: boolean; extras?: ReactNode; onGuide: () => void; onReview?: () => void; onAsk?: (text: string) => void | Promise<void>; onOpenAt?: (ref: string, line: number) => void };
 function Overview({ children, onClose }: { children: ReactNode; onClose: () => void }) {
@@ -33,6 +87,24 @@ function Overview({ children, onClose }: { children: ReactNode; onClose: () => v
 }
 // Nov 16: the place (Yoma 4a), never the chavrusa's first words; a talk with no text open is "Your last conversation".
 const titleOf = (c: ContinueInfo | null) => spellName(c ? (c.ref || c.heRef || 'Your last conversation') : 'Choose a sefer');
+// Nov 29: an open book with a ribbon bookmark, in thin pencil lines, for the Continue card on a computer or tablet.
+function BookSketch() {
+  const leftLines = Array.from({ length: 9 }, (_, i) => 92 + i * 13);
+  return (
+    <svg className="launch-book" viewBox="0 0 320 230" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M38 196c40-14 82-14 122 4 40-18 82-18 122-4" strokeWidth="1.2" opacity=".55" />
+      <path d="M30 186c44-16 88-14 130 6 42-20 86-22 130-6" strokeWidth="1.1" opacity=".4" />
+      <path d="M40 60c40-18 82-16 120 8v124c-38-22-80-24-120-8z" strokeWidth="1.5" />
+      <path d="M280 60c-40-18-82-16-120 8v124c38-22 80-24 120-8z" strokeWidth="1.5" />
+      <path d="M46 66c36-14 74-12 108 8M274 66c-36-14-74-12-108 8" strokeWidth=".8" opacity=".5" />
+      {leftLines.map((y, i) => <path key={`l${i}`} d={`M58 ${y - 6 - i * .4}c24-8 52-8 88 6`} strokeWidth=".9" opacity={i % 3 === 2 ? .35 : .6} />)}
+      {leftLines.map((y, i) => <path key={`r${i}`} d={`M262 ${y - 6 - i * .4}c-24-8-52-8-88 6`} strokeWidth=".9" opacity={i % 4 === 3 ? .35 : .6} />)}
+      <path d="M160 68v124" strokeWidth="1.3" />
+      <path d="M200 52v78l9-9 9 9V48" className="launch-book-ribbon" strokeWidth="1.4" />
+      <path d="M52 192l-6 8M86 186l-4 9M124 190l-3 8M196 190l3 8M236 186l4 9M270 192l6 8" strokeWidth=".7" opacity=".35" />
+    </svg>
+  );
+}
 export function SplitCanvasHome(p: LaunchHomeProps) {
   const [overview, setOverview] = useState(false);
   const [days, setDays] = useState(0);
@@ -70,25 +142,34 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
       </header>
       <div className="split-panels one">
         <section className="split-panel">
+          <div className="split-words">
           <span className="launch-eyebrow">{p.cont ? 'Return to your learning' : 'Begin your learning'}</span>
           <h2 dir="auto">{titleOf(p.cont)}{p.cont?.ref && p.cont.line ? <span className="launch-line"> · line {p.cont.line}</span> : null}</h2>
+          {p.cont?.ref && p.cont.line ? <span className="launch-line-sub">Line {p.cont.line}</span> : null}
           {p.cont && <p>Your place, ready when you are.</p>}
           {invite && <div className={`launch-invite ${invite.own ? 'own' : ''}`}>
             <span>{invite.label}{invite.own ? '' : ' · AI'}</span>
             <q dir="auto" className={/[\u0590-\u05FF]/.test(invite.text) && !/[A-Za-z]{4}/.test(invite.text) ? 'he' : undefined}>{invite.text}</q>
           </div>}
-          <button className="launch-primary" onClick={p.cont ? p.onContinue : p.onLibrary}>
-            {p.cont ? 'Continue' : 'Open the Library'} <SandIcon name="arrow" size={18} />
-          </button>
+          <div className="launch-actions">
+            <button className="launch-primary" onClick={p.cont ? p.onContinue : p.onLibrary}>
+              {p.cont ? 'Continue' : 'Open the Library'} <SandIcon name="arrow" size={18} />
+            </button>
+            {/* Nov 29: on a computer or tablet, the two small ways in sit beside Continue (the learner's mockup) */}
+            {p.cont && <button className="launch-outline" onClick={() => { startFive(p.fiveLen ?? 5); p.onContinue(); }}>Just {p.fiveLen ?? 5} min</button>}
+            {p.cont && <button className="launch-outline" onClick={() => { try { sessionStorage.setItem('chavrusa-oneline', '1'); } catch { /* optional */ } p.onContinue(); }}>One line</button>}
+          </div>
           {/* Nov 29: every way in behind one button (Settings → Focus help → Ways in on Home) */}
           {p.start !== false && <MoodPicker cont={p.cont} onContinue={p.onContinue} onOpenAt={p.onOpenAt} onLibrary={p.onLibrary} fiveLen={p.fiveLen ?? 5} />}
           {days >= 2 && p.streakOn !== false && <span className="launch-streak">🔥 {days} days in a row</span>}
+          </div>
+          <BookSketch />
         </section>
       </div>
       <footer className="split-footer">
-        {p.talkSupported && <button onClick={p.onTalk}>{p.talkOn ? 'Return to call' : 'Voice call'}</button>}
-        <button onClick={() => setOverview(true)}>Your learning</button>
-        <button onClick={p.onGuide}>Learning guide</button>
+        {p.talkSupported && <button onClick={p.onTalk}><SandIcon name="phone" size={18} />{p.talkOn ? 'Return to call' : 'Voice call'}</button>}
+        <button onClick={() => setOverview(true)}><SandIcon name="open" size={18} />Your learning</button>
+        <button onClick={p.onGuide}><SandIcon name="compass" size={18} />Learning guide</button>
       </footer>
       {overview && <Overview onClose={() => setOverview(false)}>{p.extras}</Overview>}
     </main>

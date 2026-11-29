@@ -1019,7 +1019,15 @@ export default function Home() {
   const bechinaPanel=bechina && reviewRef && <Bechina refText={reviewRef} onClose={()=>setBechina(false)} onGo={(r,n)=>{setBechina(false);setView('learn');void openExact(r,n);}}/>;
   const sandReviewPanel=sandReview && (reviewRef ? <Review refText={reviewRef} onClose={()=>setSandReview(false)} onGo={n=>{setSandReview(false);setView('learn');void openExact(reviewRef,n);}}/> : <div className="st-overlay"><section className="st-details" role="dialog" aria-label="Review"><h2>A little learning first.</h2><p>Open a sefer, then return here to review it.</p><button className="btn" onClick={()=>{setSandReview(false);setView('learn');openLibrary();}}>Choose a sefer</button><button className="btn ghost" onClick={()=>setSandReview(false)}>Close</button></section></div>);
 
-  const experienceNav = (look === 'clay' || look === 'chatgpt') ? (<LaunchNav dockOnly={view !== 'home'} view={view} onHome={() => setView('home')} onLibrary={() => { setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)}/>) : <ExperienceNav look={look} view={view}
+  // Nov 29: Voice call from the desktop side menu: in the reading screen, a call about what's open; from anywhere else,
+  // a fresh call, as from Home.
+  const deskTalk = () => {
+    if (talking) { setView('learn'); return; }
+    if (view !== 'learn') { sessionIdRef.current = null; newSession(); }
+    setView('learn');
+    window.setTimeout(() => toggleTalk(), 0);
+  };
+  const experienceNav = (look === 'clay' || look === 'chatgpt') ? (<LaunchNav dockOnly={view !== 'home'} view={view} onHome={() => setView('home')} onLibrary={() => { setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)} fiveLen={settings.fiveLen ?? 5} talkOn={talking} onTalk={voice.supported ? deskTalk : undefined} onGuide={() => { setView('home'); window.setTimeout(() => window.dispatchEvent(new Event('chavrusa-guide')), 200); }}/>) : <ExperienceNav look={look} view={view}
     onHome={() => setView('home')} onLearn={() => { if(look==='sand-teal'||look==='guided-learning'||look==='paper-ink'||look==='midnight-sefer') void resumeLearning(); else { setView('learn'); setTextTick((n) => n + 1); } }}
     onLibrary={() => { setView('learn'); openLibrary(); setTextTick((n) => n + 1); }}
     onNotebook={() => setNotebook(true)} onThemes={() => setView('themes')} onReview={() => setSandReview(true)} onSettings={() => {setSettingsFrom(view==='learn'?'learn':'home');setView('settings');}} />;

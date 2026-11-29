@@ -27,8 +27,13 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   const along = !!settings.readAlong && !!talkOn; // in a call: the line the voice is on is lit and followed
   // "One line" from the Continue card (Nov 17): one line at a time for this visit only, with a ✕ to leave it.
   const [oneOnce, setOneOnce] = useState(false);
-  useEffect(() => { try { setOneOnce(sessionStorage.getItem('chavrusa-oneline') === '1'); } catch { /* optional */ } }, []);
-  const leaveOnce = () => { try { sessionStorage.removeItem('chavrusa-oneline'); } catch { /* optional */ } setOneOnce(false); };
+  // Nov 29: the desktop side menu's "One line at a time" turns it on and off here (the chavrusa-oneline event).
+  useEffect(() => {
+    const read = () => { try { setOneOnce(sessionStorage.getItem('chavrusa-oneline') === '1'); } catch { /* optional */ } };
+    read(); window.addEventListener('chavrusa-oneline', read);
+    return () => window.removeEventListener('chavrusa-oneline', read);
+  }, []);
+  const leaveOnce = () => { try { sessionStorage.removeItem('chavrusa-oneline'); } catch { /* optional */ } setOneOnce(false); window.dispatchEvent(new Event('chavrusa-oneline')); };
   const one = !!settings.oneLine || oneOnce, glow = !!settings.glowLine || along, wins = settings.wins !== false, where = settings.whereWasI !== false;
   const base = refText.replace(/:\d+(-\d+)?$/, '');
   const [cur, setCur] = useState<number | null>(null);
@@ -103,6 +108,13 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   const goalStart = useRef<number | null>(null), stepsSeen = useRef(0);
   useEffect(() => { try { setGoalDone(localStorage.getItem(GOAL_KEY) === `${dayKey()}|${goal}`); } catch { /* optional */ } goalStart.current = null; stepsSeen.current = 0; setGoalAt(0); }, [goal, base]);
   const goalN = goal === 'step' ? 1 : Number(goal) || 0;
+  // Nov 29: where you are on the page and today's goal, for the desktop header (components/DeskBits.tsx).
+  useEffect(() => {
+    const st = { ref: base, cur: cur ?? 0, total, goal: goal ?? null, goalAt: goalDone ? goalN : goalAt, goalN };
+    (window as unknown as { __chavrusaFocus?: typeof st }).__chavrusaFocus = st;
+    window.dispatchEvent(new Event('chavrusa-focus-state'));
+  }, [base, cur, total, goal, goalAt, goalN, goalDone]);
+  useEffect(() => () => { (window as unknown as { __chavrusaFocus?: unknown }).__chavrusaFocus = undefined; window.dispatchEvent(new Event('chavrusa-focus-state')); }, []);
   useEffect(() => {
     if (!goal || goalDone || cur == null) return;
     if (goalStart.current == null) { goalStart.current = cur; return; }
