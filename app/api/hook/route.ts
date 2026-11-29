@@ -41,11 +41,28 @@ async function ask(system: string, user: string, kind: string, json = true) {
   return json ? parseAiJson<Record<string, unknown>>(r.text, '{') : { text: r.text.replace(/\*\*|__/g, '').trim() };
 }
 
+// Nov 28: 🧠 Get me thinking: a sharp question that isn't about Torah at all (logic, a lateral-thinking riddle, a
+// what-would-you-do, an estimate), to wake the mind up; he answers, the chavrusa answers back. New each time.
+const SHARP = `You are a sharp, friendly chavrusa warming up the learner's mind before he learns. Give him ONE sharp question that is NOT about Torah or Judaism and gets him thinking: a logic puzzle, a lateral-thinking riddle, a clever what-would-you-do, a "how would you figure out…" estimate, or a paradox. It must have a satisfying answer or a real line of reasoning, be answerable by thinking (no special knowledge), and be clean and respectful. Vary the kind from time to time. At most 50 words. Don't hint at the answer.
+Reply with JSON only: {"q": "the question", "kind": "riddle|logic|dilemma|estimate|paradox"}`;
+const SHARP_REPLY = `You are a sharp, friendly chavrusa. The learner answered a thinking question (not about Torah). In 2 to 4 short sentences: say honestly how close he got and what was sharp in his thinking, give the answer or the key insight clearly, and end with one short line that turns him toward tonight's learning ("Now bring that sharpness to the Gemara."). Clean, warm, no lecturing.`;
+
 // GET ?kind=story|question&ref=Kiddushin 9b&line=3
 export async function GET(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get('kind');
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').replace(/:\d+$/, '');
   const n = Math.max(1, Number(req.nextUrl.searchParams.get('line') ?? 1) || 1);
+  if (kind === 'sharp') {
+    try {
+      await needCredit();
+      const t = await toneNow();
+      const tone = t.custom ? `\n\n${customBlock(t.custom, 'the question')}` : '';
+      const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
+      const j = await ask(SHARP + tone, `Give me tonight's question.${seen ? ` Not one of these, nor like them: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, 'hook-sharp');
+      const q = String(j.q ?? '').trim();
+      return q.length > 15 ? NextResponse.json({ q }) : NextResponse.json({ error: 'The question didn’t come back. Try again.' }, { status: 500 });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (!ref || / on /i.test(ref) || /^Mine /.test(ref) || (kind !== 'story' && kind !== 'question')) return NextResponse.json({ error: 'Nothing to do here.' }, { status: 400 });
   try {
     const t = await toneNow();
@@ -74,6 +91,14 @@ export async function GET(req: NextRequest) {
 // POST { ref, line, q, his } → { text }: the chavrusa's answer to his one sentence.
 export async function POST(req: NextRequest) {
   const { ref, line, q, his } = await req.json().catch(() => ({}));
+  if (q && !ref && String(his ?? '').trim()) { // 🧠 Get me thinking: his answer to the sharp question
+    try {
+      const t = await toneNow();
+      const tone = t.custom ? `\n\n${customBlock(t.custom, 'your reply')}` : '';
+      const j = await ask(SHARP_REPLY + tone + (await nameNow()), `The question: ${q}\nHis answer: ${String(his).slice(0, 600)}`, 'hook-sharp-reply', false);
+      return NextResponse.json({ text: String(j.text ?? '') });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (!ref || !q || !String(his ?? '').trim()) return NextResponse.json({ error: 'Say what you think first.' }, { status: 400 });
   try {
     const l = await lines(String(ref).replace(/:\d+$/, ''), Number(line) || 1);

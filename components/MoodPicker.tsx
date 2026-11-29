@@ -4,7 +4,7 @@
 //   "Now let's see how the Gemara says it" opens the text right there.
 // - 🌀 Distracted → One-question night: one real-life case from the coming lines; answer in a sentence, the chavrusa
 //   answers back, and that's the night (it counts). Or "Show me where the Gemara does this".
-// - 🔥 Curious → straight back to his place.  ⏱ Just N min → the five-minute promise.
+// - 🔥 Curious → straight back to his place.  🧠 Get me thinking → a sharp question that isn't Torah.  ⏱ Just N min → the five-minute promise.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
@@ -105,8 +105,59 @@ function OneQuestion({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt
   );
 }
 
+// Nov 28: 🧠 Get me thinking: a sharp question, not about Torah, to wake the mind up; then into the learning.
+const SEEN = 'chavrusa-sharp-seen';
+function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () => void }) {
+  const [q, setQ] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  const [his, setHis] = useState('');
+  const [reply, setReply] = useState<string | 'wait' | null>(null);
+  useEffect(() => {
+    setErr(''); setQ(null); setHis(''); setReply(null);
+    let seen: string[] = [];
+    try { seen = JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch { /* */ }
+    fetch(`/api/hook?kind=sharp&seen=${encodeURIComponent(seen.slice(-8).join(' | '))}`).then((r) => r.json())
+      .then((x) => {
+        if (!x.q) { setErr(x.error || 'The question couldn’t be made just now.'); return; }
+        setQ(x.q);
+        try { localStorage.setItem(SEEN, JSON.stringify([...seen, x.q.slice(0, 120)].slice(-20))); } catch { /* */ }
+      }).catch(() => setErr('The question couldn’t be made just now.'));
+  }, [tick]);
+  const send = () => {
+    if (!q || !his.trim()) return;
+    setReply('wait');
+    fetch('/api/hook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, his }) })
+      .then((r) => r.json()).then((x) => setReply(x.text || x.error || 'It couldn’t answer just now.'))
+      .catch(() => setReply('It couldn’t answer just now.'));
+  };
+  return (
+    <Sheet title="Get me thinking" onClose={onClose}>
+      {err ? <p className="hk-msg">{err} <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></p>
+        : !q ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Thinking of a good one…</p>
+        : <>
+          <p className="hk-q" dir="auto">{q}</p>
+          {reply === null || reply === 'wait' ? (
+            <>
+              <textarea className="hk-in" rows={2} value={his} onChange={(e) => setHis(e.target.value)} placeholder="What do you say? (or tap the keyboard’s mic)" />
+              <button className="hk-go" onClick={send} disabled={!his.trim() || reply === 'wait'}>{reply === 'wait' ? 'Thinking it over…' : 'That’s my answer'}</button>
+              <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
+            </>
+          ) : (
+            <>
+              <div className="hk-reply" dir="auto">{reply}</div>
+              <button className="hk-go" onClick={() => { onClose(); onContinue(); }}>Now into the learning ›</button>
+              <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
+            </>
+          )}
+          <div className="ai-note">Written by AI · AI makes mistakes</div>
+        </>}
+    </Sheet>
+  );
+}
+
 export default function MoodPicker({ cont, onContinue, onOpenAt, fiveLen = 5, five = true }: { cont: ContinueInfo | null; onContinue: () => void; onOpenAt?: (ref: string, line: number) => void; fiveLen?: number; five?: boolean }) {
-  const [open, setOpen] = useState<'story' | 'q' | null>(null);
+  const [open, setOpen] = useState<'story' | 'q' | 'sharp' | null>(null);
   if (!cont?.ref || !onOpenAt) return null;
   return (
     <div className="mood">
@@ -115,10 +166,12 @@ export default function MoodPicker({ cont, onContinue, onOpenAt, fiveLen = 5, fi
         <button onClick={() => setOpen('story')}>😴 Tired</button>
         <button onClick={() => setOpen('q')}>🌀 Distracted</button>
         <button onClick={onContinue}>🔥 Curious</button>
+        <button onClick={() => setOpen('sharp')}>🧠 Get me thinking</button>
         {five && <button onClick={() => { startFive(fiveLen); onContinue(); }}>⏱ Just {fiveLen} min</button>}
       </div>
       {open === 'story' && <Story cont={cont} onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
       {open === 'q' && <OneQuestion cont={cont} onOpenAt={onOpenAt} onClose={() => setOpen(null)} />}
+      {open === 'sharp' && <Sharp onContinue={onContinue} onClose={() => setOpen(null)} />}
     </div>
   );
 }

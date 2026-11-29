@@ -4000,3 +4000,5 @@ body.lw-mini-open :is(.daf-dock, .st-full-ctl, .st-study-footer) { visibility: h
 /* Nov 28: three feelings (Just N min turned off) sit in one even row, no gap */
 .mood-row:has(> button:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mood-row:has(> button:nth-child(3):last-child) button { padding: 8px 4px; font-size: 13.5px; }
+/* Nov 28: five buttons (Just N min on): the last one across the row */
+.mood-row > button:nth-child(5):last-child { grid-column: 1 / -1; }
