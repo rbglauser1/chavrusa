@@ -165,10 +165,10 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <div key={`${pos.perek}:${pos.pasuk}`} className="sm-pasuk" data-p={`${pos.perek}:${pos.pasuk}`}>
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
             <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)} <span className="sm-x2" title="Read it twice">×2</span></div>
+            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'targum' && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {(p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
             {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'pasuk' && (p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {(p.third === 'rashi' || p.third === 'both') && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
-            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'targum' && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
             <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
           </div>
