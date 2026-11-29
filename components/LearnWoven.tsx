@@ -15,6 +15,7 @@ import { isHebText } from './AiNote';
 import SugyaChart, { chartKept, loadChart, topicStartOf } from './SugyaChart';
 import { FlowTag, LineEnd, LostBox, OneSentence, Preview, QuestionBack, keepQuestion } from './LearnTogether';
 import SayIt from './SayIt';
+import Icon from './Icon';
 import { lineMark, markLine } from '@/lib/learnMarks';
 
 // Nov 21: once he has opened the sugya chart, it stays "on" for the session: the chart of each new amud is drawn ahead
@@ -530,8 +531,8 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
           <span className="lwc-grip" aria-hidden="true">⠿</span>
           <span className="lw-where">{done ? 'Done' : `Line ${n} of ${total}`}{document.documentElement.dataset.lwtonename ? <small className="lw-tone">{document.documentElement.dataset.lwtonename}</small> : null}</span>
           <span className="lw-bar"><span style={{ width: `${Math.min(100, ((Math.min(n, total) - 1 + (steps.length ? shown / steps.length : 0)) / total) * 100)}%` }} /></span>
-          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}>🗺</button>
-          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice">🎙</button>}
+          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}><Icon name="map" /></button>
+          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice"><Icon name="mic" /></button>}
           <button className="lwc-stop" onClick={onClose}>Stop</button>
         </div>
         <div className="lwc-stack">
@@ -616,8 +617,8 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
         <span className="lw-bub-tip" aria-hidden="true" />
         <div className="lw-bub-head">
           <span className="lw-bub-where">{done ? 'Done' : `Line ${n}${steps.length > 1 ? ` · ${shown} of ${steps.length}` : ''}`}</span>
-          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}>🗺</button>
-          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice">🎙</button>}
+          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}><Icon name="map" /></button>
+          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice"><Icon name="mic" /></button>}
           <button className="lw-icon" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="lw-bub-body">
@@ -651,8 +652,8 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
         <div className="lw-inl-head">
           <span className="lw-where">{done ? 'Done' : `Line ${n} of ${total}`}{typeof document !== 'undefined' && document.documentElement.dataset.lwtonename ? <small className="lw-tone">{document.documentElement.dataset.lwtonename}</small> : null}</span>
           <span className="lw-bar"><span style={{ width: `${Math.min(100, ((Math.min(n, total) - 1 + (steps.length ? shown / steps.length : 0)) / total) * 100)}%` }} /></span>
-          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}>🗺</button>
-          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice">🎙</button>}
+          {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}><Icon name="map" /></button>
+          {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice"><Icon name="mic" /></button>}
           <button className="lw-icon" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <Road refText={refText} n={Math.min(n, total)} onOpen={openChart} />
@@ -701,7 +702,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
           <span className="lw-deck-prog" aria-hidden="true"><span style={{ width: `${Math.min(100, ((Math.min(n, total) - (done ? 0 : 1)) / total) * 100)}%` }} /></span>
           <span className="lw-deck-count">{done ? `${total} / ${total}` : `${n} / ${total}`}</span>
           {!done && lostBtn}
-          {!done && <button className="lw-icon" onClick={openChart} aria-label={chartTitle}>🗺</button>}
+          {!done && <button className="lw-icon" onClick={openChart} aria-label={chartTitle}><Icon name="map" /></button>}
         </div>
         {done ? (
           <div className="lw-deck-recap">
@@ -768,7 +769,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
           <span className="lw-mini-where">{done ? 'DONE' : `LINE ${n} OF ${total}`}</span>
           <span className="lw-mini-line" dir="auto">{line}</span>
         </button>
-        {onVoice && <button className="lw-mini-btn" onClick={onVoice} aria-label="Learn by voice">🎙</button>}
+        {onVoice && <button className="lw-mini-btn" onClick={onVoice} aria-label="Learn by voice"><Icon name="mic" /></button>}
         {!done && <button className="lw-mini-btn go" onClick={next} disabled={!phrases.length} aria-label="Next">›</button>}
         <button className="lw-mini-btn" onClick={onClose} aria-label="Close">✕</button>
       </section>,
@@ -794,8 +795,8 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
       <div className="lw-head" {...grab}>
         <span className="lw-where">{done ? 'Done' : `Line ${n} of ${total}`}{typeof document !== 'undefined' && document.documentElement.dataset.lwtonename ? <small className="lw-tone">{document.documentElement.dataset.lwtonename}</small> : null}</span>
         <span className="lw-bar"><span style={{ width: `${Math.min(100, ((Math.min(n, total) - 1 + (steps.length ? shown / steps.length : 0)) / total) * 100)}%` }} /></span>
-        {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}>🗺</button>
-        {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice">🎙</button>}
+        {lostBtn}<button className="lw-icon" onClick={openChart} aria-label={chartTitle}><Icon name="map" /></button>
+        {onVoice && <button className="lw-icon" onClick={onVoice} aria-label="Learn by voice"><Icon name="mic" /></button>}
         {mini && <button className="lw-icon" onClick={() => setMiniOpen(false)} aria-label="Shrink to the bar">▾</button>}
         <button className="lw-icon" onClick={onClose} aria-label="Close">✕</button>
       </div>

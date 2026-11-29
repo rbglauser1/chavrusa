@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
 import { pairPhrases } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
+import Icon from './Icon';
 
 type By = 'word' | 'phrase' | 'line';
 type Src = 'library' | 'simple';
@@ -168,9 +169,9 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
       <div className="tt-grab" {...grab} aria-hidden="true"><span /></div>
       <div className="tt-head">
         <div className="tt-where"><b>Read &amp; translate</b><span>{spellName(refText)} · line {n} of {total}</span></div>
-        <button className="tt-x" onClick={() => setHeight(h >= 90 ? 72 : 96)} aria-label={h >= 90 ? 'Smaller' : 'Whole screen'}>{h >= 90 ? '⤡' : '⤢'}</button>
-        <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-expanded={opts}>{opts ? 'Done' : '⚙'}</button>
-        <button className="tt-x" onClick={() => { stop(); onClose(); }} aria-label="Close">✕</button>
+        <button className="tt-x" onClick={() => setHeight(h >= 90 ? 72 : 96)} aria-label={h >= 90 ? 'Smaller' : 'Whole screen'}><Icon name={h >= 90 ? 'shrink' : 'expand'} /></button>
+        <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-expanded={opts} aria-label="Choices">{opts ? 'Done' : <Icon name="sliders" />}</button>
+        <button className="tt-x" onClick={() => { stop(); onClose(); }} aria-label="Close"><Icon name="x" /></button>
       </div>
       {opts && (
         <div className="tt-opts">
@@ -214,8 +215,8 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
       </div>
       <div className="tt-foot">
         <button className="tt-nav" onClick={back} disabled={n === 1 && k === 0} aria-label="Back">‹</button>
-        <button className={`tt-play${auto ? ' on' : ''}`} onClick={() => (auto ? stopAuto() : startAuto())} disabled={!pieces}>{auto ? '■ Pause' : '▶ Play'}</button>
-        <button className={`tt-play${play !== 'off' ? ' on' : ''}`} onClick={() => { stopAuto(); toggle(); }} disabled={!pieces}>{play === 'on' ? '■ Stop' : play === 'wait' ? '…' : '🔊 Read aloud'}</button>
+        <button className={`tt-play${auto ? ' on' : ''}`} onClick={() => (auto ? stopAuto() : startAuto())} disabled={!pieces}>{auto ? <><Icon name="pause" size={16} /> Pause</> : <><Icon name="play" size={16} /> Play</>}</button>
+        <button className={`tt-play${play !== 'off' ? ' on' : ''}`} onClick={() => { stopAuto(); toggle(); }} disabled={!pieces}>{play === 'on' ? <><Icon name="stop" size={16} /> Stop</> : play === 'wait' ? '…' : <><Icon name="volume" size={18} /> Read aloud</>}</button>
         <button className="tt-nav go" onClick={next} disabled={n === total && !!pieces && k >= pieces.length - 1} aria-label="Next">›</button>
       </div>
     </div>,

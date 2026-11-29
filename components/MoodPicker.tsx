@@ -10,6 +10,7 @@ import { useBackLayer } from '@/lib/back';
 import { markLearned, startFive } from '@/lib/focus';
 import { spellName } from '@/lib/hebrew';
 import type { ContinueInfo } from './Home';
+import Icon from './Icon';
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children?: ReactNode }) {
   useBackLayer(true, onClose);
@@ -63,7 +64,7 @@ function ChazalStory({ onOpenAt, onClose }: { onOpenAt: (ref: string, line: numb
         : !d ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Finding a story…</p>
         : <>
           <h3 className="hk-title" dir="auto">{d.title}<small> · {spellName(d.ref)}</small></h3>
-          <button className="hk-hear" onClick={() => void hear(d.story)} disabled={playing === 'wait'}>{playing === 'yes' ? '■ Stop' : playing === 'wait' ? 'Getting the voice…' : '🔊 Hear it, eyes closed'}</button>
+          <button className="hk-hear" onClick={() => void hear(d.story)} disabled={playing === 'wait'}>{playing === 'yes' ? <><Icon name="stop" size={14} /> Stop</> : playing === 'wait' ? 'Getting the voice…' : <><Icon name="volume" size={16} /> Hear it, eyes closed</>}</button>
           <div className="hk-story" dir="auto">{d.story.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
           <button className="hk-go" onClick={() => setTick((k) => k + 1)}>Another story</button>
           <button className="hk-soft" onClick={() => { stop(); onClose(); onOpenAt(d.ref, d.line); }}>Open it inside ›</button>
@@ -93,7 +94,7 @@ function Chizuk({ onOpenAt, onContinue, onClose }: { onOpenAt: (ref: string, lin
         : !d ? <p className="hk-msg muted"><span className="wait-dots"><span /><span /><span /></span> Finding words of chizuk…</p>
         : <>
           <h3 className="hk-title" dir="auto">{d.title}<small> · {spellName(d.ref)}</small></h3>
-          <button className="hk-hear" onClick={() => void hear(d.chizuk)} disabled={playing === 'wait'}>{playing === 'yes' ? '■ Stop' : playing === 'wait' ? 'Getting the voice…' : '🔊 Hear it'}</button>
+          <button className="hk-hear" onClick={() => void hear(d.chizuk)} disabled={playing === 'wait'}>{playing === 'yes' ? <><Icon name="stop" size={14} /> Stop</> : playing === 'wait' ? 'Getting the voice…' : <><Icon name="volume" size={16} /> Hear it</>}</button>
           <div className="hk-story" dir="auto">{d.chizuk.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
           <button className="hk-go" onClick={() => { stop(); onClose(); onContinue(); }}>Now into the learning ›</button>
           <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
