@@ -4158,3 +4158,11 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 .sm-foot { display: flex; gap: 10px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--surface, #fff); }
 .sm-speed { margin-inline-start: 8px; padding: 0 7px; border-radius: 999px; background: var(--rule); font: 700 11px var(--f-ui); }
 .lib-sm .en { font-weight: 600; }
+/* Nov 29: Read & translate inside Shnayim Mikra */
+.tt { z-index: 96; }
+.sm-tr { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.sm-tr-cell { display: inline-flex; flex-direction: column; align-items: center; }
+.sm-tr-he { font: calc(var(--sm-size, 26px) * .72)/1.35 var(--f-he, 'Frank Ruhl Libre', serif); }
+.sm-tr-tr { font: 12.5px/1.3 var(--f-ui); color: var(--accent); text-align: center; max-width: 9em; }
+.sm-ai { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+.sm-tt { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--soft); font: 600 12px var(--f-ui); }
