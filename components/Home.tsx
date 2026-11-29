@@ -1,4 +1,6 @@
 'use client';
+import type { HistItem } from '@/lib/history';
+import { spellName } from '@/lib/hebrew';
 import ExperienceHome from './ExperienceHome';
 import { SplitCanvasHome, ChatGPTHome } from './LaunchHome';
 import { isExperience } from '@/lib/experiences';
@@ -166,17 +168,35 @@ export function HomePage({ title, onBack, children }: { title: string; onBack: (
   );
 }
 
-export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, clearArmed }: {
+export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, clearArmed, places, onOpenPlace, onRemovePlace }: {
   sessions: SessionRow[]; currentId: string | null;
   onOpen: (id: string, title?: string | null) => void; onDelete: (id: string) => void; onClearAll: () => void; clearArmed: boolean;
+  places?: HistItem[]; onOpenPlace?: (x: HistItem) => void; onRemovePlace?: (key: string) => void;
 }) {
   // The 8 newest; the rest stay one tap away.
   const [all, setAll] = useState(false);
   const nice = useMineTitles(sessions.some((x) => /^Mine /.test(x.title ?? '')));
-  if (!sessions.length) return <div className="recent-empty">Nothing here yet. Tap Talk on the main screen, or open the Library, to begin.</div>;
+  // Nov 29: what he last opened, newest first (each sefer at its latest amud / perek, and Shnayim Mikra), then the sessions.
+  const placeList = places ?? [];
+  if (!sessions.length && !placeList.length) return <div className="recent-empty">Nothing here yet. Tap Talk on the main screen, or open the Library, to begin.</div>;
   const shown = all ? sessions : sessions.slice(0, 8);
   return (
     <>
+      {placeList.length > 0 && <>
+        <div className="recent-head">Last opened</div>
+        <ul className="recent-list">
+          {placeList.slice(0, all ? 40 : 10).map((x) => (
+            <li key={x.key} className="recent-row">
+              <button className="recent-open" onClick={() => onOpenPlace?.(x)}>
+                <span className="recent-title" dir="auto">{x.kind === 'shnayim' ? `📜 ${x.title}` : spellName(x.ref)}{x.kind === 'sefer' && x.line ? <span className="recent-line"> · line {x.line}</span> : x.pos ? <span className="recent-line"> · {x.pos.perek}:{x.pos.pasuk}</span> : null}</span>
+                <span className="recent-when">{when(new Date(x.at).toISOString())}</span>
+              </button>
+              <button className="recent-x" onClick={() => onRemovePlace?.(x.key)} aria-label="Remove from Recent">×</button>
+            </li>
+          ))}
+        </ul>
+        {sessions.length > 0 && <div className="recent-head">Sessions</div>}
+      </>}
       <ul className="recent-list">
         {shown.map((s) => (
           <li key={s.id} className={`recent-row ${s.id === currentId ? 'on' : ''}`}>

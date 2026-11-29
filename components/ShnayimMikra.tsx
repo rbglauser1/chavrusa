@@ -10,6 +10,7 @@ import { useBackLayer } from '@/lib/back';
 import SayIt from './SayIt';
 import Taitch from './Taitch';
 import Icon from './Icon';
+import { addHistory } from '@/lib/history';
 
 type Pos = { book: string; perek: number; pasuk: number };
 type HeEn = { he: string; en: string };
@@ -124,6 +125,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           localStorage.setItem(PLACE, JSON.stringify({ ...pos, title, end, at: Date.now() }));
           // Nov 29: Home's "Return to your learning" picks up Shnayim Mikra too, when it was the last thing learned.
           localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'shnayim', ref: `${pos.book} ${pos.perek}:${pos.pasuk}`, heRef: '', line: pos.pasuk, title, pos, end, at: Date.now() }));
+          addHistory({ key: `sm:${title ?? pos.book}`, kind: 'shnayim', title: `Shnayim Mikra · ${title ?? pos.book}`, ref: `${pos.book} ${pos.perek}:${pos.pasuk}`, pos, end });
           window.dispatchEvent(new Event('chavrusa-last'));
         } catch { /* */ }
       }

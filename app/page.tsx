@@ -35,6 +35,7 @@ import { isSitting, setSitting } from '@/lib/focus';
 import { HomePhotoLayer } from '@/components/HomePhoto';
 import TalkingFace from '@/components/TalkingFace';
 import { setSayPrefs } from '@/lib/sayPrefs';
+import { addHistory, bookOf, readHistory, removeHistory } from '@/lib/history';
 import ShnayimMikra, { type ShnayimPos } from '@/components/ShnayimMikra';
 import { stopClip, useClipPlaying } from '@/lib/voiceClip';
 
@@ -564,6 +565,17 @@ export default function Home() {
   type Seen = { ref: string; heRef: string; line: number; at: number };
   const SEEN_KEY = 'chavrusa_seen';
   const readSeen = (): Record<string, Seen> => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}'); } catch { return {}; } };
+  // Nov 29: the first time, Recent's "Last opened" is filled from the places kept on this phone so far.
+  useEffect(() => {
+    try {
+      if (readHistory().length) return;
+      const seen = Object.entries(readSeen()).sort((a, b) => a[1].at - b[1].at);
+      const byBook = new Map<string, { sid: string; s: Seen }>();
+      for (const [sid, x] of seen) byBook.set(bookOf(x.ref), { sid, s: x });
+      const list = Array.from(byBook.entries()).map(([b, v]) => ({ key: `s:${b}`, kind: 'sefer' as const, title: v.s.ref, ref: v.s.ref, line: v.s.line, sid: v.sid, at: v.s.at })).sort((a, b) => b.at - a.at);
+      localStorage.setItem('chavrusa_history', JSON.stringify(list.slice(0, 40)));
+    } catch { /* optional */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   function noteSeen(ref: string, heRef: string, line: number) {
     const id = sessionIdRef.current;
     if (!id) return;
@@ -571,6 +583,7 @@ export default function Home() {
       const all = readSeen();
       all[id] = { ref, heRef, line, at: Date.now() };
       localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'sefer', sid: id, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
+      addHistory({ key: `s:${bookOf(ref)}`, kind: 'sefer', title: ref, ref, line, sid: id }); // Nov 29: Recent, newest first
       const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
       localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
     } catch { /* optional */ }
@@ -1075,6 +1088,12 @@ export default function Home() {
         {view === 'recent' && (
           <HomePage title="Recent" onBack={() => setView(settingsFrom)}>
             <RecentList
+              places={readHistory()}
+              onOpenPlace={(x) => {
+                if (x.kind === 'shnayim' && x.pos) { window.dispatchEvent(new CustomEvent('chavrusa-shnayim', { detail: { start: x.pos, end: x.end, title: x.title.replace(/^Shnayim Mikra · /, '') } })); return; }
+                void (async () => { if (x.sid && x.sid !== sessionId && sessions.some((y) => y.id === x.sid)) await openSession(x.sid, x.ref); await openExact(x.ref, x.line); goLearn(); })();
+              }}
+              onRemovePlace={(k) => { removeHistory(k); setLastBump((v) => v + 1); }}
               sessions={sessions} currentId={sessionId} clearArmed={clearArmed}
               onOpen={(id, title) => { void openSession(id, title).then(goLearn); }}
               onDelete={(id) => void deleteSessionById(id)}

@@ -4169,3 +4169,6 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 .sm-onk + .sm-tr { background: color-mix(in srgb, #8a6d2b 7%, transparent); }
 .sm-onk + .sm-tr .sm-tr-tr { color: #8a6d2b; }
 [data-paper='night'] .sm-onk + .sm-tr .sm-tr-tr { color: #d9b86a; }
+/* Nov 29: Recent: last opened, newest first */
+.recent-head { margin: 14px 4px 6px; font: 700 11.5px var(--f-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--soft); }
+.recent-line { color: var(--soft); font-weight: 400; }
