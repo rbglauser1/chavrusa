@@ -295,15 +295,23 @@ async function sayInMyWords(b: { piece?: unknown; si?: unknown; simple?: unknown
       const r = await runKept({
         lang: true, model: model.id, system: `${simple ? SIMPLE : SAY}\n\n${SCOPE}${toneText}`,
         history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}${simple ? `\n\n---\nThe whole amud, for the larger picture (English):\n${s.en.map((e, i) => `[${i + 1}]${i + 1 === n ? ' >>>' : ''} ${e.replace(/<[^>]+>/g, '').slice(0, 400)}`).join('\n').slice(0, 14000)}` : ''}` }],
-        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: simple ? 600 : 500,
+        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: simple ? 900 : 800,
       });
       await logCost({ sessionId: null, kind: simple ? 'simple' : 'say', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
       const text = unlabel(r.text.replace(/^#+\s*/gm, '').replace(/\*\*|__/g, '')).slice(0, 1500);
       if (text.length < 20) throw new Error('It did not come back.');
       return { text };
     }, (x) => !x.text);
-    return out.text ? NextResponse.json(out) : NextResponse.json({ error: 'This text is not open to the AI.' }, { status: 400 });
+    return out.text ? NextResponse.json({ ...out, text: wholeSentences(out.text) }) : NextResponse.json({ error: 'This text is not open to the AI.' }, { status: 400 });
   } catch (e) { return NextResponse.json({ error: (e as Error).message || 'It couldn’t explain just now.' }, { status: 502 }); }
+}
+// Nov 29: an answer that stopped mid-sentence ("…as his proof. Here") ends at its last whole sentence instead (also
+// for ones already kept).
+function wholeSentences(t: string) {
+  const s = t.trim();
+  if (/[.!?״”"')\]:]$/.test(s)) return s;
+  const at = Math.max(s.lastIndexOf('. '), s.lastIndexOf('? '), s.lastIndexOf('! '), s.lastIndexOf('.\n'), s.lastIndexOf('?\n'));
+  return at > 40 ? s.slice(0, at + 1) : s;
 }
 
 // Nov 23: under "In my words", ✦ Go deeper: a kashya, a chakira, the halacha, the meforshim, or the wider inyan, built

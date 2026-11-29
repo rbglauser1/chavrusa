@@ -226,6 +226,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   };
   const expBox = exp ? (
         <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
+          {exMode === 'inline' && <button type="button" className="sx-x" onClick={() => setExp(false)} aria-label="Close Explain">×</button>}
           <span className="sf-seg sayit-seg" role="radiogroup" aria-label="How deep">
             <button type="button" role="radio" aria-checked={lvl === 'simple'} className={lvl === 'simple' ? 'on' : ''} onClick={() => pickLvl('simple')}>Simple</button>
             <button type="button" role="radio" aria-checked={lvl === 'plain'} className={lvl === 'plain' ? 'on' : ''} onClick={() => pickLvl('plain')}>Plain</button>

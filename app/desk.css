@@ -191,3 +191,7 @@
 [data-paper='night'] :is(.line.sx-lit, [data-line].sx-lit) { background: color-mix(in srgb, #7fa6dc 14%, transparent); }
 @keyframes sx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sayit-box.sayit-explain { animation: none; } }
+/* Nov 29: a ✕ in the corner of the Explain box under the line. */
+.sayit-box.sayit-explain { position: relative; }
+.sayit-explain > .sx-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface); color: var(--soft); font: 20px/1 var(--f-ui); cursor: pointer; }
+.sayit-explain > .sx-x + .sayit-seg { margin-right: 40px; }
