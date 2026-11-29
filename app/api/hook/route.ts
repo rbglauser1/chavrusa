@@ -21,10 +21,9 @@ const RULES = `Only what the text in front of you and the plain pshat (Rashi) sa
 const STORY = `You are a chavrusa, and the learner is tired tonight. Tell him the next piece of this sugya, starting at the line marked, as a short scene that draws him in: 130 to 200 words. Put him in the room: the case, who says what, and what is at stake. Plain, warm, vivid sentences; learning terms as a yeshiva learner says them. Stop at the moment the Gemara's question or challenge lands, and end on it as an open question: do not give the answer.
 ${RULES}
 Reply with JSON only: {"story": "…", "line": the number of the line where the Gemara's own words of that question or challenge are}`;
-const QUESTION = `You are a sharp, friendly chavrusa, and the learner is distracted tonight: give him ONE sharp Torah question that gets him thinking, the way a good riddle or puzzle does. It can be a Torah riddle ("How can a person… ?", "When is… ?"), a logic puzzle built on a din, a sharp sevara question ("Why should it matter whether…?"), a paradox in the sugya, or a case where both sides sound right. Build it from the lines starting at the one marked when they have a good one (then give that line); otherwise from anything in Torah a yeshiva learner knows (then line is null). It must be answerable by thinking, have a real answer or line of reasoning, and stay exact to the sources. At most 50 words. Don't hint at the answer.
-${RULES}
-Reply with JSON only: {"q": "the question", "line": the line in this text where it is taken up, or null}`;
-const REPLY = `You are a sharp, friendly chavrusa. The learner answered a sharp Torah question in a sentence or two. In 2 to 4 short sentences: say honestly how close he got and what was sharp in his thinking, give the answer or the key sevara clearly, with its source in a word (the Gemara here, Rashi, a pasuk), and end with a short hook into tonight's learning. ${RULES}`;
+const QUESTION = `You are a sharp, friendly chavrusa, and the learner is distracted tonight: give him ONE sharp Torah question that gets him thinking, the way a good riddle or puzzle does. It can be a Torah riddle ("How can a person… ?", "When is… ?"), a logic puzzle built on a din, a sharp sevara question ("Why should it matter whether…?"), a paradox, or a case where both sides sound right. Take it from anywhere in Torah a yeshiva learner knows (Chumash, Gemara, halacha, Midrash), not from what he was just learning, and vary where it comes from. It must be answerable by thinking, have a real answer or line of reasoning, and stay exact to the sources: never invent a source or a din. At most 50 words. Don't hint at the answer.
+Reply with JSON only: {"q": "the question", "source": "where its answer is, e.g. Bava Metzia 2a, Rashi on Bereishis 1:1"}`;
+const REPLY = `You are a sharp, friendly chavrusa. The learner answered a sharp Torah question in a sentence or two. In 2 to 4 short sentences: say honestly how close he got and what was sharp in his thinking, give the answer or the key sevara clearly, with where it comes from in a few words, and end with a short line that turns him toward tonight's learning. Only what the sources say: never invent a source or a din. Derech eretz always.`;
 
 async function lines(ref: string, n: number) {
   await needCredit();
@@ -63,7 +62,7 @@ export async function GET(req: NextRequest) {
       return q.length > 15 ? NextResponse.json({ q }) : NextResponse.json({ error: 'The question didn’t come back. Try again.' }, { status: 500 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
-  if (!ref || / on /i.test(ref) || /^Mine /.test(ref) || (kind !== 'story' && kind !== 'question')) return NextResponse.json({ error: 'Nothing to do here.' }, { status: 400 });
+  if ((kind !== 'story' && kind !== 'question') || (kind === 'story' && (!ref || / on /i.test(ref) || /^Mine /.test(ref)))) return NextResponse.json({ error: 'Nothing to do here.' }, { status: 400 });
   try {
     const t = await toneNow();
     const tone = t.custom ? `\n\n${customBlock(t.custom, kind === 'story' ? 'the story' : 'the question')}` : '';
@@ -77,22 +76,21 @@ export async function GET(req: NextRequest) {
       }, (x) => !x.story);
       return NextResponse.json(out);
     }
-    // Nov 28: a sharp Torah question, new each time (Another one), not the same one kept for the place.
+    // Nov 28: a sharp Torah question from anywhere in Torah (not his last place), new each time (Another one).
+    await needCredit();
     const seen = String(req.nextUrl.searchParams.get('seen') ?? '').slice(0, 1500);
-    const l = await lines(ref, n);
-    if (!l) return NextResponse.json({ error: 'This text can’t be opened here.' }, { status: 400 });
-    const j = await ask(QUESTION + tone, `${l.ref}, starting at line ${l.from}\n\n${l.text.slice(0, 20000)}${seen ? `\n\nNot one of these, nor like them: ${seen}` : ''}\n(Random seed: ${Math.random().toString(36).slice(2, 8)})`, 'hook-question');
+    const j = await ask(QUESTION + tone, `Give me tonight's question.${seen ? ` Not one of these, nor like them: ${seen}` : ''} (Random seed: ${Math.random().toString(36).slice(2, 8)})`, 'hook-question');
     const q = String(j.q ?? '').trim();
     if (q.length < 20) return NextResponse.json({ error: 'The question didn’t come back. Try again.' }, { status: 500 });
-    const out = { q, line: Number(j.line) || null };
+    const out = { q, source: String(j.source ?? '').slice(0, 120) };
     return NextResponse.json(out);
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
 
 // POST { ref, line, q, his } → { text }: the chavrusa's answer to his one sentence.
 export async function POST(req: NextRequest) {
-  const { ref, line, q, his } = await req.json().catch(() => ({}));
-  if (q && !ref && String(his ?? '').trim()) { // 🧠 Get me thinking: his answer to the sharp question
+  const { ref, line, q, his, source, sharp } = await req.json().catch(() => ({}));
+  if (q && sharp && String(his ?? '').trim()) { // 🧠 Get me thinking: his answer to the sharp question
     try {
       const t = await toneNow();
       const tone = t.custom ? `\n\n${customBlock(t.custom, 'your reply')}` : '';
@@ -100,13 +98,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ text: String(j.text ?? '') });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
-  if (!ref || !q || !String(his ?? '').trim()) return NextResponse.json({ error: 'Say what you think first.' }, { status: 400 });
+  void ref; void line;
+  if (!q || !String(his ?? '').trim()) return NextResponse.json({ error: 'Say what you think first.' }, { status: 400 });
   try {
-    const l = await lines(String(ref).replace(/:\d+$/, ''), Number(line) || 1);
-    if (!l) return NextResponse.json({ error: 'This text can’t be opened here.' }, { status: 400 });
     const t = await toneNow();
     const tone = t.custom ? `\n\n${customBlock(t.custom, 'your reply')}` : '';
-    const j = await ask(REPLY + tone + (await nameNow()), `The question: ${q}\nHis answer: ${String(his).slice(0, 600)}\n\nThe text (${l.ref}):\n${l.text.slice(0, 16000)}`, 'hook-reply', false);
+    const j = await ask(REPLY + tone + (await nameNow()), `The question: ${q}${source ? `\nWhere its answer is: ${String(source).slice(0, 120)}` : ''}\nHis answer: ${String(his).slice(0, 600)}`, 'hook-reply', false);
     return NextResponse.json({ text: String(j.text ?? '') });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }

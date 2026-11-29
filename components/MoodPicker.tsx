@@ -2,8 +2,8 @@
 // Nov 28: a way in on a night he doesn't feel like learning. On Home, "How are you feeling?":
 // - 😴 Tired → Story mode: the next piece of the sugya as a scene (read it or hear it), ending on the open question;
 //   "Now let's see how the Gemara says it" opens the text right there.
-// - 🌀 Distracted → a sharp Torah question (a riddle, a logic puzzle on a din, a sevara, a paradox), from the coming lines
-//   when they have one; answer it, the chavrusa answers back, and that's the night (it counts). Another one any time.
+// - 🌀 Distracted → a sharp Torah question (a riddle, a logic puzzle on a din, a sevara, a paradox) from anywhere in
+//   Torah, not his last place; answer it, the chavrusa answers back, and that's the night (it counts). Another one any time.
 // - 🔥 Curious → straight back to his place.  🧠 Get me thinking → a sharp question that isn't Torah.  ⏱ Just N min → the five-minute promise.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -64,7 +64,7 @@ function Story({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt: (ref
 
 const SEEN_T = 'chavrusa-sharp-torah-seen';
 function OneQuestion({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt: (ref: string, line: number) => void; onClose: () => void }) {
-  const [d, setD] = useState<{ q: string; line: number | null } | null>(null);
+  const [d, setD] = useState<{ q: string; source?: string } | null>(null);
   const [err, setErr] = useState('');
   const [tick, setTick] = useState(0);
   const [his, setHis] = useState('');
@@ -73,17 +73,17 @@ function OneQuestion({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt
     setErr(''); setD(null); setHis(''); setReply(null);
     let seen: string[] = [];
     try { seen = JSON.parse(localStorage.getItem(SEEN_T) || '[]'); } catch { /* */ }
-    fetch(`/api/hook?kind=question&ref=${encodeURIComponent(cont.ref ?? '')}&line=${cont.line ?? 1}&seen=${encodeURIComponent(seen.slice(-8).join(' | '))}`).then((r) => r.json())
+    fetch(`/api/hook?kind=question&ref=${encodeURIComponent(cont.ref ?? 'Torah')}&seen=${encodeURIComponent(seen.slice(-8).join(' | '))}`).then((r) => r.json())
       .then((x) => {
         if (!x.q) { setErr(x.error || 'The question couldn’t be made just now.'); return; }
         setD(x);
         try { localStorage.setItem(SEEN_T, JSON.stringify([...seen, x.q.slice(0, 120)].slice(-20))); } catch { /* */ }
       }).catch(() => setErr('The question couldn’t be made just now.'));
-  }, [cont.ref, cont.line, tick]);
+  }, [tick]);
   const send = () => {
     if (!d || !his.trim()) return;
     setReply('wait');
-    fetch('/api/hook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: cont.ref, line: d.line ?? cont.line ?? 1, q: d.q, his }) })
+    fetch('/api/hook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: d.q, source: d.source, his }) })
       .then((r) => r.json()).then((x) => { setReply(x.text || x.error || 'It couldn’t answer just now.'); if (x.text) markLearned(); })
       .catch(() => setReply('It couldn’t answer just now.'));
   };
@@ -103,8 +103,7 @@ function OneQuestion({ cont, onOpenAt, onClose }: { cont: ContinueInfo; onOpenAt
             <>
               <div className="hk-reply" dir="auto">{reply}</div>
               <div className="hk-done">✓ That counts as tonight.</div>
-              {d.line ? <button className="hk-go" onClick={() => { onClose(); onOpenAt(cont.ref ?? '', d.line!); }}>Show me where the Gemara does this ›</button>
-                : <button className="hk-go" onClick={() => { onClose(); onOpenAt(cont.ref ?? '', cont.line ?? 1); }}>Now into the learning ›</button>}
+              <button className="hk-go" onClick={() => { onClose(); onOpenAt(cont.ref ?? '', cont.line ?? 1); }}>Now into the learning ›</button>
               <button className="hk-soft" onClick={() => setTick((k) => k + 1)}>Another one</button>
             </>
           )}
@@ -136,7 +135,7 @@ function Sharp({ onContinue, onClose }: { onContinue: () => void; onClose: () =>
   const send = () => {
     if (!q || !his.trim()) return;
     setReply('wait');
-    fetch('/api/hook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, his }) })
+    fetch('/api/hook', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, his, sharp: true }) })
       .then((r) => r.json()).then((x) => setReply(x.text || x.error || 'It couldn’t answer just now.'))
       .catch(() => setReply('It couldn’t answer just now.'));
   };
