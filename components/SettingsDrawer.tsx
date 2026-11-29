@@ -364,6 +364,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>In one ✦ (recommended): the floating button at the bottom right holds Learn with me, Ask about this line, Where it goes, and the page’s map, review, Listen and source sheet. Under each line: the old way, a row of buttons under every line you tap.</div>
             </div>
             <div className="field">
+              <label>Where 💡 Explain opens</label>
+              <Seg value={s.explainAt ?? 'inline'} options={[['inline', 'Under the line'], ['sheet', 'From the bottom']]} onPick={(v) => onChange({ explainAt: v as 'inline' | 'sheet' })} />
+              <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>Under the line: the ✦ menu folds away and Explain opens right where you tapped. From the bottom: it slides up like the Sugya chart, with the line still in view above it. On a computer it opens in the chavrusa panel on the right.</div>
+            </div>
+            <div className="field">
               <label>✦ buttons: show or hide each one</label>
               <SayButtons hide={s.sayHide} onChange={onChange} />
             </div>

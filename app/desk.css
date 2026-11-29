@@ -158,3 +158,36 @@
   [data-look='clay'] .split-words > .mood { align-self: flex-start; }
   [data-look='clay'] .split-words > .launch-streak { align-self: flex-start; text-align: left; }
 }
+
+/* Nov 29: 💡 Explain in the Learn with me blue: a white card with a thin blue edge (under the line), the same in the
+   sheet from the bottom, and on a computer at the top of the chavrusa panel, with the line softly lit in the text. */
+:is(.sayit-explain, .sx-panel) {
+  --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #e8eef7; --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
+}
+[data-paper='night'] :is(.sayit-explain, .sx-panel) {
+  --accent: #7fa6dc; --accent-ink: #0f1622; --accent-soft: #1c2738; --ink: #e8ecf3; --soft: #a3acbb; --rule: #2c3442; --surface: #151b24;
+}
+.sayit-box.sayit-explain { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-left: 3px solid var(--accent); box-shadow: 0 6px 18px -12px rgba(20, 30, 50, .35); animation: sx-in .2s ease-out both; }
+.sayit-explain .sf-seg { border-color: color-mix(in srgb, var(--accent) 35%, var(--rule)); }
+.sayit-explain .sf-seg button.on { background: var(--accent); color: var(--accent-ink); }
+.sayit-explain .sayit-ask input { background: var(--surface); }
+.sayit-explain .sayit-q { color: var(--accent); }
+/* From the bottom: a lighter shade behind, so the line above stays easy to read. */
+.sx-back { background: rgba(18, 24, 36, .14); z-index: 300; }
+.sx-sheet { max-height: 62dvh; }
+.sx-sheet .sayit-box.sayit-explain { margin: 12px 0 4px; border: 0; box-shadow: none; padding: 4px 0; animation: none; }
+.sx-sheet .sch-head .sch-title small { margin-top: 2px; }
+/* On a computer, at the top of the chavrusa panel. */
+.desk-explain-slot:empty { display: none; }
+.desk-explain-slot { flex: 0 1 auto; max-height: 62%; overflow-y: auto; padding: 16px 20px 6px; border-bottom: 1px solid var(--rule); }
+.sx-panel { display: block; }
+.sx-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font: 600 15px var(--f-ui); color: var(--ink); }
+.sx-head > span { flex: 1; display: flex; flex-direction: column; }
+.sx-head small { font: 500 12px var(--f-ui); color: var(--soft); margin-top: 2px; }
+.sx-head button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.sx-panel .sayit-box.sayit-explain { margin: 8px 0 10px; }
+/* The line being explained (in the panel or from the bottom), softly lit. */
+.line.sx-lit, [data-line].sx-lit { background: color-mix(in srgb, #2F5F9E 9%, transparent); border-radius: 12px; }
+[data-paper='night'] :is(.line.sx-lit, [data-line].sx-lit) { background: color-mix(in srgb, #7fa6dc 14%, transparent); }
+@keyframes sx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sayit-box.sayit-explain { animation: none; } }

@@ -6,6 +6,7 @@
 // chavrusa says what it means and what it is doing, in its own plain words (made once and kept); under it, a box to
 // ask a follow-up (and another, and another), answered right there. Settings → The AI → The ✦ and its tools, and Aa.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
 import { useBackLayer } from '@/lib/back';
@@ -88,7 +89,14 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     if (l === 'plain' && !text) { setErr(''); post({ say: true, piece: piece ?? '', si: si ?? 0 }).then((d) => (d.text ? setText(d.text) : setErr(d.error || 'It couldn’t explain just now.'))).catch(() => setErr('It couldn’t explain just now.')); }
   };
   const pickLvl = (l: Lvl) => { setLvl(l); try { localStorage.setItem('chavrusa-explain-lvl', l); } catch { /* */ } loadLvl(l); };
-  const toggleExplain = () => { const l: Lvl = lvl === 'move' && !pshat?.length ? 'simple' : lvl; if (!exp) { setLvl(l); loadLvl(l); } setExp((v) => !v); };
+  // Nov 29: opening Explain folds the ✦ menu away (unless the menu is set to be always shown), so the box opens right
+  // at the line. On a computer it opens in the chavrusa panel instead (one at a time), and Settings can have it slide
+  // up from the bottom.
+  const toggleExplain = () => {
+    const l: Lvl = lvl === 'move' && !pshat?.length ? 'simple' : lvl;
+    if (!exp) { setLvl(l); loadLvl(l); if (!shown) setMenu(false); window.dispatchEvent(new CustomEvent('chavrusa-explain-open', { detail: K })); }
+    setExp((v) => !v);
+  };
   const expText = (): string => (lvl === 'simple' ? (simple && simple !== 'wait' && simple !== 'err' ? simple : '') : lvl === 'plain' ? (wholeOpen && typeof whole === 'string' && whole !== 'wait' && whole !== 'err' ? whole : text ?? '') : (pshat ?? []).join('\n'));
   const [thread, setThread] = useKept<QA[]>(`${K}:thread`, []);
   const [q, setQ] = useState('');
@@ -163,6 +171,28 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       .catch(() => put('It couldn’t answer just now.', true));
   };
   const he = !!text && isHebText(text);
+  // Nov 29: where Explain shows: in the chavrusa panel on a computer, from the bottom if chosen, else under the line.
+  const root = useRef<HTMLSpanElement>(null);
+  // (Only for lines in the reading screen itself, not in Mikraos Gedolos or Shnayim Mikra, which cover the panel.)
+  const deskSlot = exp && typeof window !== 'undefined' && !!root.current?.closest('.st-source') && window.matchMedia('(min-width:1280px)').matches && !window.matchMedia('(pointer:coarse)').matches ? document.getElementById('desk-explain-slot') : null;
+  const exMode: 'panel' | 'sheet' | 'inline' = deskSlot ? 'panel' : prefs.explainAt === 'sheet' ? 'sheet' : 'inline';
+  const place = lineRef.replace(/:(\d+)$/, ' · line $1').replace('Berakhot', 'Berachos');
+  useBackLayer(exp && exMode === 'sheet', () => setExp(false));
+  // Only one Explain open in the panel at a time.
+  useEffect(() => {
+    const other = (e: Event) => { if ((e as CustomEvent).detail !== K && exp && exMode !== 'inline') setExp(false); };
+    window.addEventListener('chavrusa-explain-open', other);
+    return () => window.removeEventListener('chavrusa-explain-open', other);
+  }, [exp, exMode, K]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The line being explained stays softly lit in the text (and, from the bottom, is brought up into view above it).
+  useEffect(() => {
+    if (!exp || exMode === 'inline') return;
+    const line = root.current?.closest<HTMLElement>('[data-line]');
+    if (!line) return;
+    line.classList.add('sx-lit');
+    if (exMode === 'sheet') window.setTimeout(() => { const r = line.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight * 0.4) line.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+    return () => line.classList.remove('sx-lit');
+  }, [exp, exMode]);
   // Nov 27: every button under its heading (Understand, Challenge, Sources, Practice), each heading in the
   // order last used; icons; hidden ones left out altogether (Settings → The AI → The ✦ and its tools → ✦ buttons).
   type It = { id: string; icon: string; label: string; group: SayGroup; on?: boolean; act?: boolean; run: (ev: { currentTarget: HTMLElement }) => void };
@@ -194,11 +224,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       </span>
     );
   };
-  return (
-    <span className="sayit" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>
-      {menu && menuBody()}
-      {exp && (
+  const expBox = exp ? (
         <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
           <span className="sf-seg sayit-seg" role="radiogroup" aria-label="How deep">
             <button type="button" role="radio" aria-checked={lvl === 'simple'} className={lvl === 'simple' ? 'on' : ''} onClick={() => pickLvl('simple')}>Simple</button>
@@ -232,7 +258,24 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
             <button type="submit" disabled={!q.trim()}>Ask</button>
           </form>
         </span>
-      )}
+  ) : null;
+  return (
+    <span ref={root} className="sayit" onClick={(e) => e.stopPropagation()}>
+      <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>
+      {exMode === 'inline' && expBox}
+      {menu && menuBody()}
+      {exp && exMode === 'sheet' && createPortal(
+        <div className="sch-back sx-back" onClick={() => setExp(false)}>
+          <div className="sch sx-sheet" role="dialog" aria-label="Explain" onClick={(e) => e.stopPropagation()}>
+            <div className="sch-head"><span className="sch-title">💡 Explain<small>{place}</small></span><button type="button" className="sch-x" onClick={() => setExp(false)} aria-label="Close">×</button></div>
+            {expBox}
+          </div>
+        </div>, document.body)}
+      {exp && exMode === 'panel' && deskSlot && createPortal(
+        <div className="sx-panel" role="region" aria-label="Explain">
+          <div className="sx-head"><span>💡 Explain<small>{place}</small></span><button type="button" onClick={() => setExp(false)} aria-label="Close">×</button></div>
+          {expBox}
+        </div>, deskSlot)}
       {chart && <SugyaChart refText={chartRef} title={/\d+[ab]$/.test(chartRef) ? 'Sugya chart' : /^Mishnah |^[A-Z][A-Za-z' ]+ \d+$/.test(chartRef) ? 'Perek chart' : 'Chart'} here={chartHere} total={chartTotal.current} onGo={goChartLine} onClose={() => setChart(false)} extra={bp ? bp() : undefined} />}
       {(exOrder.length > 0 || (!exp && (anyText || askOpen))) && (
         <span className="sayit-box sayit-more" role="region" aria-label="Go deeper">

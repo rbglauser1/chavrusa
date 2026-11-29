@@ -32,10 +32,10 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'p:Source sheet', icon: '📄', label: 'Source sheet', group: 'Sources' },
 ];
 
-let prefs: { hide: string[] } = { hide: [] };
+let prefs: { hide: string[]; explainAt: 'inline' | 'sheet' } = { hide: [], explainAt: 'inline' };
 const EV = 'chavrusa-sayprefs';
-export function setSayPrefs(hide: string[] | undefined) {
-  const next = { hide: hide ?? [] };
+export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | 'sheet') {
+  const next = { hide: hide ?? [], explainAt: explainAt ?? 'inline' };
   if (JSON.stringify(next) === JSON.stringify(prefs)) return;
   prefs = next;
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EV));
@@ -43,7 +43,7 @@ export function setSayPrefs(hide: string[] | undefined) {
 export function useSayPrefs() {
   const [, bump] = useState(0);
   useEffect(() => { const h = () => bump((x) => x + 1); window.addEventListener(EV, h); return () => window.removeEventListener(EV, h); }, []);
-  return { hide: prefs.hide };
+  return { hide: prefs.hide, explainAt: prefs.explainAt };
 }
 
 // When each button was last used (this device), for the order under each heading.

@@ -480,7 +480,7 @@ export default function Home() {
     root.dataset.spell = settings.spelling ?? 'yeshivish';
     root.dataset.homebg = settings.homeBg ?? 'none'; // Nov 18: the Kosel behind Home
     root.dataset.lwview = settings.lwLook ?? 'inline';
-    setSayPrefs(settings.sayHide); // Nov 27: the ✦ menu's hidden buttons
+    setSayPrefs(settings.sayHide, settings.explainAt); // Nov 27: the ✦ menu's hidden buttons; Nov 29: where Explain opens
     root.dataset.lwdeep = settings.lwDeepTogether ? 'with' : 'tap';
     root.dataset.lstyle = settings.style ?? ''; // Nov 21: Learn with me in Iyun brings Rashi and Tosafos
     root.dataset.lwtone = settings.lwTone === 'custom' ? `custom:${settings.customTone ?? ''}` : settings.lwTone ?? 'awake';
@@ -504,7 +504,7 @@ export default function Home() {
     root.dataset.commfont = cf === 'rashi' ? 'rashi' : cf === 'same' ? 'same' : 'chosen';
     const cs = fontStack(FONTS_COMM, cf);
     if (cf !== 'rashi' && cf !== 'same' && cs) root.style.setProperty('--f-comm', cs); else root.style.removeProperty('--f-comm');
-  }, [settings.guidedPalette, settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide, settings.sbs]);
+  }, [settings.guidedPalette, settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide, settings.explainAt, settings.sbs]);
 
   useEffect(() => { threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: 'smooth' }); }, [items, status]);
 
