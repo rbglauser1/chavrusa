@@ -934,7 +934,15 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
     if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
   }, [picked, open]);
-  function toggleLine(i: number) {
+  // Nov 30: in a line shown sentence by sentence, a tap on another sentence of the open line moves to it (and the glow
+  // with it) instead of closing the line's buttons; a tap on the same sentence closes them, as before.
+  const lastPiece = useRef<{ i: number; k: number } | null>(null);
+  function toggleLine(i: number, k?: number) {
+    if (k != null && k >= 0) {
+      const lp = lastPiece.current;
+      lastPiece.current = { i, k };
+      if (lp && lp.i === i && lp.k !== k && (embedded ? picked === i : open.has(i))) { tappedLine.current = src ? { ref: src.ref, n: i + 1, at: Date.now() } : null; return; }
+    } else lastPiece.current = null;
     { const el = bodyRef.current?.querySelector<HTMLElement>(`[data-line="${i + 1}"]`); keepAt.current = el ? { i, top: el.getBoundingClientRect().top } : null; }
     if (embedded) { setPicked((p) => (p === i ? null : i)); if (listOpen === i) setListOpen(null); }
     if (src) tappedLine.current = { ref: src.ref, n: i + 1, at: Date.now() };
@@ -1272,7 +1280,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     const hit = wordAt(e.clientX, e.clientY);
                     if (hit) { e.stopPropagation(); const showWord = () => setWordOn({ i, w: hit.w, raw: hit.raw, at: hit.rect }); if (dbl) tap(showWord); else showWord(); return; }
                   }
-                  if (dbl) { e.stopPropagation(); tap(() => toggleLine(i)); } else toggleLine(i); }}>
+                  const pc = (e.target as HTMLElement).closest?.('.il-pair'), pk = pc ? Array.from(e.currentTarget.querySelectorAll('.il-pair')).indexOf(pc) : -1;
+                  if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk)); } else toggleLine(i, pk); }}>
                   {pairs
                     ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={showHe} num={i + 1} marks={marks}
                         after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />

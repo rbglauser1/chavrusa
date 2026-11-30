@@ -227,6 +227,26 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
     apply(); const t = window.setTimeout(apply, 400);
     return () => window.clearTimeout(t);
   }, [one, glow, cur, pk, base]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Nov 30: the page redraws a line when its buttons open or close (and that wiped the glow off it). Whenever the page
+  // changes, the line (and the sentence) you're on is marked again at once, before anything is drawn.
+  useEffect(() => {
+    if (cur == null) return;
+    const ensure = () => {
+      const l = lineEl(cur); if (!l) return;
+      if (!l.classList.contains('fh-cur')) { document.querySelectorAll('.fh-cur').forEach((e) => { if (e !== l) e.classList.remove('fh-cur'); }); l.classList.add('fh-cur'); }
+      if (!(one || glow)) return;
+      const ps = piecesOf(cur); if (ps.length < 2) return;
+      if (!l.hasAttribute('data-fh-pieces')) l.setAttribute('data-fh-pieces', '');
+      const k = Math.min(pkRef.current, ps.length - 1);
+      if (!ps[k].classList.contains('fh-pc-on')) { document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on')); ps[k].classList.add('fh-pc-on'); }
+    };
+    const root = document.querySelector('.sefer-flow')?.closest('.sefer-body') ?? document.querySelector('.sefer-flow');
+    if (!root) return;
+    const mo = new MutationObserver(ensure);
+    mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    ensure();
+    return () => mo.disconnect();
+  }, [cur, pk, one, glow, base]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on')); document.querySelectorAll('[data-fh-pieces]').forEach((e) => e.removeAttribute('data-fh-pieces')); }, []);
   const prevCur = useRef<number | null>(null);
   useEffect(() => { if (prevCur.current !== cur) { prevCur.current = cur; if (nextPk.current != null) { setPk(nextPk.current); nextPk.current = null; } else if (!wantLast.current) setPk(0); } }, [cur]);
