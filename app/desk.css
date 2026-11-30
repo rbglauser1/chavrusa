@@ -59,7 +59,7 @@
     background: color-mix(in srgb, var(--ink) 3%, var(--bg));
   }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 600 26px var(--f-brand); letter-spacing: -.6px; cursor: pointer; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-star { color: #CC7C5E; font-size: 22px; }
+  :is([data-look='clay'],[data-look='chatgpt']) .desk-star { color: var(--tc); font-size: 22px; }
   :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) { display: flex; flex-direction: column; gap: 3px; }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-foot { margin-top: auto; }
   :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button {
@@ -72,8 +72,8 @@
   :is([data-look='clay'],[data-look='chatgpt']) .desk-focus { display: flex; flex-direction: column; gap: 9px; padding: 15px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-focus-label { font: 600 11px var(--f-ui); letter-spacing: .12em; color: var(--soft); }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 9px 12px; font: 14px var(--f-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.first { border-color: #CC7C5E; background: transparent; color: #A85235; font-weight: 600; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.on { border-color: #A85235; background: #A85235; color: #fff; }
+  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.first { border-color: var(--tc); background: transparent; color: var(--tc-ink); font-weight: 600; }
+  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.on { border-color: var(--tc-ink); background: var(--tc-ink); color: #fff; }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-days { text-align: center; color: var(--soft); font: 13px var(--f-ui); }
 
   /* Room for the menu. */
@@ -108,11 +108,11 @@
     display: inline-flex; align-items: center; margin: 0; padding: 7px 13px; border: 1px solid var(--rule); border-radius: 999px;
     background: var(--surface); color: var(--soft); font: 600 13px var(--f-ui); white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.goal { border-color: #CC7C5E; color: #A85235; }
+  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.goal { border-color: var(--tc); color: var(--tc-ink); }
   :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.btn { color: var(--ink); font-weight: 400; cursor: pointer; }
   :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.btn:hover { background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
   :is([data-look='clay'],[data-look='chatgpt']) .desk-progress { display: block; flex-shrink: 0; height: 3px; background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-progress > i { display: block; height: 100%; background: #CC7C5E; transition: width .4s ease; }
+  :is([data-look='clay'],[data-look='chatgpt']) .desk-progress > i { display: block; height: 100%; background: var(--tc); transition: width .4s ease; }
   :is([data-look='clay'],[data-look='chatgpt']) .st-source .sefer-flow { max-width: 760px; margin-inline: auto; }
   :is([data-look='clay'],[data-look='chatgpt']) .st-conversation { background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
   /* The bottom row: the daf counter on the left, the scroll button and the mic on the right, under the text only. */
@@ -212,3 +212,20 @@
 [data-paper='night'] :is(.sx-grab) { background: rgba(15, 22, 34, .45); }
 [data-paper='night'] .sx-title small { color: rgba(15, 22, 34, .75); }
 [data-paper='night'] .sx-close { color: #0f1622; border-color: rgba(15, 22, 34, .4); }
+
+/* Nov 29: no more terracotta in the Claude and ChatGPT looks: what was terracotta (Continue, Home's small heading, the
+   ✦ by Chavrusa, the Focus box, the goal chip, the progress line, the step notes, the chosen pills) is the Learn with me
+   blue. The Light blue and Light green backgrounds keep their own blue and green. */
+:is([data-look='clay'],[data-look='chatgpt']) { --tc: #2F5F9E; --tc-ink: #2F5F9E; --tc-night: #7fa6dc; }
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] { --tc: #7fa6dc; --tc-ink: #7fa6dc; }
+[data-look='clay'] .split-home .launch-eyebrow { color: var(--tc-ink); }
+[data-look='clay'][data-paper='night'] .split-home .launch-eyebrow { color: var(--tc-night); }
+[data-look='clay'][data-paper='night'] .split-panel .launch-primary { background: var(--tc-night); color: #0f1622; }
+[data-look='clay'] .home-talk-btn { background: var(--tc); box-shadow: 0 8px 22px -10px rgba(47, 95, 158, .7); }
+[data-look='clay'] .launch-book-ribbon { stroke: var(--tc); }
+.desk-focus button.on { color: #fff; }
+[data-paper='night'] .desk-focus button.on { color: #0f1622; }
+[data-look='clay']:not([data-paper='night']) .split-panel { border-color: color-mix(in srgb, var(--tc) 22%, var(--rule)); background: var(--surface); color: var(--ink); }
+[data-look='clay']:not([data-paper='night']) .split-panel p { color: var(--soft); }
+:is([data-look='clay'],[data-look='chatgpt']) .launch-outline { border-color: color-mix(in srgb, var(--tc) 35%, var(--rule)); color: var(--tc-ink); }
+[data-look='clay'] .launch-book { color: #5d6675; }
