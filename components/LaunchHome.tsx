@@ -110,6 +110,10 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
   useEffect(() => { setDays(streak()); }, []);
   // Nov 30: away a day or more since the last place was opened: offer "Catch me up first".
   const [away, setAway] = useState(false);
+  // Nov 30: on a picture, the card can be tucked down to just Continue, so the whole picture shows (kept on this device)
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => { try { setTucked(localStorage.getItem('chavrusa-home-tuck') === '1'); } catch { /* optional */ } }, []);
+  const tuck = (v: boolean) => { setTucked(v); try { localStorage.setItem('chavrusa-home-tuck', v ? '1' : '0'); } catch { /* optional */ } };
   useEffect(() => {
     try {
       const l = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null');
@@ -144,12 +148,15 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
   }, [p.leftQ?.text, p.leftQ?.ref, p.leftQ?.line, contRef, contLine, p.teasersOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <main className="launch-home split-home no-pull" aria-label="Claude split canvas Home">
+    <main className={`launch-home split-home no-pull${tucked ? ' tucked' : ''}`} aria-label="Claude split canvas Home">
       <header className="split-intro">
         <h1>Make time{' '}<br />to learn.</h1>
       </header>
       <div className="split-panels one">
         <section className="split-panel">
+          <button className="launch-tuck" onClick={() => tuck(!tucked)} aria-label={tucked ? 'Show the whole card' : 'Tuck the card down, to see the picture'}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={tucked ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+          </button>
           <div className="split-words">
           <span className="launch-eyebrow">{p.cont ? 'Return to your learning' : 'Begin your learning'}</span>
           <h2 dir="auto">{titleOf(p.cont)}{p.cont?.ref && p.cont.line ? <span className="launch-line"> · line {p.cont.line}</span> : null}</h2>
