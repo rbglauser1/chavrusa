@@ -115,9 +115,19 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
       const visible = ce ? (() => { const r = ce.getBoundingClientRect(); return r.bottom > 80 && r.top < window.innerHeight - 120; })() : false;
       if (!visible || (c != null && n > c)) { if (k >= 0) nextPk.current = k; setCur(n); }
     };
-    const onScroll = () => { window.clearTimeout(t); t = window.setTimeout(settle, 220); };
+    // Nov 30: while the page scrolls by itself (auto-scroll), the glow moves down with it, sentence by sentence.
+    let auto = false, last = 0;
+    const onAuto = (e: Event) => { auto = Number((e as CustomEvent).detail?.speed) > 0; };
+    const onStop = () => { auto = false; };
+    const onScroll = () => {
+      window.clearTimeout(t); t = window.setTimeout(settle, 220);
+      const now = Date.now();
+      if (auto && now - last > 350) { last = now; settle(); }
+    };
     window.addEventListener('scroll', onScroll, true);
-    return () => { window.removeEventListener('scroll', onScroll, true); window.clearTimeout(t); };
+    window.addEventListener('chavrusa-autoscroll', onAuto);
+    window.addEventListener('chavrusa-autoscroll-stopped', onStop);
+    return () => { window.removeEventListener('scroll', onScroll, true); window.removeEventListener('chavrusa-autoscroll', onAuto); window.removeEventListener('chavrusa-autoscroll-stopped', onStop); window.clearTimeout(t); };
   }, [one]);
 
   // Mark the line on the page, and the modes on the page as a whole.

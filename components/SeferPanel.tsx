@@ -922,28 +922,47 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     el.addEventListener('click', on, true);
     return () => el.removeEventListener('click', on, true);
   });
-  // Nov 30: tapping a line opens its ✦ and sources and closes the last line's. When that last line is above, its
-  // buttons folding away pulled the page up under the finger. The tapped line now stays exactly where it was.
-  const keepAt = useRef<{ i: number; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const k = keepAt.current; if (!k) return; keepAt.current = null;
-    const el = bodyRef.current?.querySelector<HTMLElement>(`[data-line="${k.i + 1}"]`); if (!el) return;
-    const d = el.getBoundingClientRect().top - k.top;
-    if (Math.abs(d) < 1) return;
-    let sc: HTMLElement | null = el.parentElement;
-    while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
-    if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
-  }, [picked, open]);
+  // Nov 30: a tap never moves the text. The sentence (or line) tapped stays exactly where it was on the screen while
+  // the line's buttons open below it, the last line's fold away above it, and anything else comes in (Rashi, the ✦…):
+  // only what is below it moves down. Held for a second and a half, or until he scrolls.
+  const hold = useRef<{ i: number; k: number; y: number; fix: () => void; end: () => void } | null>(null);
+  function holdTap(i: number, k: number, el: HTMLElement | null) {
+    hold.current?.end();
+    if (!el) return;
+    const y = el.getBoundingClientRect().top;
+    const find = () => {
+      const line = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${i + 1}"]`);
+      if (!line) return null;
+      if (k >= 0) { const p = line.querySelectorAll<HTMLElement>('.il-pair')[k]; if (p) return p; }
+      return line;
+    };
+    let target: HTMLElement | null = el;
+    const fix = () => {
+      if (!target?.isConnected) target = find();
+      const box = sc(); if (!target || !box) return;
+      const d = target.getBoundingClientRect().top - y;
+      if (Math.abs(d) > 0.5) box.scrollTop += d;
+    };
+    const flow = bodyRef.current?.querySelector('.sefer-flow');
+    const ro = flow && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fix) : null;
+    if (flow) ro?.observe(flow);
+    const evs = ['touchmove', 'wheel', 'keydown'] as const;
+    const end = () => { ro?.disconnect(); window.clearTimeout(tm); evs.forEach((e) => window.removeEventListener(e, end)); if (hold.current?.end === end) hold.current = null; };
+    const tm = window.setTimeout(end, 1500);
+    evs.forEach((e) => window.addEventListener(e, end, { passive: true, once: true }));
+    hold.current = { i, k, y, fix, end };
+  }
+  useLayoutEffect(() => { hold.current?.fix(); }, [picked, open]);
   // Nov 30: in a line shown sentence by sentence, a tap on another sentence of the open line moves to it (and the glow
   // with it) instead of closing the line's buttons; a tap on the same sentence closes them, as before.
   const lastPiece = useRef<{ i: number; k: number } | null>(null);
-  function toggleLine(i: number, k?: number) {
+  function toggleLine(i: number, k?: number, at?: HTMLElement | null) {
+    if (at !== undefined) holdTap(i, k ?? -1, at);
     if (k != null && k >= 0) {
       const lp = lastPiece.current;
       lastPiece.current = { i, k };
       if (lp && lp.i === i && lp.k !== k && (embedded ? picked === i : open.has(i))) { tappedLine.current = src ? { ref: src.ref, n: i + 1, at: Date.now() } : null; return; }
     } else lastPiece.current = null;
-    { const el = bodyRef.current?.querySelector<HTMLElement>(`[data-line="${i + 1}"]`); keepAt.current = el ? { i, top: el.getBoundingClientRect().top } : null; }
     if (embedded) { setPicked((p) => (p === i ? null : i)); if (listOpen === i) setListOpen(null); }
     if (src) tappedLine.current = { ref: src.ref, n: i + 1, at: Date.now() };
     if (src && onPoint && !/ on /i.test(src.ref)) onPoint(src, i + 1);
@@ -1280,8 +1299,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     const hit = wordAt(e.clientX, e.clientY);
                     if (hit) { e.stopPropagation(); const showWord = () => setWordOn({ i, w: hit.w, raw: hit.raw, at: hit.rect }); if (dbl) tap(showWord); else showWord(); return; }
                   }
-                  const pc = (e.target as HTMLElement).closest?.('.il-pair'), pk = pc ? Array.from(e.currentTarget.querySelectorAll('.il-pair')).indexOf(pc) : -1;
-                  if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk)); } else toggleLine(i, pk); }}>
+                  const pc = (e.target as HTMLElement).closest?.('.il-pair') as HTMLElement | null, pk = pc ? Array.from(e.currentTarget.querySelectorAll('.il-pair')).indexOf(pc) : -1;
+                  const atEl = pc ?? (e.currentTarget as HTMLElement);
+                  if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk, atEl)); } else toggleLine(i, pk, atEl); }}>
                   {pairs
                     ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={showHe} num={i + 1} marks={marks}
                         after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />
