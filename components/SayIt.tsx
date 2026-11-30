@@ -19,6 +19,8 @@ type QA = { q: string; a: string | null; bad?: boolean };
 // tapped, so it opens right there and he doesn't scroll for it.
 function runHere(ev: { currentTarget: HTMLElement }, run: () => void) {
   const btn = ev.currentTarget, line = btn.closest<HTMLElement>('[data-line]');
+  // Nov 30: the ✦ menu folds away after a choice, so the box is brought to just under the ✦ (where the menu was).
+  const star = btn.closest('.sayit')?.querySelector<HTMLElement>('.sayit-main');
   const y0 = btn.getBoundingClientRect().bottom;
   const before = new Set<Element>(line ? Array.from(line.querySelectorAll('*')) : []);
   run();
@@ -30,7 +32,8 @@ function runHere(ev: { currentTarget: HTMLElement }, run: () => void) {
   const bring = () => {
     const fresh = Array.from(line.querySelectorAll<HTMLElement>('*')).find((e) => !before.has(e) && (!e.parentElement || before.has(e.parentElement)) && e.getBoundingClientRect().height > 20);
     if (!fresh) return;
-    const d = fresh.getBoundingClientRect().top - (y0 + 8);
+    const top = star?.isConnected ? star.getBoundingClientRect().bottom : y0;
+    const d = fresh.getBoundingClientRect().top - (top + 8);
     if (Math.abs(d) > 12) scroller(line).scrollBy({ top: d, behavior: 'smooth' });
   };
   window.setTimeout(bring, 220); window.setTimeout(bring, 650);
@@ -215,7 +218,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     }
     const shownItems = items.filter((x) => !prefs.hide.includes(x.id));
     const used = usedAt.current;
-    const btn = (x: It) => <button key={x.id} type="button" className={`${x.on ? 'on' : ''}${x.act ? ' sayit-act' : ''}`} onClick={(ev) => { noteUse(x.id); x.run(ev); }}><span className="sayit-ic" aria-hidden="true">{x.icon}</span>{x.label}</button>;
+    const btn = (x: It) => <button key={x.id} type="button" className={`${x.on ? 'on' : ''}${x.act ? ' sayit-act' : ''}`} onClick={(ev) => { noteUse(x.id); x.run(ev); if (!shown) setMenu(false); /* Nov 30: the menu folds away, so what opens is right under the ✦ */ }}><span className="sayit-ic" aria-hidden="true">{x.icon}</span>{x.label}</button>;
     return (
       <span className="sayit-menu">
         {SAY_GROUPS.map((g) => {

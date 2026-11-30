@@ -265,3 +265,29 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 :is([data-look='clay'],[data-look='chatgpt']) .hpage-body { --accent: var(--tc-ink); --accent-soft: color-mix(in srgb, var(--tc-ink) 12%, var(--surface)); }
 :is([data-look='clay'],[data-look='chatgpt']) .hpage-body .style-opt.on { border-width: 1.5px; }
 .tt-err { margin: 0; padding: 8px 18px 0; font: 13.5px/1.4 var(--f-ui); color: var(--danger, #b3261e); text-align: center; }
+
+/* Nov 30: everything that opens from the ✦ in the same Learn with me blue as Explain: the menu's chosen chip pale blue
+   with blue words, every box a white card with a thin blue edge, the dividers inside it plain hairlines. */
+.sayit { --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #e8eef7; }
+[data-paper='night'] .sayit { --accent: #7fa6dc; --accent-ink: #0f1622; --accent-soft: #1c2738; }
+.sayit-box.sayit-more {
+  --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  box-shadow: 0 6px 18px -12px rgba(20, 30, 50, .35); animation: sx-in .2s ease-out both;
+}
+[data-paper='night'] .sayit-box.sayit-more { --ink: #e8ecf3; --soft: #a3acbb; --rule: #2c3442; --surface: #151b24; }
+.sayit-box.sayit-more .sayit-ex { border-top: 1px solid var(--rule); }
+.sayit-box.sayit-more > .sayit-ex:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sayit-box.sayit-more .sayit-ex-label { color: var(--accent); }
+.sayit-menu button.on, .sayit-menu button.on:first-child {
+  background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+/* …and the boxes the ✦ opens on the line itself (Where it goes, By heart, Elsewhere, the Halacha trail…). */
+.comm.line-x {
+  --accent: #2F5F9E; --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  border-radius: 14px; box-shadow: 0 6px 18px -12px rgba(20, 30, 50, .35); animation: sx-in .2s ease-out both;
+}
+[data-paper='night'] .comm.line-x { --accent: #7fa6dc; --ink: #e8ecf3; --soft: #a3acbb; --rule: #2c3442; --surface: #151b24; }
+.comm.line-x .comm-head strong { color: var(--accent); }
+.comm.line-x .comm-x { color: var(--soft); }
