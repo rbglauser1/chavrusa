@@ -548,3 +548,7 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 }
 /* Nov 30: the younger drawn chavrusa: clean-shaven, so his chin drops a little less than a beard's would */
 .tface-svg.ty .tf-jaw { transform: translateY(calc(var(--jaw, 0) * 5px)); }
+/* Nov 30 (2): his room stays still behind him; only he moves */
+.tface-view { overflow: hidden; }
+.tface-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tface-view:has(> .tface-backdrop) > .tface-move { position: relative; }

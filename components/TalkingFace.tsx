@@ -204,200 +204,126 @@ function DrawnFace() {
   );
 }
 
-// Nov 30: a younger chavrusa (after the picture the learner liked): clean-shaven, curly dark hair under a black
-// kippah, thin metal glasses, a white open-collar shirt and a navy suit, with seforim on the shelves behind him. Drawn
-// with soft shading. Same moving parts as the first (lids, eyes, brows, mouth shapes, the chin dropping with the jaw).
+// Nov 30: a younger chavrusa (after the picture the learner liked): clean-shaven, full wavy dark hair under a black
+// kippah, thin glasses, a white open-collar shirt and a navy suit. Nov 30 (2): drawn again, friendlier and softer
+// (a rounder face, bigger eyes, a small smile), and the room behind him (a window, seforim) is its own still layer, so
+// only he moves, not the room. Same moving parts as the first (lids, eyes, brows, mouth shapes, the chin with the jaw).
 function DrawnYoungFace() {
   return (
     <svg className="tface-svg ty" viewBox="0 0 200 240" aria-hidden="true">
       <defs>
-        <radialGradient id="ty-skin" gradientUnits="userSpaceOnUse" cx="96" cy="92" r="82"><stop offset="0" stopColor="#f5d6bb" /><stop offset=".55" stopColor="#e9bd99" /><stop offset="1" stopColor="#c98f6c" /></radialGradient>
-        <radialGradient id="ty-cheek" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#e3907a" stopOpacity=".32" /><stop offset="1" stopColor="#e3907a" stopOpacity="0" /></radialGradient>
-        <linearGradient id="ty-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b07a5a" /><stop offset=".55" stopColor="#dba886" /></linearGradient>
-        <linearGradient id="ty-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a3122" /><stop offset=".55" stopColor="#2c1c12" /><stop offset="1" stopColor="#1a100a" /></linearGradient>
-        <radialGradient id="ty-kip" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#3b3e48" /><stop offset=".5" stopColor="#141519" /><stop offset="1" stopColor="#060708" /></radialGradient>
-        <linearGradient id="ty-suit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#26355a" /><stop offset="1" stopColor="#101830" /></linearGradient>
-        <radialGradient id="ty-iris" cx="45%" cy="40%" r="60%"><stop offset="0" stopColor="#8b6440" /><stop offset=".7" stopColor="#5a3b20" /><stop offset="1" stopColor="#2e1d0f" /></radialGradient>
-        <linearGradient id="ty-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#e9e2d4" /><stop offset=".45" stopColor="#d9cbb3" /><stop offset="1" stopColor="#6b4a30" /></linearGradient>
-        <radialGradient id="ty-light" cx="20%" cy="25%" r="70%"><stop offset="0" stopColor="#fff6e2" stopOpacity=".55" /><stop offset="1" stopColor="#fff6e2" stopOpacity="0" /></radialGradient>
+        <radialGradient id="ty-skin" gradientUnits="userSpaceOnUse" cx="94" cy="96" r="70"><stop offset="0" stopColor="#f7dcc4"/><stop offset=".6" stopColor="#eec5a4"/><stop offset="1" stopColor="#d9a17d"/></radialGradient>
+        <radialGradient id="ty-cheek" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#ef9a86" stopOpacity=".34"/><stop offset="1" stopColor="#ef9a86" stopOpacity="0"/></radialGradient>
+        <linearGradient id="ty-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c58c6a"/><stop offset=".5" stopColor="#e3b493"/></linearGradient>
+        <linearGradient id="ty-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b261a"/><stop offset="1" stopColor="#22150d"/></linearGradient>
+        <linearGradient id="ty-suit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2b3c63"/><stop offset="1" stopColor="#141d36"/></linearGradient>
+        <radialGradient id="ty-iris" cx="42%" cy="38%" r="62%"><stop offset="0" stopColor="#9a7048"/><stop offset=".65" stopColor="#5e3d20"/><stop offset="1" stopColor="#2c1a0c"/></radialGradient>
+        <radialGradient id="ty-kip" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#454852"/><stop offset=".5" stopColor="#17181d"/><stop offset="1" stopColor="#070809"/></radialGradient>
       </defs>
-      {/* the room: a window's light on the left, seforim on the right */}
-      <rect width="200" height="240" fill="url(#ty-wall)" />
-      <rect x="6" y="10" width="44" height="96" rx="2" fill="#f4efe4" />
-      <path d="M8 12 H48 V104 H8Z M28 12 V104 M8 56 H48" stroke="#cdbfa6" strokeWidth="2" fill="none" />
-      <rect x="94" y="0" width="106" height="132" fill="#4a3020" />
-      <g>
-          <rect x="96" y="28" width="8" height="32" fill="#1d2538" />
-          <rect x="96" y="34" width="8" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="96" y="48" width="8" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="96" y="76" width="8" height="32" fill="#1d2538" />
-          <rect x="96" y="82" width="8" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="96" y="96" width="8" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="105" y="29" width="6" height="31" fill="#2c2a3e" />
-          <rect x="105" y="35" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="105" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="105" y="77" width="6" height="31" fill="#2c2a3e" />
-          <rect x="105" y="83" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="105" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="112" y="25" width="6" height="35" fill="#2c2a3e" />
-          <rect x="112" y="31" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="112" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="112" y="73" width="6" height="35" fill="#2c2a3e" />
-          <rect x="112" y="79" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="112" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="119" y="22" width="6" height="38" fill="#2a2f4a" />
-          <rect x="119" y="28" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="119" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="119" y="70" width="6" height="38" fill="#2a2f4a" />
-          <rect x="119" y="76" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="119" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="126" y="29" width="6" height="31" fill="#1d2538" />
-          <rect x="126" y="35" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="126" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="126" y="77" width="6" height="31" fill="#1d2538" />
-          <rect x="126" y="83" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="126" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="133" y="29" width="9" height="31" fill="#2a2f4a" />
-          <rect x="133" y="35" width="9" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="133" y="48" width="9" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="133" y="77" width="9" height="31" fill="#2a2f4a" />
-          <rect x="133" y="83" width="9" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="133" y="96" width="9" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="143" y="22" width="6" height="38" fill="#1d2538" />
-          <rect x="143" y="28" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="143" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="143" y="70" width="6" height="38" fill="#1d2538" />
-          <rect x="143" y="76" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="143" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="150" y="21" width="6" height="39" fill="#1f2a44" />
-          <rect x="150" y="27" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="150" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="150" y="69" width="6" height="39" fill="#1f2a44" />
-          <rect x="150" y="75" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="150" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="157" y="20" width="7" height="40" fill="#40281f" />
-          <rect x="157" y="26" width="7" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="157" y="48" width="7" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="157" y="68" width="7" height="40" fill="#40281f" />
-          <rect x="157" y="74" width="7" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="157" y="96" width="7" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="165" y="21" width="6" height="39" fill="#2c2a3e" />
-          <rect x="165" y="27" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="165" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="165" y="69" width="6" height="39" fill="#2c2a3e" />
-          <rect x="165" y="75" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="165" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="172" y="30" width="9" height="30" fill="#2a2f4a" />
-          <rect x="172" y="36" width="9" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="172" y="48" width="9" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="172" y="78" width="9" height="30" fill="#2a2f4a" />
-          <rect x="172" y="84" width="9" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="172" y="96" width="9" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="182" y="22" width="6" height="38" fill="#2a2f4a" />
-          <rect x="182" y="28" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="182" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="182" y="70" width="6" height="38" fill="#2a2f4a" />
-          <rect x="182" y="76" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="182" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="189" y="24" width="8" height="36" fill="#2a2f4a" />
-          <rect x="189" y="30" width="8" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="189" y="48" width="8" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="189" y="72" width="8" height="36" fill="#2a2f4a" />
-          <rect x="189" y="78" width="8" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="189" y="96" width="8" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="198" y="21" width="6" height="39" fill="#3a2430" />
-          <rect x="198" y="27" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="198" y="48" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-          <rect x="198" y="69" width="6" height="39" fill="#3a2430" />
-          <rect x="198" y="75" width="6" height="1.6" fill="#c9a35a" opacity=".8" />
-          <rect x="198" y="96" width="6" height="1.6" fill="#c9a35a" opacity=".6" />
-      </g>
-      <rect x="94" y="58" width="106" height="5" fill="#6b4529" /><rect x="94" y="106" width="106" height="5" fill="#6b4529" />
-      <rect width="200" height="240" fill="url(#ty-light)" />
-      {/* suit, shirt and neck */}
-      <path d="M8 240 C14 202 44 186 80 180 L100 226 L120 180 C156 186 186 202 192 240Z" fill="url(#ty-suit)" />
-      <path d="M80 180 L100 226 L94 240 L72 240 L60 196Z" fill="#1a2540" />
-      <path d="M120 180 L100 226 L106 240 L128 240 L140 196Z" fill="#1a2540" />
-      <path d="M62 198 L80 180 L84 186Z M138 198 L120 180 L116 186Z" fill="#33446c" opacity=".7" />
-      <rect x="86" y="146" width="28" height="46" rx="12" fill="url(#ty-neck)" />
-      <path d="M82 176 L100 218 L118 176 L111 172 L100 200 L89 172Z" fill="#fbfaf7" />
-      <path d="M82 176 L90 204 L100 200 L89 172Z" fill="#ebe8e1" />
-      <path d="M118 176 L110 204 L100 200 L111 172Z" fill="#f2f0ea" />
+      {/* shoulders, suit and shirt */}
+      <path d="M4 240 C8 206 38 190 78 184 L100 222 L122 184 C162 190 192 206 196 240Z" fill="url(#ty-suit)"/>
+      <path d="M78 184 L100 222 L93 240 L68 240 L58 200Z" fill="#1c2948"/>
+      <path d="M122 184 L100 222 L107 240 L132 240 L142 200Z" fill="#1c2948"/>
+      <path d="M58 200 L78 184 L82 190Z M142 200 L122 184 L118 190Z" fill="#3b4d78" opacity=".8"/>
+      <path d="M88 150 L112 150 L113 182 Q100 190 87 182Z" fill="url(#ty-neck)"/>
+      <path d="M84 178 L100 214 L116 178 L109 174 L100 196 L91 174Z" fill="#fdfcf9"/>
+      <path d="M84 178 L91 204 L100 196 L91 174Z" fill="#ecebe6"/>
       <g className="tf-head">
         {/* ears */}
-        <path d="M60 94 C50 90 48 104 52 113 C55 120 60 121 62 116Z" fill="#e0ae8b" />
-        <path d="M140 94 C150 90 152 104 148 113 C145 120 140 121 138 116Z" fill="#dba886" />
-        <path d="M55 100 C53 106 55 112 59 115" stroke="#c0876a" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-        <path d="M145 100 C147 106 145 112 141 115" stroke="#c0876a" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-        {/* face, and the soft shade under the cheekbones and along the jaw */}
-        <path d="M60 88 C60 57 78 42 100 42 C122 42 140 57 140 88 C140 120 135 143 123 156 C114 165 106 168 100 168 C94 168 86 165 77 156 C65 143 60 120 60 88Z" fill="url(#ty-skin)" />
-        <path d="M64 118 C68 138 78 152 90 160 C80 150 72 138 68 120Z M136 118 C132 138 122 152 110 160 C120 150 128 138 132 120Z" fill="#b97f5f" opacity=".35" />
-        <ellipse cx="75" cy="120" rx="12" ry="8" fill="url(#ty-cheek)" />
-        <ellipse cx="125" cy="120" rx="12" ry="8" fill="url(#ty-cheek)" />
-        {/* curly hair and the kippah */}
-        <path d="M59 96 C52 70 60 44 80 34 C96 26 118 27 132 36 C148 46 150 72 142 96 C140 84 137 76 132 70 C126 74 118 70 112 72 C106 66 98 70 92 66 C86 72 78 68 72 74 C66 76 62 84 59 96Z" fill="url(#ty-hair)" />
-        <g fill="none" stroke="#5a3d2a" strokeWidth="1.5" strokeLinecap="round" opacity=".85">
-          <path d="M70 60 c4 -6 10 -4 10 1 c0 4 -6 4 -5 0" /><path d="M86 50 c4 -6 11 -4 10 2 c-1 4 -6 3 -5 -1" />
-          <path d="M104 46 c5 -5 11 -2 10 3 c-1 4 -6 3 -5 -1" /><path d="M122 54 c5 -4 10 0 8 4 c-2 3 -6 2 -4 -2" />
-          <path d="M78 66 c3 -4 8 -3 8 1" /><path d="M96 62 c3 -4 9 -3 8 2" /><path d="M114 64 c3 -4 8 -2 7 2" />
-          <path d="M64 78 c2 -5 7 -5 7 0" /><path d="M132 74 c3 -3 7 -1 6 3" />
+        <path d="M64 94 C56 90 54 102 57 110 C59 116 63 117 65 113Z" fill="#e7b693"/>
+        <path d="M136 94 C144 90 146 102 143 110 C141 116 137 117 135 113Z" fill="#e2af8c"/>
+        <path d="M59 99 C58 104 59 109 62 112" stroke="#cf9573" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+        <path d="M141 99 C142 104 141 109 138 112" stroke="#cf9573" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+        {/* face */}
+        <path d="M64 90 C64 60 80 46 100 46 C120 46 136 60 136 90 C136 116 131 136 120 148 C112 156 106 159 100 159 C94 159 88 156 80 148 C69 136 64 116 64 90Z" fill="url(#ty-skin)"/>
+        <ellipse cx="78" cy="120" rx="10" ry="6.5" fill="url(#ty-cheek)"/>
+        <ellipse cx="122" cy="120" rx="10" ry="6.5" fill="url(#ty-cheek)"/>
+        {/* hair: full and wavy, with a few lighter waves */}
+        <path d="M63 98 C58 86 57 72 62 62 Q60 50 71 45 Q73 35 85 35 Q92 27 101 30 Q111 26 119 33 Q131 33 134 43 Q145 47 142 60 Q147 74 140 92 L137 98 C136 86 132 77 127 71 C121 73 114 68 106 70 C99 66 91 71 84 69 C76 73 69 82 63 98Z" fill="url(#ty-hair)"/>
+        <g fill="#6a4630" opacity=".55">
+          <path d="M74 52 Q82 44 92 46 Q84 48 78 56Z"/><path d="M98 40 Q108 35 118 40 Q108 39 101 45Z"/><path d="M122 50 Q130 52 134 60 Q128 55 122 55Z"/><path d="M84 62 Q92 56 100 60 Q92 60 87 65Z"/><path d="M108 58 Q117 56 123 62 Q116 60 110 62Z"/>
         </g>
-        <g fill="#140c07" opacity=".6">
-          <circle cx="74" cy="72" r="2.2" /><circle cx="90" cy="68" r="2" /><circle cx="108" cy="69" r="2.2" /><circle cx="126" cy="70" r="2" /><circle cx="66" cy="86" r="1.8" />
-        </g>
-        {/* the curls at the edge of the hair, for a fuller outline */}
-        <g fill="url(#ty-hair)">
-          <circle cx="66" cy="58" r="8" /><circle cx="61" cy="72" r="6.5" /><circle cx="76" cy="42" r="8.5" /><circle cx="92" cy="33" r="9" />
-          <circle cx="110" cy="32" r="9" /><circle cx="126" cy="40" r="8.5" /><circle cx="137" cy="54" r="8" /><circle cx="141" cy="70" r="6.5" />
-        </g>
-        <path d="M72 31 C80 11 120 11 128 31 C114 26 86 26 72 31Z" fill="url(#ty-kip)" />
-        <path d="M84 20 C94 15 106 15 116 18" stroke="#5c606c" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".7" />
+        {/* kippah, on the crown */}
+        <path d="M78 34 C84 17 116 17 122 34 C110 30 90 30 78 34Z" fill="url(#ty-kip)"/>
+        <path d="M88 24 C95 20 105 20 112 22" stroke="#666a76" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".8"/>
         {/* brows */}
         <g className="tf-brows">
-          <path d="M67 83 C72 77 83 76 92 79 C84 79 75 81 68 85Z" fill="#2d1c11" />
-          <path d="M133 83 C128 77 117 76 108 79 C116 79 125 81 132 85Z" fill="#2d1c11" />
+          <path d="M71 84 C76 78.5 85 78 93 81 C86 81.5 78 83 72 86.5Z" fill="#2e1d12"/>
+          <path d="M129 84 C124 78.5 115 78 107 81 C114 81.5 122 83 128 86.5Z" fill="#2e1d12"/>
         </g>
         {/* eyes */}
-        <path d="M70 95 C74 89 86 89 90 95 C86 100 74 100 70 95Z" fill="#fdfbf7" />
-        <path d="M110 95 C114 89 126 89 130 95 C126 100 114 100 110 95Z" fill="#fdfbf7" />
+        <path d="M72.5 97 C76 90.5 89 90.5 92.5 97 C89 102.5 76 102.5 72.5 97Z" fill="#fdfbf8"/>
+        <path d="M107.5 97 C111 90.5 124 90.5 127.5 97 C124 102.5 111 102.5 107.5 97Z" fill="#fdfbf8"/>
         <g className="tf-eyes">
-          <circle cx="80" cy="95" r="4.3" fill="url(#ty-iris)" /><circle cx="120" cy="95" r="4.3" fill="url(#ty-iris)" />
-          <circle cx="80" cy="95" r="1.9" fill="#120b06" /><circle cx="120" cy="95" r="1.9" fill="#120b06" />
-          <circle cx="81.5" cy="93.5" r="1.15" fill="#fff" /><circle cx="121.5" cy="93.5" r="1.15" fill="#fff" />
+          <circle cx="82.5" cy="96.8" r="4.7" fill="url(#ty-iris)"/><circle cx="117.5" cy="96.8" r="4.7" fill="url(#ty-iris)"/>
+          <circle cx="82.5" cy="96.8" r="2.1" fill="#140b05"/><circle cx="117.5" cy="96.8" r="2.1" fill="#140b05"/>
+          <circle cx="84.2" cy="95" r="1.35" fill="#fff"/><circle cx="119.2" cy="95" r="1.35" fill="#fff"/>
         </g>
-        <path d="M69 95 C74 88 86 88 91 94" stroke="#2b1b10" strokeWidth="1.7" fill="none" strokeLinecap="round" />
-        <path d="M109 94 C114 88 126 88 131 95" stroke="#2b1b10" strokeWidth="1.7" fill="none" strokeLinecap="round" />
-        <path d="M73 99.5 C77 101.5 84 101.5 88 99.5" stroke="#c48d70" strokeWidth=".9" fill="none" opacity=".7" />
-        <path d="M112 99.5 C116 101.5 123 101.5 127 99.5" stroke="#c48d70" strokeWidth=".9" fill="none" opacity=".7" />
-        <rect className="tf-lid" x="68" y="87" width="25" height="14" rx="6" fill="#e8bb97" />
-        <rect className="tf-lid" x="108" y="87" width="25" height="14" rx="6" fill="#e8bb97" />
-        {/* thin metal glasses */}
-        <g fill="none" stroke="#8d8f94" strokeWidth="1.5">
-          <rect x="65" y="85" width="31" height="21" rx="7" /><rect x="104" y="85" width="31" height="21" rx="7" />
-          <path d="M96 93 C99 90.5 101 90.5 104 93" /><path d="M65 92 L56 90" /><path d="M135 92 L144 90" />
+        <path d="M71.5 97 C75.5 89.2 89.5 89.2 93.5 96" stroke="#24160c" strokeWidth="2" fill="none" strokeLinecap="round"/>
+        <path d="M106.5 96 C110.5 89.2 124.5 89.2 128.5 97" stroke="#24160c" strokeWidth="2" fill="none" strokeLinecap="round"/>
+        <path d="M76 101.5 C80 103.2 86 103.2 89.5 101.5" stroke="#d39c7e" strokeWidth=".9" fill="none" opacity=".8"/>
+        <path d="M110.5 101.5 C114 103.2 120 103.2 124 101.5" stroke="#d39c7e" strokeWidth=".9" fill="none" opacity=".8"/>
+        <rect className="tf-lid" x="70" y="88.5" width="25" height="15" rx="7" fill="#eec3a1"/>
+        <rect className="tf-lid" x="105" y="88.5" width="25" height="15" rx="7" fill="#eec3a1"/>
+        {/* thin glasses */}
+        <g fill="#ffffff" fillOpacity=".07" stroke="#9c958c" strokeWidth="1.4">
+          <rect x="68.5" y="87" width="29" height="20" rx="8"/><rect x="102.5" y="87" width="29" height="20" rx="8"/>
         </g>
-        <path d="M70 89 L76 87 M109 89 L115 87" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".55" />
-        {/* nose */}
-        <path d="M101 98 C103 108 106 115 108 120 C105 123 101 123 99 122" stroke="#b98060" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-        <path d="M93 120 C95 123 98 123 99 122 M107 120 C105 123 103 123 101 122" stroke="#a26a4c" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-        <path d="M96 103 C95 111 94 116 95 119" stroke="#fff3e6" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity=".45" />
-        <path d="M86 126 C84 130 84 134 86 137 M114 126 C116 130 116 134 114 137" stroke="#c48b6b" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".55" />
+        <path d="M97.5 94 C99 92 101 92 102.5 94 M68.5 93 L61 91.5 M131.5 93 L139 91.5" stroke="#9c958c" strokeWidth="1.4" fill="none"/>
+        <path d="M73 90.5 L78 89 M107 90.5 L112 89" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".6"/>
+        {/* nose: soft, just the shading and the tip */}
+        <path d="M102 100 C103 107 104.5 112 106 116" stroke="#d29878" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity=".8"/>
+        <path d="M94.5 117 C96.5 120 103.5 120 105.5 117" stroke="#c0866a" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
+        <ellipse cx="100" cy="114.5" rx="3.2" ry="2" fill="#fff4ea" opacity=".45"/>
+        {/* mouth (its shape follows the sounds) */}
         <g className="tf-mouth">
-          <ellipse cx="100" cy="140" rx="11" ry="6.5" fill="#3a1411" />
-          <ellipse className="tf-tongue" cx="100" cy="144.5" rx="6" ry="2.6" fill="#b25a50" />
-          <rect className="tf-teeth" x="90.5" y="136.2" width="19" height="3.2" rx="1.4" fill="#f5f1ea" />
+          <ellipse cx="100" cy="134" rx="10" ry="6" fill="#4a1a16"/>
+          <ellipse className="tf-tongue" cx="100" cy="138" rx="5.5" ry="2.4" fill="#c0625a"/>
+          <rect className="tf-teeth" x="91.5" y="130" width="17" height="3.2" rx="1.4" fill="#f7f3ec"/>
         </g>
-        {/* the chin and lower lip drop with the jaw */}
+        {/* chin and lower lip: drop with the jaw */}
         <g className="tf-jaw">
-          <path d="M84 146 C90 150 96 151 100 151 C104 151 110 150 116 146 C120 152 122 158 118 161 C112 166 106 168 100 168 C94 168 88 166 82 161 C78 158 80 152 84 146Z" fill="url(#ty-skin)" />
-          <path className="tf-lip" d="M89 145.5 C94 149.5 106 149.5 111 145.5 C106 147 94 147 89 145.5Z" fill="#b86f62" stroke="#b86f62" strokeWidth="2.2" strokeLinejoin="round" />
-          <ellipse cx="100" cy="153" rx="9" ry="3" fill="#b97f5f" opacity=".22" />
-          <path d="M94 158 C98 160 102 160 106 158" stroke="#c48b6b" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".5" />
+          <path d="M86 138 C92 142 97 143 100 143 C103 143 108 142 114 138 C118 144 119 150 116 153 C110 157 105 159 100 159 C95 159 90 157 84 153 C81 150 82 144 86 138Z" fill="url(#ty-skin)"/>
+          <path className="tf-lip" d="M91 138.5 C95 142.8 105 142.8 109 138.5 C105 140 95 140 91 138.5Z" fill="#c27a6c" stroke="#c27a6c" strokeWidth="2" strokeLinejoin="round"/>
+          <ellipse cx="100" cy="146.5" rx="6" ry="1.8" fill="#d0987a" opacity=".35"/>
         </g>
-        {/* the upper lip, over the top of the mouth, with a slight smile */}
-        <path d="M86 137 C91 134 96 133 100 134.5 C104 133 109 134 114 137 C108 136.5 104 137.2 100 137.6 C96 137.2 92 136.5 86 137Z" fill="#a8605a" />
-        <path d="M85 137.2 C84 136 83.5 135 84 134 M115 137.2 C116 136 116.5 135 116 134" stroke="#b07457" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".6" />
+        {/* upper lip with a small smile at the corners */}
+        <path d="M89 131 C93 128.8 97 128.3 100 129.6 C103 128.3 107 128.8 111 131 C106 131.2 103 131.6 100 131.9 C97 131.6 94 131.2 89 131Z" fill="#b8695f"/>
+        <path d="M88.4 131.4 C87.9 130.6 87.8 129.9 88.1 129.3 M111.6 131.4 C112.1 130.6 112.2 129.9 111.9 129.3" stroke="#c48366" strokeWidth=".9" fill="none" strokeLinecap="round" opacity=".35"/>
       </g>
+    </svg>
+  );
+}
+
+function YoungBackdrop() {
+  return (
+    <svg className="tface-backdrop" viewBox="0 0 200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="tb-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#efe6d6"/><stop offset=".5" stopColor="#e0d0b6"/><stop offset="1" stopColor="#cdb593"/></linearGradient>
+        <radialGradient id="tb-glow" cx="18%" cy="22%" r="75%"><stop offset="0" stopColor="#fff8e8" stopOpacity=".7"/><stop offset="1" stopColor="#fff8e8" stopOpacity="0"/></radialGradient>
+        <radialGradient id="tb-vig" cx="50%" cy="45%" r="75%"><stop offset=".6" stopColor="#000" stopOpacity="0"/><stop offset="1" stopColor="#2a1a0e" stopOpacity=".35"/></radialGradient>
+      </defs>
+      <rect width="200" height="240" fill="url(#tb-wall)"/>
+      <rect x="6" y="14" width="42" height="92" rx="3" fill="#faf5ea"/>
+      <path d="M8 16 H46 V104 H8Z M27 16 V104 M8 58 H46" stroke="#d8cab0" strokeWidth="2.2" fill="none"/>
+      <rect x="148" y="0" width="52" height="150" fill="#5a3b26"/>
+      <rect x="151" y="20" width="6" height="46" fill="#22304c"/><rect x="151" y="25" width="6" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="151" y="57" width="6" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="158" y="20" width="6" height="46" fill="#3a2a24"/><rect x="158" y="25" width="6" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="158" y="57" width="6" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="165" y="26" width="5" height="40" fill="#3a2a24"/><rect x="165" y="31" width="5" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="165" y="57" width="5" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="171" y="18" width="6" height="48" fill="#3a2a24"/><rect x="171" y="23" width="6" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="171" y="57" width="6" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="178" y="27" width="5" height="39" fill="#22304c"/><rect x="178" y="32" width="5" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="178" y="57" width="5" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="184" y="26" width="6" height="40" fill="#26335a"/><rect x="184" y="31" width="6" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="184" y="57" width="6" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="191" y="16" width="7" height="50" fill="#26335a"/><rect x="191" y="21" width="7" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="191" y="57" width="7" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="151" y="83" width="7" height="35" fill="#22304c"/><rect x="151" y="88" width="7" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="151" y="109" width="7" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="159" y="78" width="7" height="40" fill="#3a2a24"/><rect x="159" y="83" width="7" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="159" y="109" width="7" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="167" y="87" width="7" height="31" fill="#3a2a24"/><rect x="167" y="92" width="7" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="167" y="109" width="7" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="175" y="81" width="5" height="37" fill="#26335a"/><rect x="175" y="86" width="5" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="175" y="109" width="5" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="181" y="89" width="5" height="29" fill="#2e2a48"/><rect x="181" y="94" width="5" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="181" y="109" width="5" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="187" y="80" width="5" height="38" fill="#26335a"/><rect x="187" y="85" width="5" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="187" y="109" width="5" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="193" y="84" width="6" height="34" fill="#22304c"/><rect x="193" y="89" width="6" height="1.4" fill="#c9a35a" opacity=".75"/><rect x="193" y="109" width="6" height="1.4" fill="#c9a35a" opacity=".55"/>
+      <rect x="148" y="66" width="52" height="5" fill="#7a5134"/><rect x="148" y="118" width="52" height="5" fill="#7a5134"/>
+      <rect width="200" height="240" fill="url(#tb-glow)"/>
+      <rect width="200" height="240" fill="url(#tb-vig)"/>
     </svg>
   );
 }
@@ -428,6 +354,7 @@ export function FaceView({ speaking, demo = false, kind, photo, mouth, className
   if (kind !== 'drawn' && kind !== 'drawnYoung' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
   return (
     <div ref={root} className={`tface-view ${className}`} style={style}>
+      {kind === 'drawnYoung' && <YoungBackdrop />}
       <div className="tface-move">{kind === 'photo' && photo && mouth ? <PhotoFace photo={photo} mouth={mouth} /> : kind === 'drawnYoung' ? <DrawnYoungFace /> : <DrawnFace />}</div>
     </div>
   );
