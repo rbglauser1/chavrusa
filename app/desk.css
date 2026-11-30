@@ -329,3 +329,28 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 [data-paper='night'] .cu-go { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
 .cu-wait, .cu-err { margin: 18px 0; color: var(--soft); font: 15px var(--f-ui); }
 .cu-err { color: #b3261e; }
+
+/* Nov 30: Catch me up → 🎈 Simple: colorful cards, one per step, each in its kind's color. */
+.cu-easy { font-family: var(--f-ui); }
+.cue-one { margin: 12px 0 4px; font: 600 18px/1.45 var(--f-body); color: var(--ink); }
+.cue-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: cue; }
+.cue-card { --k: #2F5F9E; --kb: #EEF3FA; position: relative; display: grid; gap: 4px; padding: 12px 14px 12px 46px; border-radius: 16px; background: var(--kb); border: 1px solid color-mix(in srgb, var(--k) 22%, transparent); counter-increment: cue; }
+.cue-card::before { content: counter(cue); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--k); color: #fff; font: 700 13px var(--f-ui); }
+.cue-tag { font: 600 12px var(--f-ui); letter-spacing: .02em; color: var(--k); }
+.cue-tag b { font-weight: 700; }
+.cue-text { font: 16.5px/1.45 var(--f-body); color: #1d2433; }
+.cue-card.k-teaches { --k: #6b5bd6; --kb: #F2F0FD; }
+.cue-card.k-question { --k: #d9822b; --kb: #FFF4E8; }
+.cue-card.k-answer { --k: #2F5F9E; --kb: #EEF3FA; }
+.cue-card.k-proof { --k: #2e8b57; --kb: #ECF7F0; }
+.cue-card.k-pushback { --k: #c0453a; --kb: #FCEEEC; }
+.cue-card.k-rule { --k: #8a6d1f; --kb: #FBF5E4; }
+[data-paper='night'] .cue-card { --kb: color-mix(in srgb, var(--k) 16%, #151b24); }
+[data-paper='night'] .cue-text { color: #e8ecf3; }
+.cue-now, .cue-next { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border-radius: 16px; font: 16px/1.45 var(--f-body); color: var(--ink); }
+.cue-now { background: #FFF8D6; border: 1px solid #F0DC8A; }
+.cue-next { background: #EAF7F4; border: 1px solid #B9E2D8; }
+[data-paper='night'] .cue-now { background: #2a2614; border-color: #4a4220; }
+[data-paper='night'] .cue-next { background: #13262a; border-color: #1f4448; }
+.cue-now b, .cue-next b { display: block; font: 700 12px var(--f-ui); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+.cue-now > span:first-child, .cue-next > span:first-child { font-size: 20px; line-height: 1.2; }

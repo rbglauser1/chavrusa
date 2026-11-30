@@ -8,19 +8,36 @@ import ExplainSheet from './ExplainSheet';
 
 type Data = { topic: string; sofar: string[]; stopped: string; next?: string; ask?: string };
 type Mine = { line: number; text: string };
+type Easy = { oneliner: string; steps: { kind: string; who: string; text: string }[]; now: string; next?: string };
+// Nov 30: Simple: colorful cards, one per step, each with its kind.
+const KIND: Record<string, { icon: string; name: string }> = {
+  teaches: { icon: '📜', name: 'Teaches' }, question: { icon: '❓', name: 'Question' }, answer: { icon: '💡', name: 'Answer' },
+  proof: { icon: '✅', name: 'Proof' }, pushback: { icon: '✋', name: 'Pushback' }, rule: { icon: '⚖️', name: 'The rule' },
+};
+const MODE_KEY = 'chavrusa-catchup-mode';
 
 export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: number; onGo: (n: number) => void; onClose: () => void }) {
   const [d, setD] = useState<Data | null>(null);
   const [err, setErr] = useState('');
   const [mine, setMine] = useState<Mine[]>([]);
+  const [easy, setEasy] = useState<boolean>(() => { try { return localStorage.getItem(MODE_KEY) === 'simple'; } catch { return false; } });
+  const [e, setE] = useState<Easy | null>(null);
   useBackLayer(true, onClose);
+  const pick = (v: boolean) => { setEasy(v); try { localStorage.setItem(MODE_KEY, v ? 'simple' : 'full'); } catch { /* optional */ } };
   useEffect(() => {
     let gone = false;
-    setD(null); setErr('');
-    fetch(`/api/catchup?ref=${encodeURIComponent(`${base}:${n}`)}`).then((r) => r.json()).then((j) => {
+    setErr('');
+    if (easy ? e : d) return;
+    fetch(`/api/catchup?ref=${encodeURIComponent(`${base}:${n}`)}${easy ? '&simple=1' : ''}`).then((r) => r.json()).then((j) => {
       if (gone) return;
+      if (easy) { if (j.error || (!j.oneliner && !j.steps?.length)) setErr(j.error || 'The refresher couldn’t be made just now.'); else setE(j); return; }
       if (j.error || (!j.topic && !j.sofar?.length)) setErr(j.error || 'The refresher couldn’t be made just now.'); else setD(j);
     }).catch(() => { if (!gone) setErr('The refresher couldn’t be made just now. Check the connection and try again.'); });
+    return () => { gone = true; };
+  }, [base, n, easy]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setD(null); setE(null); }, [base, n]);
+  useEffect(() => {
+    let gone = false;
     // His own words on this page, up to where he stopped: his names for the steps, and his notes.
     Promise.all([
       fetch(`/api/movename?ref=${encodeURIComponent(base)}`).then((r) => r.json()).catch(() => ({})),
@@ -36,10 +53,31 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
   }, [base, n]);
   // Nov 30: the same sheet as Explain from the bottom: drag the blue band up or down (its height is kept), most of the
   // way down to close.
-  return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · you stopped at line ${n}`} keyH="chavrusa-catchup-h" startH={78} onClose={onClose} body={<div className="cu-body">
-          {!d && !err && <p className="cu-wait">Reading back over the sugya…</p>}
+  const seg = (
+    <span className="sf-seg" role="radiogroup" aria-label="How to catch up">
+      <button type="button" role="radio" aria-checked={!easy} className={!easy ? 'on' : ''} onClick={() => pick(false)}>Full</button>
+      <button type="button" role="radio" aria-checked={easy} className={easy ? 'on' : ''} onClick={() => pick(true)}>🎈 Simple</button>
+    </span>
+  );
+  return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · you stopped at line ${n}`} keyH="chavrusa-catchup-h" startH={78} onClose={onClose} seg={seg} body={<div className="cu-body">
+          {(easy ? !e : !d) && !err && <p className="cu-wait">Reading back over the sugya…</p>}
           {err && <p className="cu-err">{err}</p>}
-          {d && <>
+          {easy && e && <div className="cu-easy">
+            {e.oneliner && <p className="cue-one">{e.oneliner}</p>}
+            <ol className="cue-steps">
+              {e.steps.map((x, i) => { const k = KIND[x.kind] ?? KIND.teaches; return (
+                <li key={i} className={`cue-card k-${x.kind}`}>
+                  <span className="cue-tag"><span aria-hidden="true">{k.icon}</span> {k.name}{x.who ? <> · <b>{x.who}</b></> : null}</span>
+                  <span className="cue-text">{x.text}</span>
+                </li>
+              ); })}
+            </ol>
+            {e.now && <div className="cue-now"><span aria-hidden="true">📍</span><span><b>You are here · line {n}</b>{e.now}</span></div>}
+            {e.next && <div className="cue-next"><span aria-hidden="true">👉</span><span><b>Up next</b>{e.next}</span></div>}
+            <button type="button" className="cu-go" onClick={() => onGo(n)}>Let’s go: line {n} →</button>
+            <div className="ai-note">Written by AI from the text · AI makes mistakes · ask your rav</div>
+          </div>}
+          {!easy && d && <>
             {d.topic && <section><h4>What it’s about</h4><p>{d.topic}</p></section>}
             {d.sofar.length > 0 && <section><h4>So far</h4><ol>{d.sofar.map((x, i) => <li key={i}>{x}</li>)}</ol></section>}
             {d.stopped && <section className="cu-here"><h4>Where you stopped · line {n}</h4><p>{d.stopped}</p></section>}

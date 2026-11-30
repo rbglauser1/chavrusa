@@ -25,6 +25,18 @@ Plain, warm, clear English, as a chavrusa would say it (unless the instructions 
 
 type CatchUp = { topic: string; sofar: string[]; stopped: string; next?: string; ask?: string };
 
+// Nov 30: the Simple one: short, plain and colorful, for anyone who wants it easy: each step a card with its kind
+// (a question, an answer, a proof…) and who said it, in a few everyday words.
+const SIMPLE = `A learner is coming back to his learning after some days away. Make it EASY and friendly, for someone who wants the simplest version. You get the text with numbered lines (sometimes the end of the page before it too); he stopped at the line marked >>> <<<.
+Answer in JSON only, exactly this shape:
+{"oneliner": "...", "steps": [{"kind": "question", "who": "...", "text": "..."}], "now": "...", "next": "..."}
+- "oneliner": what this whole discussion is about, in at most 14 everyday words, like you'd tell a friend.
+- "steps": 3 to 6 steps, in order, from where this discussion begins up to the marked line. "kind" is one of: "teaches" (a Mishnah, braisa or teaching is stated), "question", "answer", "proof", "pushback" (a proof or idea is rejected), "rule" (a conclusion or halacha). "who": who says it, short ("the Gemara", "Rav Sheshet", "a braisa"). "text": at most 12 simple words. Translate any Hebrew or Aramaic term in plain words.
+- "now": ONE short sentence (at most 16 words): what's happening right where he stopped.
+- "next": ONE short sentence (at most 14 words) on what comes next, without the answer.
+No jokes about the text, no slang, nothing silly about the Torah; just simple and warm. Only what is in the text you were given; never invent a name, source or opinion. Plain English (unless the instructions at the end ask for another language).`;
+type Simple = { simple: true; oneliner: string; steps: { kind: string; who: string; text: string }[]; now: string; next?: string };
+
 // The amud before (Yoma 6a → Yoma 5b), for a sugya that began there.
 function prevAmud(ref: string): string | null {
   const m = ref.match(/^(.*) (\d+)([ab])$/);
@@ -34,7 +46,7 @@ function prevAmud(ref: string): string | null {
   return d >= 2 ? `${m[1]} ${d}b` : null;
 }
 
-async function make(base: string, n: number): Promise<CatchUp> {
+async function make(base: string, n: number, easy = false): Promise<CatchUp | Simple> {
   await needCredit();
   const approved = await approvedList();
   const s = await getText(base, approved);
@@ -56,11 +68,18 @@ async function make(base: string, n: number): Promise<CatchUp> {
   }
   const text = `${before}${s.ref} (he stopped at line ${k}):\n${fmt(s.he, s.en, Math.min(s.he.length, k + 2), k)}`;
   const model = await keptModel();
-  const r = await runKept({ lang: true, model: model.id, system: PROMPT, history: [{ role: 'user', content: text.slice(-24000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 1400 });
+  const r = await runKept({ lang: true, model: model.id, system: easy ? SIMPLE : PROMPT, history: [{ role: 'user', content: text.slice(-24000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 1400 });
   await logCost({ sessionId: null, kind: 'catchup', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
   const raw = r.text.trim();
   const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
   const str = (x: unknown, m: number) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, m);
+  if (easy) {
+    const KINDS = ['teaches', 'question', 'answer', 'proof', 'pushback', 'rule'];
+    const steps = (Array.isArray(j.steps) ? j.steps : []).map((x: { kind?: unknown; who?: unknown; text?: unknown }) => ({ kind: KINDS.includes(String(x?.kind)) ? String(x.kind) : 'teaches', who: str(x?.who, 40), text: str(x?.text, 160) })).filter((x: { text: string }) => x.text).slice(0, 7);
+    const e: Simple = { simple: true, oneliner: str(j.oneliner, 200), steps, now: str(j.now, 220), next: str(j.next, 200) || undefined };
+    if (!e.oneliner && !e.steps.length) throw new Error('The refresher did not come back.');
+    return e;
+  }
   const out: CatchUp = {
     topic: str(j.topic, 300),
     sofar: Array.isArray(j.sofar) ? j.sofar.map((x: unknown) => str(x, 260)).filter(Boolean).slice(0, 7) : [],
@@ -77,6 +96,10 @@ export async function GET(req: NextRequest) {
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '');
   const m = ref.match(/^(.*?):(\d+)$/);
   if (!m || /^Mine /.test(ref)) return NextResponse.json({ error: 'A line is needed.' }, { status: 400 });
-  try { return NextResponse.json(await keep('catchup-v1', ref, () => make(m[1], Number(m[2])), (x) => !x.topic && !x.sofar.length)); }
+  const easy = req.nextUrl.searchParams.get('simple') === '1';
+  try {
+    if (easy) return NextResponse.json(await keep('catchup-simple-v1', ref, () => make(m[1], Number(m[2]), true) as Promise<Simple>, (x) => !x.oneliner && !x.steps.length));
+    return NextResponse.json(await keep('catchup-v1', ref, () => make(m[1], Number(m[2])) as Promise<CatchUp>, (x) => !x.topic && !x.sofar.length));
+  }
   catch (e) { return NextResponse.json({ error: (e as Error).message || 'The refresher couldn’t be made just now.' }, { status: 502 }); }
 }
