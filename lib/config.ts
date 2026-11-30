@@ -309,10 +309,11 @@ export type Look = Experience | 'daf' | 'shtender' | 'techelet' | 'midnight' | '
 export type ColorPart = 'he' | 'en' | 'comm' | 'intro';
 export type ColorId = 'ink' | 'sepia' | 'slate' | 'maroon' | 'green' | 'bronze' | 'navy' | 'gray' | 'terracotta' | 'teal' | 'charcoal' | 'oceanmist' | 'slategray';
 export const COLOR_IDS: { id: ColorId; name: string }[] = [
-  { id: 'ink', name: 'Same as text' }, { id: 'sepia', name: 'Sepia' }, { id: 'slate', name: 'Slate blue' }, { id: 'maroon', name: 'Maroon' },
-  { id: 'green', name: 'Green' }, { id: 'bronze', name: 'Bronze' }, { id: 'navy', name: 'Navy' }, { id: 'gray', name: 'Gray' },
-  { id: 'terracotta', name: 'Terracotta' }, { id: 'teal', name: 'Teal' }, { id: 'charcoal', name: 'Dark gray' },
-  { id: 'oceanmist', name: 'Ocean mist' }, { id: 'slategray', name: 'Slate gray' },
+  // Nov 30: darkest to lightest (by how dark each looks on the page): the text's own color first.
+  { id: 'ink', name: 'Same as text' }, { id: 'charcoal', name: 'Dark gray' }, { id: 'navy', name: 'Navy' }, { id: 'maroon', name: 'Maroon' },
+  { id: 'slategray', name: 'Slate gray' }, { id: 'slate', name: 'Slate blue' }, { id: 'sepia', name: 'Sepia' }, { id: 'teal', name: 'Teal' },
+  { id: 'green', name: 'Green' }, { id: 'oceanmist', name: 'Ocean mist' }, { id: 'gray', name: 'Gray' }, { id: 'bronze', name: 'Bronze' },
+  { id: 'terracotta', name: 'Terracotta' },
 ];
 export const COLOR_PARTS: { id: ColorPart; name: string }[] = [
   { id: 'he', name: 'Gemara / pasuk' }, { id: 'en', name: 'Its English' }, { id: 'comm', name: 'Meforshim' }, { id: 'intro', name: 'Amud intro' },
