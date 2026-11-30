@@ -247,3 +247,16 @@ html[data-look='clay']:is([data-paper='blue'],[data-paper='green']) .split-home 
 [data-look='clay'] .split-panel .mood { align-self: flex-start; }
 [data-look='clay'] .split-panel .mood-open { width: auto; min-height: 42px; margin-top: 6px; padding: 9px 16px; font-size: 14px; }
 [data-look='clay'] .split-panel .launch-streak { align-self: flex-start; text-align: left; }
+
+/* Nov 29: the chosen choice in Settings (Off / On, 2 / 5 / 10…) in the same pale blue as Continue: a light blue fill,
+   blue words, a thin blue edge, instead of a solid block. */
+html:is([data-look='clay'],[data-look='chatgpt']) .seg button.on {
+  background: color-mix(in srgb, var(--tc-ink) 13%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--tc-ink) 40%, var(--rule)) !important;
+  color: var(--tc-ink) !important; font-weight: 600;
+}
+html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg button.on {
+  background: color-mix(in srgb, var(--tc-night) 18%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--tc-night) 45%, var(--rule)) !important;
+  color: #a9c4ea !important;
+}
