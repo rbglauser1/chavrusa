@@ -79,9 +79,13 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
   const paper = useRef<HTMLDivElement | null>(null);
   const zoomRef = useRef(1);
 
+  // Nov 29: changing the meforshim (or English, or the Targum) keeps the page showing until the new one comes, instead
+  // of emptying it: on the iPhone, a scrolling box that emptied and refilled sometimes stopped scrolling.
+  const loadedRef = useRef(ref);
   useEffect(() => {
     let gone = false;
-    setData(null); setErr('');
+    if (loadedRef.current !== ref) { setData(null); loadedRef.current = ref; }
+    setErr('');
     const q = new URLSearchParams({ ref, m: chosen.join(','), onk: withOnk ? '1' : '0', en: withEn ? '1' : '0' });
     fetch(`/api/mikraos?${q}`).then((r) => r.json()).then((d) => {
       if (gone) return;
@@ -295,7 +299,7 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
             <button className="btn" onClick={() => setPanel(false)}>Done</button>
           </div>
         )}
-        <div className="daf-page-box mgp-box" ref={box}
+        <div key={data ? `${data.ref}|${(data.meforshim ?? []).map((x) => x.id).join(",")}|${data.onkelos.length}|${data.pesukimEn.length}` : 'wait'} className="daf-page-box mgp-box" ref={box}
           onTouchStart={(e) => { const t = e.touches[0]; swipe.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }}
           onTouchEnd={(e) => { const s0 = swipe.current; swipe.current = null; const t = e.changedTouches[0]; if (!s0 || !t) return; const dx = t.clientX - s0.x, dy = t.clientY - s0.y; if (Math.abs(dx) > 70 && Math.abs(dy) < 45) goPasuk(dx < 0 ? 1 : -1); }}
           onClick={(e) => {
