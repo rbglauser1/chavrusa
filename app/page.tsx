@@ -36,6 +36,7 @@ import { HomePhotoLayer } from '@/components/HomePhoto';
 import TalkingFace from '@/components/TalkingFace';
 import { setSayPrefs } from '@/lib/sayPrefs';
 import { addHistory, bookOf, readHistory, removeHistory } from '@/lib/history';
+import LoopVideo from '@/components/LoopVideo';
 import ShnayimMikra, { type ShnayimPos } from '@/components/ShnayimMikra';
 import { stopClip, useClipPlaying } from '@/lib/voiceClip';
 
@@ -1064,8 +1065,8 @@ export default function Home() {
         {view === 'home' && settings.homeBg === 'own' && <HomePhotoLayer />}
         {view === 'home' && settings.homeBg === 'candle' && (settings.theme === 'clay' || settings.theme === 'chatgpt') && (
           <div className="hb-candle" aria-hidden="true">
-            <video className="hb-steam" muted loop playsInline autoPlay preload="metadata" poster="/media/midnight-steam.webp"><source src="/media/midnight-steam.mp4" type="video/mp4" /></video>
-            <video className="hb-flame" muted loop playsInline autoPlay preload="metadata" poster="/media/midnight-candle.webp"><source src="/media/midnight-candle.mp4" type="video/mp4" /></video>
+            <LoopVideo id="steam" className="hb-steam" poster="/media/midnight-steam.webp" src="/media/midnight-steam-loop.mp4" />
+            <LoopVideo id="flame" className="hb-flame" poster="/media/midnight-candle.webp" src="/media/midnight-candle-loop.mp4" />
           </div>
         )}
         {experienceNav}

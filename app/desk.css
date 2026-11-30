@@ -13,7 +13,8 @@
 @media (max-width: 699px) {
   :is([data-look='clay'],[data-look='chatgpt']) .split-words,
   :is([data-look='clay'],[data-look='chatgpt']) .launch-actions { display: contents; }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.launch-book, .launch-outline, .launch-line-sub) { display: none; }
+  :is([data-look='clay'],[data-look='chatgpt']) :is(.launch-outline, .launch-line-sub) { display: none; }
+  :is([data-look='clay'],[data-look='chatgpt']) .launch-book { display: none; }
   :is([data-look='clay'],[data-look='chatgpt']) .split-footer svg { display: none; }
 }
 @media (min-width: 700px) {
@@ -378,3 +379,11 @@ html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on {
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--tc, #2F5F9E) 9%, transparent); animation: fh-glow 3.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on { animation: none; } }
+
+/* Nov 30: the open-book drawing on the phone too: small, in the top corner of the Continue card, beside the place. */
+@media (max-width: 699px) {
+  [data-look='clay'] .split-panel { position: relative; }
+  [data-look='clay'] .split-panel .launch-book { display: block; position: absolute; top: 12px; right: 10px; width: 118px; color: #5e4d3f; pointer-events: none; }
+  [data-look='clay'][data-paper='night'] .split-panel .launch-book { color: #b9ab9b; }
+  [data-look='clay'] .split-panel .launch-eyebrow, [data-look='clay'] .split-panel h2 { padding-right: 120px; }
+}
