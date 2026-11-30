@@ -1,4 +1,5 @@
 'use client';
+import { SettingIcon } from './SettingsIcons';
 // Settings as pages you step into, the way the iPhone's own Settings works (Nov 17; the learner found groups opening
 // inside groups hard to follow):
 // - The main page lists only the top groups, each a row with a line of what it's set to and a ›.
@@ -64,6 +65,7 @@ export function Group({ id, title, hint, flat, children }: { id: string; title: 
     return (
       <div className={`sg sg-node sg-${depth === 0 ? 1 : 2}`}>
         <button type="button" className="sg-head" onClick={() => nav.go([...chain, id])}>
+          <SettingIcon id={id} />
           <span className="sg-text"><span className="sg-title">{title}</span>{hint && <span className="sg-hint">{hint}</span>}</span>
           <svg className="sg-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </button>

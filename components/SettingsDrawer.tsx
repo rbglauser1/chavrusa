@@ -12,6 +12,7 @@ import CallLogs from './CallLogs';
 import HebrewLab from './HebrewLab';
 import GptPronunciation from './GptPronunciation';
 import GuidedPalettePicker from './GuidedPalettePicker';
+import { SettingIcon } from './SettingsIcons';
 import { Group, GroupList } from './SettingsGroup';
 import { HomePhotoPicker } from './HomePhoto';
 import { DrawnFacePreview, FacePhotoPicker } from './TalkingFace';
@@ -88,8 +89,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
         {!asPage && <div className="drawer-head"><h2>Settings</h2><button className="icon-btn" onClick={onClose} aria-label="Close">✕</button></div>}
         <div className={asPage ? 'sg-page' : 'drawer-body'}>
           <GroupList id="settings">
-          {/* Nov 30: the Learning guide (it was under the Continue card on Home) */}
-          {rest && <button className="sg-guide" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))}><span aria-hidden="true">🧭</span> Learning guide<small>How the app works, and the ways to learn</small><span aria-hidden="true" className="sg-guide-go">›</span></button>}
           {themes && (
           <Group id="look" title={asPage ? 'The page' : 'The page and text'} hint="Background, fonts, colors, sizes, layout, the text, commentaries" flat={part === 'themes'}>
             {/* Nov 16, rethought: Background first, then Fonts, Text colors, Sizes, Commentaries, Page layout. The look
@@ -879,6 +878,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             </div>
           </Group>
 
+          {/* Nov 30: the Learning guide (it was under the Continue card on Home) */}
+          {rest && <button className="sg-guide" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))}><SettingIcon id="guide" /> Learning guide<small>How the app works, and the ways to learn</small><span aria-hidden="true" className="sg-guide-go">›</span></button>}
           <Group id="about" title="About and log out">
             <p className="muted" style={{ fontSize: 13 }}>This is an AI learning tool. It can make mistakes. Do not rely on it for accuracy in Torah learning, halacha, or hashkafa. For practical questions, ask your rav.</p>
             <p className="muted" style={{ fontSize: 13 }}><a href="/privacy" target="_blank" rel="noreferrer">Privacy</a> · <a href="/terms" target="_blank" rel="noreferrer">Terms of use</a> · <a href="/credits">Credits and licenses</a> · <a href="/contact">Contact us</a> · <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('chavrusa-guide-go')); }}>How to use the app</a></p>

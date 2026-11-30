@@ -501,3 +501,13 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
    front (public/home/chavrusas.webp). On a phone the two of them show. */
 [data-homebg='chavrusas'] .home-shell:not(.inner) { background: url('/home/chavrusas.webp') 30% center / cover no-repeat !important; }
 @media (min-width: 700px) { [data-homebg='chavrusas'] .home-shell:not(.inner) { background-position: center center !important; } }
+
+/* Nov 30: a symbol beside each section of Settings: a thin blue line icon on a pale blue tile, like the iPhone's own
+   Settings. */
+.sg-head .sg-ic, .sg-guide .sg-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 12px; border-radius: 10px; background: #E8EEF7; color: #2F5F9E; }
+[data-paper='night'] :is(.sg-head, .sg-guide) .sg-ic { background: #1c2738; color: #a9c4ea; }
+.sg-node > .sg-head { display: flex; align-items: center; }
+.sg-2 > .sg-head .sg-ic { width: 30px; height: 30px; border-radius: 9px; }
+.sg-2 > .sg-head .sg-ic svg { width: 18px; height: 18px; }
+.sg-guide { margin: 0 0 12px; }
+.sg-guide .sg-ic { margin-right: 0; }
