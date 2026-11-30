@@ -3,8 +3,8 @@
 // about, its steps so far, where you stopped, your own words on this page (your step names and notes), what's next,
 // one question, and "Start at line N". Made from the text by AI (app/api/catchup), kept per line.
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
+import ExplainSheet from './ExplainSheet';
 
 type Data = { topic: string; sofar: string[]; stopped: string; next?: string; ask?: string };
 type Mine = { line: number; text: string };
@@ -34,18 +34,9 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
     });
     return () => { gone = true; };
   }, [base, n]);
-  if (typeof document === 'undefined') return null;
-  return createPortal(
-    <div className="sx-back" onClick={onClose}>
-      <div className="sx-sheet cu-sheet" role="dialog" aria-label="Catch me up" onClick={(e) => e.stopPropagation()}>
-        <div className="sx-band">
-          <span className="sx-grab" aria-hidden="true" />
-          <div className="sx-band-row">
-            <span className="sx-title">🔁 Catch me up<small>{base} · you stopped at line {n}</small></span>
-            <button type="button" className="sx-close" onClick={onClose} aria-label="Close">×</button>
-          </div>
-        </div>
-        <div className="sx-body cu-body">
+  // Nov 30: the same sheet as Explain from the bottom: drag the blue band up or down (its height is kept), most of the
+  // way down to close.
+  return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · you stopped at line ${n}`} keyH="chavrusa-catchup-h" startH={78} onClose={onClose} body={<div className="cu-body">
           {!d && !err && <p className="cu-wait">Reading back over the sugya…</p>}
           {err && <p className="cu-err">{err}</p>}
           {d && <>
@@ -58,9 +49,5 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
             <button type="button" className="cu-go" onClick={() => onGo(n)}>Start at line {n} →</button>
             <div className="ai-note">Written by AI from the text · AI makes mistakes · ask your rav</div>
           </>}
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
+</div>} />;
 }

@@ -315,7 +315,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 .mv-name-edit button.ghost { background: transparent; color: var(--soft); }
 
 /* Nov 30: 🔁 Catch me up, from the bottom in the Learn with me blue. */
-.cu-sheet { height: min(80dvh, 760px); }
+
 .cu-body { padding-top: 6px; font-family: var(--f-body); }
 .cu-body section { margin: 14px 0 0; }
 .cu-body h4 { margin: 0 0 5px; font: 600 11.5px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }

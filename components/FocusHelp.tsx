@@ -73,7 +73,11 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   useEffect(() => {
     let want = false;
     try { const t = Number(sessionStorage.getItem('chavrusa-catchup')); want = !!t && Date.now() - t < 20000; sessionStorage.removeItem('chavrusa-catchup'); } catch { /* optional */ }
-    if (want) window.setTimeout(() => setCatchN(focus ?? 1), 400);
+    if (!want) return;
+    // His place: the line he was on when he left this page (kept with "Return to your learning"), else the opening line.
+    let at = focus ?? 0;
+    try { const l = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null'); if (!at && l?.ref === base && Number(l.line) > 0) at = Number(l.line); } catch { /* optional */ }
+    window.setTimeout(() => setCatchN(at || 1), 400);
   }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked != null) setCur(picked + 1); }, [picked]);
   // A tap on a line makes it the line you're on (in One line at a time, a tap on a faint line too).

@@ -6,10 +6,11 @@
 import { useRef, useState, type ReactNode, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 
-const KEY = 'chavrusa-explain-h';
 
-export default function ExplainSheet({ place, seg, body, onClose }: { place: string; seg: ReactNode; body: ReactNode; onClose: () => void }) {
-  const [h, setH] = useState<number>(() => { try { return Number(localStorage.getItem(KEY)) || 55; } catch { return 55; } });
+// Nov 30: also the sheet for 🔁 Catch me up (title, its own kept height, no depth switch).
+export default function ExplainSheet({ place, seg, body, onClose, title = '💡 Explain', keyH = 'chavrusa-explain-h', startH = 55, label = 'Explain' }: { place: string; seg?: ReactNode; body: ReactNode; onClose: () => void; title?: string; keyH?: string; startH?: number; label?: string }) {
+  const KEY = keyH;
+  const [h, setH] = useState<number>(() => { try { return Number(localStorage.getItem(KEY)) || startH; } catch { return startH; } });
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
   const grab = {
@@ -36,15 +37,15 @@ export default function ExplainSheet({ place, seg, body, onClose }: { place: str
   if (typeof document === 'undefined') return null;
   return createPortal(
     <div className="sx-back" onClick={onClose}>
-      <div className="sx-sheet" role="dialog" aria-label="Explain" onClick={(e) => e.stopPropagation()} style={{ height: `${h}dvh`, transition: dragging ? 'none' : 'height .2s ease' }}>
+      <div className="sx-sheet" role="dialog" aria-label={label} onClick={(e) => e.stopPropagation()} style={{ height: `${h}dvh`, transition: dragging ? 'none' : 'height .2s ease' }}>
         <div className="sx-band" {...grab}>
           <span className="sx-grab" aria-hidden="true" />
           <div className="sx-band-row">
-            <span className="sx-title">💡 Explain<small>{place}</small></span>
+            <span className="sx-title">{title}<small>{place}</small></span>
             <button type="button" className="sx-close" onClick={onClose} aria-label="Close">×</button>
           </div>
         </div>
-        <div className="sx-segrow">{seg}</div>
+        {seg && <div className="sx-segrow">{seg}</div>}
         <div className="sx-body">{body}</div>
       </div>
     </div>,
