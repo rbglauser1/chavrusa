@@ -387,3 +387,8 @@ html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on {
   [data-look='clay'][data-paper='night'] .split-panel .launch-book { color: #b9ab9b; }
   [data-look='clay'] .split-panel .launch-eyebrow, [data-look='clay'] .split-panel h2 { padding-right: 120px; }
 }
+
+/* Nov 30: About: Contact us as a button, and the messages folded away under it. */
+.about-contact { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 12px; text-decoration: none; }
+.about-inbox { margin: 0 0 14px; }
+.about-inbox > summary { cursor: pointer; color: var(--soft); font: 13px var(--f-ui); padding: 4px 0; }

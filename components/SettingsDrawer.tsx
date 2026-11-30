@@ -852,10 +852,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             </div>
           </Group>
 
-          <Group id="inbox" title="Messages" hint="What people sent through Contact us">
-            <Inbox />
-          </Group>
-
           <Group id="credits" title="Credits (selling the app)" hint={s.billing ? 'on' : 'off'}>
             <Credits on={!!s.billing} onToggle={(on) => onChange(on ? { billing: true, billingSince: s.billingSince ?? new Date().toISOString() } : { billing: false })} />
           </Group>
@@ -884,6 +880,12 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           <Group id="about" title="About and log out">
             <p className="muted" style={{ fontSize: 13 }}>This is an AI learning tool. It can make mistakes. Do not rely on it for accuracy in Torah learning, halacha, or hashkafa. For practical questions, ask your rav.</p>
             <p className="muted" style={{ fontSize: 13 }}><a href="/privacy" target="_blank" rel="noreferrer">Privacy</a> · <a href="/terms" target="_blank" rel="noreferrer">Terms of use</a> · <a href="/credits">Credits and licenses</a> · <a href="/contact">Contact us</a> · <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('chavrusa-guide-go')); }}>How to use the app</a></p>
+            {/* Nov 30: Contact us here in About (Messages is no longer its own section of Settings) */}
+            <a className="btn about-contact" href="/contact">✉️ Contact us</a>
+            <details className="about-inbox">
+              <summary>Messages sent through Contact us</summary>
+              <Inbox />
+            </details>
             <button className="btn" onClick={() => { window.location.href = '/api/logout'; }}>Log out</button>
           </Group>
           <div style={{ margin: '18px 4px 8px' }}>
