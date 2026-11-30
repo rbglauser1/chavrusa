@@ -25,7 +25,27 @@ export function AiNote({ kind, text, tap }: { kind: 'move' | 'pshat'; text: stri
 
 // Nov 23: several notes of one kind on a line (two Steps beginning on the same line) were a row of chips, "Step Step":
 // now one chip, "2 Steps", and one tap opens them all (a tap on any folds them back).
-export function AiNotes({ kind, texts, tap, keepKey }: { kind: 'move' | 'pshat'; texts: string[]; tap: boolean; keepKey?: string }) {
+// Nov 30: the learner can name a step himself (✎). His name shows first, in his words, with the AI's heading small under
+// it; it's kept for good (app/api/movename), so it's there when he comes back. An empty name brings back the AI's.
+function MyName({ name, onSave }: { name?: string; onSave: (v: string) => void }) {
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState(name ?? '');
+  useEffect(() => { if (!edit) setV(name ?? ''); }, [name, edit]);
+  if (edit) return (
+    <form className="mv-name-edit" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onSave(v.trim()); setEdit(false); }}>
+      <input autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder="Name this step in your own words…" dir="auto" maxLength={160} aria-label="Your name for this step" />
+      <button type="submit">Save</button>
+      <button type="button" className="ghost" onClick={() => { setV(name ?? ''); setEdit(false); }}>Cancel</button>
+    </form>
+  );
+  return (
+    <button type="button" className={`mv-name-btn${name ? ' has' : ''}`} onClick={(e) => { e.stopPropagation(); setEdit(true); }} aria-label={name ? 'Rename this step' : 'Name this step yourself'}>
+      ✎ {name ? 'Rename' : 'Name it'}
+    </button>
+  );
+}
+
+export function AiNotes({ kind, texts, tap, keepKey, names, onName }: { kind: 'move' | 'pshat'; texts: string[]; tap: boolean; keepKey?: string; names?: (string | undefined)[]; onName?: (k: number, v: string) => void }) {
   // Nov 26: a Step or Pshat he tapped open stays open when he goes to Settings and back (keepKey: the line).
   const [open, setOpen] = useKept(keepKey ? `note:${kind}:${keepKey}:${tap ? 't' : 'a'}` : null, !tap);
   const tapBefore = useRef(tap);
@@ -35,7 +55,7 @@ export function AiNotes({ kind, texts, tap, keepKey }: { kind: 'move' | 'pshat';
   if (!open) {
     return (
       <button type="button" className={`ai-dot ai-dot-${kind}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} aria-label={texts.length > 1 ? `Show the ${texts.length} ${name.toLowerCase()}s` : `Show the ${name.toLowerCase()}`}>
-        ✦ <span>{texts.length > 1 ? `${texts.length} ${name}s` : name}</span>
+        ✦ <span>{texts.length === 1 && names?.[0] ? names[0] : texts.length > 1 ? `${texts.length} ${name}s` : name}</span>
       </button>
     );
   }
@@ -43,6 +63,17 @@ export function AiNotes({ kind, texts, tap, keepKey }: { kind: 'move' | 'pshat';
     <>
       {texts.map((t, k) => {
         const he = isHebText(t);
+        const mine = names?.[k];
+        if (kind === 'move' && onName) {
+          const mh = !!mine && isHebText(mine);
+          return (
+            <div key={k} className={`${kind} mv-named${mine ? ' mine' : ''}`} onClick={tap ? (e) => { e.stopPropagation(); setOpen(false); } : undefined}>
+              {mine && <div className="mv-mine" dir={mh ? 'rtl' : 'ltr'}>{mine}</div>}
+              <div className={`mv-ai ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>{t}</div>
+              <MyName name={mine} onSave={(v) => onName(k, v)} />
+            </div>
+          );
+        }
         return <div key={k} className={`${kind} ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'} onClick={tap ? (e) => { e.stopPropagation(); setOpen(false); } : undefined}>{t}</div>;
       })}
     </>

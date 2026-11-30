@@ -300,3 +300,16 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 .sayit-menu .sayit-cat.open { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .sayit-menu .sayit-cat.open .sayit-chev { transform: rotate(180deg); color: var(--accent); }
 .sayit-layered .sayit-layer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 10px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 6%, transparent); animation: sx-in .18s ease-out both; }
+
+/* Nov 30: a step he named himself: his name first (blue, a little larger), the AI's heading small and grey under it,
+   and a quiet ✎ Name it / Rename. */
+.move.mv-named { position: relative; }
+.mv-mine { font: 600 1.02em var(--f-body); color: #2F5F9E; margin-bottom: 3px; }
+[data-paper='night'] .mv-mine { color: #a9c4ea; }
+.move.mine .mv-ai { font-size: .82em; opacity: .7; }
+.mv-name-btn { display: inline-block; margin-top: 6px; padding: 3px 10px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, transparent); border-radius: 999px; background: transparent; color: #2F5F9E; font: 500 12.5px var(--f-ui); cursor: pointer; }
+[data-paper='night'] .mv-name-btn { color: #a9c4ea; border-color: #34465f; }
+.mv-name-edit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mv-name-edit input { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, #2F5F9E 40%, #e1e4ea); border-radius: 12px; background: var(--surface, #fff); color: var(--ink); font: 15px var(--f-body); }
+.mv-name-edit button { padding: 7px 14px; border: 0; border-radius: 999px; background: #E8EEF7; color: #2F5F9E; font: 600 13px var(--f-ui); cursor: pointer; }
+.mv-name-edit button.ghost { background: transparent; color: var(--soft); }

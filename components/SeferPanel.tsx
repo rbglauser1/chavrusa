@@ -375,6 +375,20 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   }, [on, autoWho, conns, src?.ref]);
   }
   const outline = useOutline(src?.ref, !!settings.outline && settings.lineAi !== 'off');
+  // Nov 30: his own names for the steps of this page (✎ on a step), kept for good.
+  const [moveNames, setMoveNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    setMoveNames({});
+    if (!src?.ref || !settings.outline) return;
+    let gone = false;
+    fetch(`/api/movename?ref=${encodeURIComponent(src.ref)}`).then((r) => r.json()).then((d) => { if (!gone) setMoveNames(d.names ?? {}); }).catch(() => {});
+    return () => { gone = true; };
+  }, [src?.ref, settings.outline]);
+  const nameMove = (line: number, k: number, name: string) => {
+    if (!src?.ref) return;
+    setMoveNames((m) => { const n = { ...m }; if (name) n[`${line}:${k}`] = name; else delete n[`${line}:${k}`]; return n; });
+    fetch('/api/movename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: src.ref, line, k, name }) }).catch(() => {});
+  };
   const flow = useFlow(src?.ref, !!settings.flowColors); // Nov 23: color the give and take
   const pshat = usePshat(src?.ref, !!settings.pshat && settings.lineAi !== 'off');
 
@@ -1181,7 +1195,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               return (
                 <div key={i} style={{ display: 'contents' }}>
                 {mishnahHead(src.ref, i + 1)}
-                {aiHere && <AiNotes kind="move" texts={outline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} />}
+                {aiHere && <AiNotes kind="move" texts={outline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} names={(outline.byLine[i + 1] ?? []).map((_, k) => moveNames[`${i + 1}:${k}`])} onName={(k, v) => nameMove(i + 1, k, v)} />}
                 {tags.length > 0 && <div className="flow-tags">{tags.map((t, k) => <span key={k} className={`flow-tag t-${t.tone}`}>{t.text}</span>)}</div>}
                 <div data-line={i + 1} className={`line ${open.has(i) ? 'open' : ''} ${src.focus === i + 1 ? 'focus' : ''} ${fl && !marks ? `flow flow-${fl.tone}` : ''}`} onClick={(e) => {
                   // In a line that is already open, a tap on a Hebrew word shows its meaning (Settings → Extras).
