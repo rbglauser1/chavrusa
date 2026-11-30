@@ -1,18 +1,18 @@
 'use client';
-// Mikraos Gedolos: a perek of Chumash laid out like a printed page: the pesukim at the top with Onkelos beside them,
+// Mikraos Gedolos: a perek of Tanach (Nov 29: Nach too, with its own meforshim and Targum) laid out like a printed page: the pesukim at the top with Onkelos beside them,
 // and the learner's meforshim below in columns, each comment with its pasuk. As many pesukim per page as fit, the
 // way a printed Chumash turns its pages. Pinch, double-tap or + / − to zoom; a tap for full screen; Talk stays on screen.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Settings } from '@/lib/config';
 // A message about the voice not starting is shown even in full screen (the chat with it is hidden).
 const isAlert = (t: string) => /^(Microphone|Could not|The voice|The live|Live voice|Gemini Live|Your OpenAI)/.test(t);
-import { MEFORSHIM, MG_DEFAULT } from '@/lib/mikraos';
+import { MG_DEFAULT, MG_DEFAULT_NACH, TANACH_LEN, meforshimFor, mgPlace } from '@/lib/mikraos';
 import { pairPhrases } from '@/lib/interlinear';
 import { heShower } from '@/lib/hebrew';
 import SayIt from './SayIt';
 
 type HeEn = { he: string; en: string };
-type Data = { ref: string; heRef: string; pesukim: string[]; pesukimEn: string[]; onkelos: HeEn[]; meforshim: { id: string; he: string; name: string; title?: string; perPasuk: HeEn[][]; missing?: boolean }[]; onRashi?: Record<string, { title: string; refs: string[] }[]> };
+type Data = { ref: string; heRef: string; pesukim: string[]; pesukimEn: string[]; onkelos: HeEn[]; targum?: { name: string; he: string } | null; meforshim: { id: string; he: string; name: string; title?: string; perPasuk: HeEn[][]; missing?: boolean }[]; onRashi?: Record<string, { title: string; refs: string[] }[]> };
 // What's chosen on the page: a pasuk, or one comment of one meforesh.
 type Sel = { kind: 'p'; i: number } | { kind: 'c'; m: string; i: number; k: number };
 const untag = (t: string) => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -20,7 +20,7 @@ const plain = (t: string) => t.replace(/[\u0002\u0003]/g, '');
 const NAMES_ON_RASHI: Record<string, string> = { 'Siftei Chakhamim': 'Sifsei Chachamim', "Be'er BaSadeh": "Be'er BaSadeh", 'Da\'at Zekenim': 'Daas Zekeinim' };
 const MIN = 1, MAX = 5;
 const BOOK_HE: Record<string, string> = { Genesis: 'בראשית', Exodus: 'שמות', Leviticus: 'ויקרא', Numbers: 'במדבר', Deuteronomy: 'דברים' };
-const BOOK_LEN: Record<string, number> = { Genesis: 50, Exodus: 40, Leviticus: 27, Numbers: 36, Deuteronomy: 34 };
+const BOOK_LEN: Record<string, number> = TANACH_LEN; // Nov 29: all of Tanach
 
 // Hebrew numerals: 1 -> א, 15 -> טו, 16 -> טז, 18 -> יח, 120 -> קכ.
 function heNum(n: number): string {
@@ -49,13 +49,19 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
   const [sheet, setSheet] = useState<{ title: string; label: string; he: string; en: string; loading?: boolean } | null>(null);
   const pendingFocus = useRef<{ pasuk: number; who: string | null } | null>(null);
   // The learner's page: which meforshim (in the catalog's order), Onkelos, and English under everything.
-  const chosen = MEFORSHIM.filter((m) => (settings.mgMeforshim ?? MG_DEFAULT).includes(m.id)).map((m) => m.id);
+  // Nov 29: Chumash and Nach each keep their own page (Nach: Rashi, Radak, the Metzudos, Malbim to start).
+  const [ref, setRef] = useState(startRef.replace(/:.*$/, ''));
+  const torah = mgPlace(ref)?.torah !== false;
+  const CATALOG = meforshimFor(torah);
+  const mine = torah ? (settings.mgMeforshim ?? MG_DEFAULT) : (settings.mgMeforshimNach ?? MG_DEFAULT_NACH);
+  const chosen = CATALOG.filter((m) => mine.includes(m.id)).map((m) => m.id);
   const withOnk = settings.mgOnkelos !== false, withEn = !!settings.mgEnglish;
   const [panel, setPanel] = useState(false);
-  const toggleMef = (id: string) => onChange({ mgMeforshim: chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id] });
-  const [ref, setRef] = useState(startRef.replace(/:.*$/, ''));
+  const toggleMef = (id: string) => { const next = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id]; onChange(torah ? { mgMeforshim: next } : { mgMeforshimNach: next }); };
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState('');
+  // The Targum beside the pesukim: Onkelos on Chumash, Targum Yonasan on Neviim, the Targum on Ketuvim.
+  const tg = data?.targum ?? (torah ? { name: 'Onkelos', he: 'אונקלוס' } : { name: 'Targum', he: 'תרגום' });
   // The page: like a printed Mikraos Gedolos, everything for the pesukim on it fits on one page. The app tries how many
   // pesukim fit (with the chosen meforshim, Onkelos and English), and if even one pasuk's commentary is too long, sets the
   // type a little smaller, the way a printer would. Pages turn in order; the starts of the pages before are remembered.
@@ -277,11 +283,11 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
           <div className="mg-panel">
             <div className="mg-panel-row">
               <label><input type="checkbox" checked={withEn} onChange={() => onChange({ mgEnglish: !withEn })} /> English</label>
-              <label><input type="checkbox" checked={withOnk} onChange={() => onChange({ mgOnkelos: !withOnk })} /> Onkelos</label>
+              <label><input type="checkbox" checked={withOnk} onChange={() => onChange({ mgOnkelos: !withOnk })} /> {tg.name}</label>
             </div>
             <div className="mg-panel-title">Meforshim</div>
             <div className="mg-panel-grid">
-              {MEFORSHIM.map((m) => {
+              {CATALOG.map((m) => {
                 const missing = data?.meforshim.find((x) => x.id === m.id)?.missing;
                 return <label key={m.id} className={missing ? 'missing' : ''}><input type="checkbox" checked={chosen.includes(m.id)} onChange={() => toggleMef(m.id)} /> {m.name} <span className="he">{m.he}</span>{missing ? <small> (not on this sefer)</small> : null}</label>;
               })}
@@ -308,7 +314,7 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
               </section>
               {withOnk && data.onkelos[i]?.he && (
                 <section className="mgp-comm mgp-onk">
-                  <h3><span>Onkelos</span><span className="he">אונקלוס</span></h3>
+                  <h3><span>{tg.name}</span><span className="he">{tg.he}</span></h3>
                   <div className="mgp-ch" dir="rtl">{data.onkelos[i].he}</div>
                   {withEn && data.onkelos[i].en && <div className="mgp-en">{data.onkelos[i].en}</div>}
                 </section>
@@ -390,11 +396,11 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
         <div className="mg-panel">
           <div className="mg-panel-row">
             <label><input type="checkbox" checked={withEn} onChange={() => onChange({ mgEnglish: !withEn })} /> English under everything</label>
-            <label><input type="checkbox" checked={withOnk} onChange={() => onChange({ mgOnkelos: !withOnk })} /> Onkelos</label>
+            <label><input type="checkbox" checked={withOnk} onChange={() => onChange({ mgOnkelos: !withOnk })} /> {tg.name}</label>
           </div>
           <div className="mg-panel-title">Meforshim on your page</div>
           <div className="mg-panel-grid">
-            {MEFORSHIM.map((m) => {
+            {CATALOG.map((m) => {
               const missing = data?.meforshim.find((x) => x.id === m.id)?.missing;
               return (
                 <label key={m.id} className={missing ? 'missing' : ''}>
@@ -431,7 +437,7 @@ export default function MikraosPage({ startRef, startPasuk, onClose, talk, statu
               </div>
               {data.onkelos.length > 0 && (
                 <div className="mg-onk">
-                  <div className="mg-label">אונקלוס</div>
+                  <div className="mg-label">{tg.he}</div>
                   {range.map((i) => data.onkelos[i]?.he ? (withEn
                     ? <div key={i} className="mg-pair"><div><span className="mg-num">{heNum(i + 1)}</span> {data.onkelos[i].he}</div>{data.onkelos[i].en && <div className="mg-en" dir="ltr">{data.onkelos[i].en}</div>}</div>
                     : <span key={i}><span className="mg-num">{heNum(i + 1)}</span> {data.onkelos[i].he} </span>) : null)}

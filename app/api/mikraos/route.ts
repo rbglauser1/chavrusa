@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { approvedList } from '@/lib/db';
-import { MEFORSHIM, MG_DEFAULT } from '@/lib/mikraos';
+import { ALL_MEFORSHIM, MG_DEFAULT, MG_DEFAULT_NACH, meforshimFor, mgPlace, targumFor } from '@/lib/mikraos';
 import { getLinks, getPerPasuk, getText } from '@/lib/sefaria';
 
 // The meforshim on Rashi (supercommentaries), found through Sefaria's links from each Rashi comment.
@@ -14,13 +14,21 @@ export const maxDuration = 30;
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const ref = String(q.get('ref') ?? '').replace(/:.*$/, '');
-  const m = ref.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+)$/);
-  if (!m) return NextResponse.json({ error: 'Mikraos Gedolos is for a perek of Chumash.' }, { status: 400 });
-  const [, book, perek] = m;
+  // Nov 29: any perek of Tanach (Chumash with Onkelos; Nach with Targum Yonasan or the Targum on Ketuvim).
+  const place = mgPlace(ref);
+  if (!place) return NextResponse.json({ error: 'Mikraos Gedolos is for a perek of Tanach.' }, { status: 400 });
+  const { book, torah } = place, perek = String(place.perek);
   const wantEn = q.get('en') === '1';
   const wantOnk = q.get('onk') !== '0';
-  const ids = (q.get('m') ?? MG_DEFAULT.join(',')).split(',').map((x) => x.trim()).filter(Boolean);
-  const chosen = ids.map((id) => MEFORSHIM.find((x) => x.id === id)).filter((x): x is (typeof MEFORSHIM)[number] => !!x).slice(0, 12);
+  const ids = (q.get('m') ?? (torah ? MG_DEFAULT : MG_DEFAULT_NACH).join(',')).split(',').map((x) => x.trim()).filter(Boolean);
+  const fits = meforshimFor(torah);
+  const chosen = ids.map((id) => fits.find((x) => x.id === id)).filter((x): x is (typeof ALL_MEFORSHIM)[number] => !!x).slice(0, 12);
+  const tg = targumFor(book);
+  // The Targum: the first of its names that Sefaria has for this perek.
+  const targumOf = async (list: Awaited<ReturnType<typeof approvedList>>) => {
+    for (const t of tg?.titles ?? []) { const r = await getPerPasuk(`${t} ${perek}`, list, wantEn).catch(() => null); if (r?.length) return r; }
+    return null;
+  };
   try {
     const list = await approvedList();
     const rashiOn = chosen.some((x) => x.id === 'Rashi')
@@ -28,7 +36,7 @@ export async function GET(req: NextRequest) {
       : Promise.resolve([]);
     const [base, onk, ...comms] = await Promise.all([
       getText(ref, list),
-      wantOnk ? getPerPasuk(`Onkelos ${ref}`, list, wantEn).catch(() => null) : Promise.resolve(null),
+      wantOnk && tg ? targumOf(list) : Promise.resolve(null),
       ...chosen.map((x) => getPerPasuk(`${x.title(book)} ${perek}`, list, wantEn).catch(() => null)),
     ]);
     if (!base.verdict.allowed) return NextResponse.json({ error: 'Not on the approved list.' }, { status: 403 });
@@ -47,7 +55,8 @@ export async function GET(req: NextRequest) {
       ref: base.ref, heRef: base.heRef,
       pesukim: base.he,
       pesukimEn: wantEn ? (base.en.length ? base.en : base.altEn ?? []) : [],
-      onkelos: onk ? onk.map((p) => p[0] ?? { he: '', en: '' }) : [],
+      onkelos: onk ? onk.map((p) => ({ he: p.map((x) => x.he).join(' '), en: p.map((x) => x.en).filter(Boolean).join(' ') })) : [],
+      targum: tg ? { name: tg.name, he: tg.he } : null,
       meforshim: chosen.map((x, i) => ({ id: x.id, he: x.he, name: x.name, perPasuk: comms[i] ?? [], missing: !comms[i], title: `${x.title(book)} ${perek}` })),
       onRashi,
     });
