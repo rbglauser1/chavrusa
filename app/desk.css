@@ -260,3 +260,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
   border-color: color-mix(in srgb, var(--tc-night) 45%, var(--rule)) !important;
   color: #a9c4ea !important;
 }
+/* Nov 29: everything chosen in Settings (the learning style, the voice, the background, the font…) in the pale blue
+   with a blue edge, instead of grey with a black edge: inside the Settings pages the accent is the blue. */
+:is([data-look='clay'],[data-look='chatgpt']) .hpage-body { --accent: var(--tc-ink); --accent-soft: color-mix(in srgb, var(--tc-ink) 12%, var(--surface)); }
+:is([data-look='clay'],[data-look='chatgpt']) .hpage-body .style-opt.on { border-width: 1.5px; }
