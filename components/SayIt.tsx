@@ -62,6 +62,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const [simple, setSimple] = useKept<string | null | 'wait' | 'err'>(`${K}:simple`, null);
   const [simpleOpen, setSimpleOpen] = useKept(`${K}:simpleOpen`, false);
   const [menu, setMenu] = useKept(`${K}:menu`, !!shown); // Nov 26: shown already when Aa → ✦ choices is Always shown
+  const [grp, setGrp] = useState<SayGroup | null>(null); // Nov 30: the heading opened in the ✦ menu (Four headings)
   const shownBefore = useRef(shown);
   useEffect(() => { if (shownBefore.current !== shown) { shownBefore.current = shown; setMenu(!!shown); } else if (!wasKept(`${K}:menu`) && shown) setMenu(true); }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps // Nov 26: the ✦ that opens the choices
   const [showPshat, setShowPshat] = useKept(`${K}:showPshat`, false);
@@ -219,6 +220,24 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     const shownItems = items.filter((x) => !prefs.hide.includes(x.id));
     const used = usedAt.current;
     const btn = (x: It) => <button key={x.id} type="button" className={`${x.on ? 'on' : ''}${x.act ? ' sayit-act' : ''}`} onClick={(ev) => { noteUse(x.id); x.run(ev); if (!shown) setMenu(false); /* Nov 30: the menu folds away, so what opens is right under the ✦ */ }}><span className="sayit-ic" aria-hidden="true">{x.icon}</span>{x.label}</button>;
+    const inGroup = (g: SayGroup) => shownItems.filter((x) => x.group === g).map((x, i) => ({ x, i })).sort((a, b) => (used[b.x.id] ?? 0) - (used[a.x.id] ?? 0) || a.i - b.i).map((y) => y.x);
+    // Nov 30: Four headings: just Understand, Challenge, Sources and Practice; tap one and only its buttons open.
+    if (prefs.layout !== 'all') {
+      const ICON: Record<SayGroup, string> = { Understand: '💡', Challenge: '❓', Sources: '📚', Practice: '✍️' };
+      const gs = SAY_GROUPS.filter((g) => inGroup(g).length);
+      return (
+        <span className="sayit-menu sayit-layered">
+          <span className="sayit-cats" role="tablist" aria-label="AI help">
+            {gs.map((g) => (
+              <button key={g} type="button" role="tab" aria-selected={grp === g} aria-expanded={grp === g} className={`sayit-cat${grp === g ? ' open' : ''}`} onClick={() => setGrp((v) => (v === g ? null : g))}>
+                <span className="sayit-ic" aria-hidden="true">{ICON[g]}</span>{g}<span className="sayit-chev" aria-hidden="true">▾</span>
+              </button>
+            ))}
+          </span>
+          {grp && gs.includes(grp) && <span className="sayit-group sayit-layer" role="tabpanel">{inGroup(grp).map(btn)}</span>}
+        </span>
+      );
+    }
     return (
       <span className="sayit-menu">
         {SAY_GROUPS.map((g) => {

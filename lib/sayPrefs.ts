@@ -32,10 +32,10 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'p:Source sheet', icon: '📄', label: 'Source sheet', group: 'Sources' },
 ];
 
-let prefs: { hide: string[]; explainAt: 'inline' | 'sheet' } = { hide: [], explainAt: 'inline' };
+let prefs: { hide: string[]; explainAt: 'inline' | 'sheet'; layout: 'groups' | 'all' } = { hide: [], explainAt: 'inline', layout: 'groups' };
 const EV = 'chavrusa-sayprefs';
-export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | 'sheet') {
-  const next = { hide: hide ?? [], explainAt: explainAt ?? 'inline' };
+export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | 'sheet', layout?: 'groups' | 'all') {
+  const next = { hide: hide ?? [], explainAt: explainAt ?? 'inline', layout: layout ?? 'groups' };
   if (JSON.stringify(next) === JSON.stringify(prefs)) return;
   prefs = next;
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EV));
@@ -43,7 +43,7 @@ export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | '
 export function useSayPrefs() {
   const [, bump] = useState(0);
   useEffect(() => { const h = () => bump((x) => x + 1); window.addEventListener(EV, h); return () => window.removeEventListener(EV, h); }, []);
-  return { hide: prefs.hide, explainAt: prefs.explainAt };
+  return { hide: prefs.hide, explainAt: prefs.explainAt, layout: prefs.layout };
 }
 
 // When each button was last used (this device), for the order under each heading.
