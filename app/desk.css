@@ -369,3 +369,12 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
    and its English); the line's other pieces are faint like the other lines. */
 html[data-fh-one] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair:not(.fh-pc-on) { opacity: .13; transition: opacity .3s ease; }
 html[data-fh-one] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on { opacity: 1; transition: opacity .3s ease; }
+
+/* Nov 30: Soft glow by the sentence (or phrase): when the line is shown in pieces, the glow is on the piece you're on,
+   not the whole line. */
+html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] { background: none; box-shadow: none; animation: none; }
+html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on {
+  border-radius: 14px; background: color-mix(in srgb, var(--tc, #2F5F9E) 9%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tc, #2F5F9E) 9%, transparent); animation: fh-glow 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on { animation: none; } }

@@ -84,7 +84,13 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   useEffect(() => {
     const on = (e: MouseEvent) => {
       const el = (e.target as Element).closest?.('.sefer-flow [data-line]') as HTMLElement | null;
-      if (el && /^\d+$/.test(el.dataset.line ?? '')) setCur(Number(el.dataset.line));
+      if (!el || !/^\d+$/.test(el.dataset.line ?? '')) return;
+      // Nov 30: the sentence (or phrase) tapped, for the glow and One line at a time.
+      const pair = (e.target as Element).closest?.('.il-pair');
+      const k = pair ? Array.from(el.querySelectorAll('.il-pair')).indexOf(pair) : -1;
+      const n = Number(el.dataset.line);
+      if (k >= 0) { if (curRef.current === n) setPk(k); else nextPk.current = k; }
+      setCur(n);
     };
     document.addEventListener('click', on, true);
     return () => document.removeEventListener('click', on, true);
@@ -101,8 +107,13 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
       if (!at) return;
       const n = Number(at.dataset.line);
       const c = curRef.current, ce = c ? lineEl(c) : null;
+      // Nov 30: the sentence (or phrase) at the reading point, for the glow.
+      const ps = Array.from(at.querySelectorAll<HTMLElement>('.il-pair')) as HTMLElement[];
+      let k = ps.findIndex((p) => { const r = p.getBoundingClientRect(); return r.top <= point && r.bottom >= point; });
+      if (k < 0) k = ps.findIndex((p) => p.getBoundingClientRect().top > point);
+      if (n === c) { if (k >= 0) setPk(k); return; }
       const visible = ce ? (() => { const r = ce.getBoundingClientRect(); return r.bottom > 80 && r.top < window.innerHeight - 120; })() : false;
-      if (!visible || (c != null && n > c)) setCur(n);
+      if (!visible || (c != null && n > c)) { if (k >= 0) nextPk.current = k; setCur(n); }
     };
     const onScroll = () => { window.clearTimeout(t); t = window.setTimeout(settle, 220); };
     window.addEventListener('scroll', onScroll, true);
@@ -197,9 +208,10 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   const [pc, setPc] = useState(1);
   const pkRef = useRef(0); pkRef.current = pk;
   const wantLast = useRef(false);
+  const nextPk = useRef<number | null>(null); // the piece to land on when the line changes (a tap, the reading point)
   const piecesOf = (n: number | null) => (n ? Array.from(lineEl(n)?.querySelectorAll<HTMLElement>(':scope .il-pair') ?? []) : []);
   useEffect(() => {
-    if (!one || cur == null) { setPc(1); return; }
+    if (!(one || glow) || cur == null) { setPc(1); return; }
     const apply = () => {
       document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on'));
       document.querySelectorAll('[data-fh-pieces]').forEach((e) => e.removeAttribute('data-fh-pieces'));
@@ -214,10 +226,10 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
     };
     apply(); const t = window.setTimeout(apply, 400);
     return () => window.clearTimeout(t);
-  }, [one, cur, pk, base]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [one, glow, cur, pk, base]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on')); document.querySelectorAll('[data-fh-pieces]').forEach((e) => e.removeAttribute('data-fh-pieces')); }, []);
   const prevCur = useRef<number | null>(null);
-  useEffect(() => { if (prevCur.current !== cur) { prevCur.current = cur; if (!wantLast.current) setPk(0); } }, [cur]);
+  useEffect(() => { if (prevCur.current !== cur) { prevCur.current = cur; if (nextPk.current != null) { setPk(nextPk.current); nextPk.current = null; } else if (!wantLast.current) setPk(0); } }, [cur]);
 
   // One line at a time: Next and Back, and a sideways swipe.
   const go = (d: number) => {
