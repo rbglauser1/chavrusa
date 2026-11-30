@@ -30,6 +30,16 @@ function Seg<T extends string>({ value, options, onPick }: { value: T; options: 
   return <span className="tt-seg">{options.map(([k, t]) => <button key={k} type="button" className={value === k ? 'on' : ''} onClick={() => onPick(k)}>{t}</button>)}</span>;
 }
 
+// A moment of silence (a tiny WAV), played inside the tap to unlock sound on the iPhone.
+const SILENCE = (() => {
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let bin = ''; b.forEach((x) => { bin += String.fromCharCode(x); });
+  return typeof btoa === 'function' ? `data:audio/wav;base64,${btoa(bin)}` : '';
+})();
 export default function Taitch({ refText, he, en, enB, start, onLine, onClose }: {
   refText: string; he: string[]; en: string[]; enB?: (string | undefined)[]; start: number; onLine?: (n: number) => void; onClose: () => void;
 }) {
@@ -60,6 +70,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   };
   const [play, setPlay] = useState<'off' | 'wait' | 'on'>('off');
   const audio = useRef<HTMLAudioElement | null>(null);
+  const [sayErr, setSayErr] = useState('');
   // Nov 29: ▶ Play (no sound): the word or phrase shows, then its translation, then the next one, by itself, line after
   // line, at his speed (Slow · Normal · Fast). Any tap on ‹ › or a piece stops it.
   const [auto, setAuto] = useState(false);
@@ -119,11 +130,14 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     let url = audioOf.get(key);
     if (!url) {
       const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: script }) });
-      if (!r.ok) throw new Error();
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d?.error || 'The voice couldn’t be made just now.'); }
       url = URL.createObjectURL(await r.blob()); audioOf.set(key, url);
     }
     if (!playing.current) return;
-    const a = new Audio(url); audio.current = a;
+    // Nov 29: one sound player, started by the tap itself (the iPhone won't let a page start sound later, after the
+    // voice has been fetched); each line is played on that same player.
+    const a = audio.current ?? new Audio(); audio.current = a;
+    a.src = url;
     const w = ps.slice(from).map((x) => x.he.length * 1.4 + x.tr.length), sum = w.reduce((s, x) => s + x, 0) || 1;
     a.ontimeupdate = () => {
       if (!a.duration) return;
@@ -140,13 +154,22 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
   useEffect(() => {
     if (!playing.current || !pieces) return;
     setPlay('wait');
-    speakLine(pieces, 0).catch(() => stop());
+    speakLine(pieces, 0).catch((e) => { setSayErr(String((e as Error)?.message || 'Read aloud couldn’t play.')); stop(); });
   }, [pieces]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = () => {
     if (playing.current) { stop(); return; }
     if (!pieces) return;
-    playing.current = true; setPlay('wait');
-    speakLine(pieces, k).catch(() => stop());
+    playing.current = true; setPlay('wait'); setSayErr('');
+    // Unlock sound now, inside the tap: play a moment of silence on the player the lines will use.
+    try {
+      const a = audio.current ?? new Audio(); audio.current = a;
+      a.src = SILENCE; a.play().catch(() => {});
+    } catch { /* optional */ }
+    speakLine(pieces, k).catch((e) => {
+      const m = String((e as Error)?.message || '');
+      setSayErr(/NotAllowed|interact|gesture/i.test(m) ? 'Your phone blocked the sound. Tap Read aloud again.' : m && !/^Load failed|Failed to fetch/i.test(m) ? m : 'Read aloud couldn’t play just now. Check the connection and try again.');
+      stop();
+    });
   };
 
   useEffect(() => {
@@ -216,6 +239,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
         {note && pieces && <p className="tt-note">{note}</p>}
         {p.src === 'simple' || !library(n) ? <div className="ai-note">Translated by AI · AI makes mistakes · ask your rav</div> : null}
       </div>
+      {sayErr && <p className="tt-err" role="alert">{sayErr}</p>}
       <div className="tt-foot">
         <button className="tt-nav" onClick={back} disabled={n === 1 && k === 0} aria-label="Back">‹</button>
         <button className={`tt-play${auto ? ' on' : ''}`} onClick={() => (auto ? stopAuto() : startAuto())} disabled={!pieces}>{auto ? <><Icon name="pause" size={16} /> Pause</> : <><Icon name="play" size={16} /> Play</>}</button>

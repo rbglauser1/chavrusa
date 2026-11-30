@@ -264,3 +264,4 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
    with a blue edge, instead of grey with a black edge: inside the Settings pages the accent is the blue. */
 :is([data-look='clay'],[data-look='chatgpt']) .hpage-body { --accent: var(--tc-ink); --accent-soft: color-mix(in srgb, var(--tc-ink) 12%, var(--surface)); }
 :is([data-look='clay'],[data-look='chatgpt']) .hpage-body .style-opt.on { border-width: 1.5px; }
+.tt-err { margin: 0; padding: 8px 18px 0; font: 13.5px/1.4 var(--f-ui); color: var(--danger, #b3261e); text-align: center; }
