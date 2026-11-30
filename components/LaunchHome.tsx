@@ -21,7 +21,7 @@ export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => voi
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', outside); };
   }, [more]);
   const go = (fn: () => void) => { setMore(false); fn(); };
-  return <><DeskNav {...p} />{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button><button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
+  return <><DeskNav {...p} />{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button>{p.onTalk && <button className={`launch-icon launch-call${p.talkOn ? ' on' : ''}`} aria-label={p.talkOn ? 'Return to call' : 'Voice call'} title={p.talkOn ? 'Return to call' : 'Voice call'} onClick={() => go(p.onTalk!)}><SandIcon name="phone" size={23}/></button>}<button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
 }
 // Nov 29: the desktop and tablet side menu (the learner's mockup and Claude's desktop design). Shown from 1050px wide
 // (app/desk.css): a full menu with words on a computer, a slim strip of icons on a tablet held sideways. Under that,
@@ -106,7 +106,6 @@ function BookSketch() {
   );
 }
 export function SplitCanvasHome(p: LaunchHomeProps) {
-  const [overview, setOverview] = useState(false);
   const [days, setDays] = useState(0);
   useEffect(() => { setDays(streak()); }, []);
   // Nov 30: away a day or more since the last place was opened: offer "Catch me up first".
@@ -177,12 +176,7 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
           <BookSketch />
         </section>
       </div>
-      <footer className="split-footer">
-        {p.talkSupported && <button onClick={p.onTalk}><SandIcon name="phone" size={18} />{p.talkOn ? 'Return to call' : 'Voice call'}</button>}
-        <button onClick={() => setOverview(true)}><SandIcon name="open" size={18} />Your learning</button>
-        <button onClick={p.onGuide}><SandIcon name="compass" size={18} />Learning guide</button>
-      </footer>
-      {overview && <Overview onClose={() => setOverview(false)}>{p.extras}</Overview>}
+      {/* Nov 30: Voice call is the phone at the top of Home, Your learning is in Recents, the Learning guide in Settings and the ⋯ menu */}
     </main>
   );
 }

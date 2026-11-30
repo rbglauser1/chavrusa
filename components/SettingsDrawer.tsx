@@ -88,6 +88,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
         {!asPage && <div className="drawer-head"><h2>Settings</h2><button className="icon-btn" onClick={onClose} aria-label="Close">✕</button></div>}
         <div className={asPage ? 'sg-page' : 'drawer-body'}>
           <GroupList id="settings">
+          {/* Nov 30: the Learning guide (it was under the Continue card on Home) */}
+          {rest && <button className="sg-guide" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))}><span aria-hidden="true">🧭</span> Learning guide<small>How the app works, and the ways to learn</small><span aria-hidden="true" className="sg-guide-go">›</span></button>}
           {themes && (
           <Group id="look" title={asPage ? 'The page' : 'The page and text'} hint="Background, fonts, colors, sizes, layout, the text, commentaries" flat={part === 'themes'}>
             {/* Nov 16, rethought: Background first, then Fonts, Text colors, Sizes, Commentaries, Page layout. The look

@@ -1102,6 +1102,8 @@ export default function Home() {
         )}
         {view === 'recent' && (
           <HomePage title="Recent" onBack={() => setView(settingsFrom)}>
+            {/* Nov 30: Your learning (chazara, progress) lives here now, folded at the top (it was under Home's card) */}
+            <details className="recent-yours"><summary>📈 Your learning</summary><HomeExtras settings={settings} onSettings={updateSettings} onOpen={(ref) => { goLearn(); void openExact(ref); }} /></details>
             <RecentList
               places={readHistory()}
               onOpenPlace={(x) => {
