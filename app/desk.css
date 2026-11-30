@@ -289,5 +289,5 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
   border-radius: 14px; box-shadow: 0 6px 18px -12px rgba(20, 30, 50, .35); animation: sx-in .2s ease-out both;
 }
 [data-paper='night'] .comm.line-x { --accent: #7fa6dc; --ink: #e8ecf3; --soft: #a3acbb; --rule: #2c3442; --surface: #151b24; }
-.comm.line-x .comm-head strong { color: var(--accent); }
+.comm.line-x .comm-title, .comm.line-x .lx-h { color: var(--accent); }
 .comm.line-x .comm-x { color: var(--soft); }
