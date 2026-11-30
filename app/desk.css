@@ -229,3 +229,21 @@
 [data-look='clay']:not([data-paper='night']) .split-panel p { color: var(--soft); }
 :is([data-look='clay'],[data-look='chatgpt']) .launch-outline { border-color: color-mix(in srgb, var(--tc) 35%, var(--rule)); color: var(--tc-ink); }
 [data-look='clay'] .launch-book { color: #5d6675; }
+
+/* Nov 29: a calmer Continue: a pale blue button with blue words and a thin blue edge (not a solid block of color),
+   a little shorter, and on the phone no longer the full width of the card. */
+html[data-look='clay'] .split-home .split-panel .launch-primary {
+  background: #E8EEF7; color: #2F5F9E; border: 1px solid #C9D6EA; box-shadow: none;
+  min-height: 44px; padding: 10px 22px; font-weight: 600;
+}
+html[data-look='clay'] .split-home .split-panel .launch-primary:hover { background: #DCE6F3; }
+html[data-look='clay'] .split-home .split-panel .launch-primary:active { background: #CFDCEF; }
+html[data-look='clay'][data-paper='night'] .split-home .split-panel .launch-primary { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
+html[data-look='clay']:is([data-paper='blue'],[data-paper='green']) .split-home .split-panel .launch-primary { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--rule)); }
+@media (max-width: 699px) {
+  html[data-look='clay'] .split-home .split-panel .launch-primary { align-self: flex-start; }
+}
+/* …and ✨ Help me get started sized to its words, so it doesn't outweigh Continue. */
+[data-look='clay'] .split-panel .mood { align-self: flex-start; }
+[data-look='clay'] .split-panel .mood-open { width: auto; min-height: 42px; margin-top: 6px; padding: 9px 16px; font-size: 14px; }
+[data-look='clay'] .split-panel .launch-streak { align-self: flex-start; text-align: left; }
