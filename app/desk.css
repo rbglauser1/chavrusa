@@ -358,3 +358,9 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 /* Nov 30: opening to a place: the text stays out of sight until it has settled there, then appears (SeferPanel land). */
 .sefer-landing .sefer-flow { opacity: 0; }
 .sefer-flow { transition: opacity .16s ease; }
+
+/* Nov 30: "Summarizing the steps…" / "Saying over the pshat…" no longer take room above the text: they float where they
+   were, so the text doesn't move down and then back up when they come and go. */
+.sefer { position: relative; }
+.sefer > .move-loading { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--bg, #fff) 92%, transparent); box-shadow: 0 4px 14px -8px rgba(0, 0, 0, .25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sefer > .move-loading + .move-loading { margin-top: 38px; }

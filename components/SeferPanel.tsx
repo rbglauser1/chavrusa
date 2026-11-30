@@ -210,7 +210,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const iv = window.setInterval(() => {
       const now = Date.now();
       if (!shown && (now - changed > 260 || now - t0 > 1500)) { put(); show(); }
-      if (now - t0 > 8000) end();
+      if (now - t0 > 20000) end(); // held up to 20 s: the Steps and Pshat can take that long to come
     }, 70);
     evs.forEach((e) => window.addEventListener(e, end, { passive: true, once: true }));
     landing.current = end;
