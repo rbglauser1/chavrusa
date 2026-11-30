@@ -402,10 +402,10 @@ html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on {
    set off where they sit instead of washing the whole picture out: a soft shade behind the title at the top, and the
    Continue card as dark glass at the bottom, its words light, its button a warm gold that belongs with the picture
    (not the blue). */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] {
   --ph-glass: rgba(24, 19, 13, .52); --ph-ink: #fbf6ec; --ph-soft: #e9dfcd; --ph-gold: #f1dfb8; --ph-gold-ink: #3a2a14;
 }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'])[data-look='clay'] .home-shell:not(.inner)::before {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'])[data-look='clay'] .home-shell:not(.inner)::before {
   content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(rgba(20, 15, 8, .42), rgba(20, 15, 8, 0) 34%, rgba(20, 15, 8, 0) 58%, rgba(20, 15, 8, .5));
 }
@@ -416,71 +416,71 @@ html[data-look='clay'][data-homebg='kotel'] .home-shell:not(.inner) { background
 html[data-look='clay'][data-homebg='bm'] .home-shell:not(.inner) { background: url('/experiences/beis-medrash.webp') 78% center / cover no-repeat !important; }
 html[data-look='clay'][data-homebg='shelves'] .home-shell:not(.inner) { background: url('/home/shelves.svg') center bottom / cover no-repeat !important; }
 html[data-look='clay'][data-homebg='yerushalayim'] .home-shell:not(.inner) { background: url('/home/yerushalayim.svg') center bottom / cover no-repeat !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) {
   position: relative; isolation: isolate;
 }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) > .launch-home { position: relative; z-index: 1; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) > .launch-home { position: relative; z-index: 1; }
 /* The title: light, with a soft shadow, at the top */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro { flex: 0 0 auto; padding-top: 6px; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro h1 {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro { flex: 0 0 auto; padding-top: 6px; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro h1 {
   color: var(--ph-ink) !important; text-shadow: 0 2px 18px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .35); font-size: clamp(36px, 10vw, 52px);
 }
 /* The card: at the bottom, dark glass, light words */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { flex: 0 0 auto; margin-top: auto; max-height: none; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { flex: 0 0 auto; margin-top: auto; max-height: none; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel {
   background: var(--ph-glass) !important; color: var(--ph-ink) !important;
   backdrop-filter: blur(14px) saturate(1.15) !important; -webkit-backdrop-filter: blur(14px) saturate(1.15) !important;
   border: 1px solid rgba(255, 244, 222, .22) !important; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55) !important;
   gap: 6px; padding: 18px 20px !important;
 }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(h2, p, .launch-eyebrow, .launch-line, .launch-line-sub, .launch-streak) { text-shadow: none !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel h2 { color: var(--ph-ink) !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(p, .launch-line, .launch-line-sub, .launch-streak) { color: var(--ph-soft) !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-eyebrow { color: var(--ph-gold) !important; opacity: .95; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-book { display: none !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(.launch-eyebrow, h2) { padding-right: 0 !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(h2, p, .launch-eyebrow, .launch-line, .launch-line-sub, .launch-streak) { text-shadow: none !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel h2 { color: var(--ph-ink) !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(p, .launch-line, .launch-line-sub, .launch-streak) { color: var(--ph-soft) !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-eyebrow { color: var(--ph-gold) !important; opacity: .95; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-book { display: none !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(.launch-eyebrow, h2) { padding-right: 0 !important; }
 /* The buttons: Continue warm gold, the others outlined in light */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-home .split-panel .launch-primary {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-home .split-panel .launch-primary {
   background: var(--ph-gold) !important; color: var(--ph-gold-ink) !important; border: 0 !important; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5) !important;
 }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(.launch-outline, .mood-open) {
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel :is(.launch-outline, .mood-open) {
   background: rgba(255, 248, 235, .08) !important; color: var(--ph-ink) !important; border-color: rgba(255, 244, 222, .38) !important;
 }
 /* The three links under the card: light, on the shade at the bottom */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button { color: var(--ph-ink) !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); opacity: .95; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button svg { color: var(--ph-gold) !important; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button { border-color: rgba(255, 244, 222, .3) !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button { color: var(--ph-ink) !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); opacity: .95; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button svg { color: var(--ph-gold) !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-footer button { border-color: rgba(255, 244, 222, .3) !important; }
 /* the title area takes the room, so the picture shows and the card sits low; the card itself compact */
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro { flex: 1 1 auto !important; align-content: start; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { margin-top: 2px; }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-primary { margin-top: 4px !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-intro { flex: 1 1 auto !important; align-content: start; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { margin-top: 2px; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-primary { margin-top: 4px !important; }
 @media (max-width: 699px) {
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood { margin-top: 0; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words { display: flex; flex-direction: column; gap: 8px; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-actions { display: flex; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood { margin-top: 0; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words { display: flex; flex-direction: column; gap: 8px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-actions { display: flex; }
 }
-html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { grid-template: auto / minmax(0, 1fr) !important; flex: 0 0 auto !important; }
+html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { grid-template: auto / minmax(0, 1fr) !important; flex: 0 0 auto !important; }
 /* On the phone, a more compact card on a picture: Continue and ✨ Help me get started side by side, so more of the
    picture shows above it. */
 @media (max-width: 699px) {
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 6px 10px !important; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > :not(.launch-actions, .mood) { flex: 1 0 100%; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > p { margin: -2px 0 4px; font-size: 14px; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-actions .launch-primary { margin-top: 0 !important; min-height: 44px; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { margin-top: 0 !important; min-height: 44px; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-streak { margin-top: 4px; font-size: 13px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 6px 10px !important; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > :not(.launch-actions, .mood) { flex: 1 0 100%; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > p { margin: -2px 0 4px; font-size: 14px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-actions .launch-primary { margin-top: 0 !important; min-height: 44px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { margin-top: 0 !important; min-height: 44px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .launch-streak { margin-top: 4px; font-size: 13px; }
 }
 @media (max-width: 699px) {
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > :is(.launch-actions, .mood) { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > :is(.launch-actions, .mood) { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; }
 }
 @media (max-width: 699px) {
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-home .split-panel .launch-primary { padding: 10px 16px !important; gap: 6px; font-size: 15px; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { padding: 9px 12px !important; font-size: 14px !important; white-space: nowrap; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel { padding: 16px 16px !important; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-home .split-panel .launch-primary { padding: 10px 16px !important; gap: 6px; font-size: 15px; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel .mood-open { padding: 9px 12px !important; font-size: 14px !important; white-space: nowrap; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel { padding: 16px 16px !important; }
 }
 @media (min-width: 700px) {
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { justify-items: start; }
-  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel { width: min(100%, 540px); grid-template-columns: minmax(0, 1fr) !important; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panels { justify-items: start; }
+  html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel { width: min(100%, 540px); grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 /* Nov 30: Home without the three links under the card: the phone (Voice call) beside ⚙︎ at the top, the Learning guide
@@ -496,3 +496,8 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .recent-yours > summary { padding: 12px 16px; cursor: pointer; font: 600 15px var(--f-ui); color: var(--ink); }
 .recent-yours[open] > summary { border-bottom: 1px solid var(--rule); }
 .recent-yours > :not(summary) { margin: 10px 12px 12px; }
+
+/* Nov 30: Chavrusas: a painting of a beis medrash full of learners, an older and a younger chavrusa over a Gemara in
+   front (public/home/chavrusas.webp). On a phone the two of them show. */
+[data-homebg='chavrusas'] .home-shell:not(.inner) { background: url('/home/chavrusas.webp') 30% center / cover no-repeat !important; }
+@media (min-width: 700px) { [data-homebg='chavrusas'] .home-shell:not(.inner) { background-position: center center !important; } }
