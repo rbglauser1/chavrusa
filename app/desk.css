@@ -546,3 +546,5 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
   html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel > .split-words > :is(.launch-eyebrow, p) { display: none !important; }
   html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [data-homebg='yerushalayim'], [data-homebg='kbm'], [data-homebg='chavrusas'], [data-homebg='own'])[data-look='clay'] .home-shell:not(.inner) .split-panel h2 { font-size: 22px !important; padding-right: 36px !important; }
 }
+/* Nov 30: the younger drawn chavrusa: clean-shaven, so his chin drops a little less than a beard's would */
+.tface-svg.ty .tf-jaw { transform: translateY(calc(var(--jaw, 0) * 5px)); }
