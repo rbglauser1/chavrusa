@@ -109,6 +109,15 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
   const [overview, setOverview] = useState(false);
   const [days, setDays] = useState(0);
   useEffect(() => { setDays(streak()); }, []);
+  // Nov 30: away a day or more since the last place was opened: offer "Catch me up first".
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    try {
+      const l = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null');
+      const t = typeof l?.at === 'number' ? l.at : Date.parse(l?.at ?? '');
+      setAway(!!l && l.kind !== 'shnayim' && Number.isFinite(t) && Date.now() - t > 20 * 3600 * 1000);
+    } catch { setAway(false); }
+  }, [p.cont?.ref]);
   // Back into the sugya (Nov 17): one invitation inside the Continue card, the best one there is: the question he left
   // himself, then a note of his own on that page, then a teaser for where he stopped (written by AI, and labeled so).
   const [invite, setInvite] = useState<{ label: string; text: string; own: boolean } | null>(null);
@@ -157,6 +166,8 @@ export function SplitCanvasHome(p: LaunchHomeProps) {
             </button>
             {/* Nov 29: on a computer or tablet, the two small ways in sit beside Continue (the learner's mockup) */}
             {p.cont && <button className="launch-outline" onClick={() => { startFive(p.fiveLen ?? 5); p.onContinue(); }}>Just {p.fiveLen ?? 5} min</button>}
+            {/* Nov 30: back after a while (a day or more): a refresher of the sugya before going on */}
+            {p.cont && away && <button className="launch-outline launch-catchup" onClick={() => { try { sessionStorage.setItem('chavrusa-catchup', String(Date.now())); } catch { /* optional */ } p.onContinue(); }}>🔁 Catch me up first</button>}
             {p.cont && <button className="launch-outline" onClick={() => { try { sessionStorage.setItem('chavrusa-oneline', '1'); } catch { /* optional */ } p.onContinue(); }}>One line</button>}
           </div>
           {/* Nov 29: every way in behind one button (Settings → Focus help → Ways in on Home) */}

@@ -313,3 +313,19 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 .mv-name-edit input { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, #2F5F9E 40%, #e1e4ea); border-radius: 12px; background: var(--surface, #fff); color: var(--ink); font: 15px var(--f-body); }
 .mv-name-edit button { padding: 7px 14px; border: 0; border-radius: 999px; background: #E8EEF7; color: #2F5F9E; font: 600 13px var(--f-ui); cursor: pointer; }
 .mv-name-edit button.ghost { background: transparent; color: var(--soft); }
+
+/* Nov 30: 🔁 Catch me up, from the bottom in the Learn with me blue. */
+.cu-sheet { height: min(80dvh, 760px); }
+.cu-body { padding-top: 6px; font-family: var(--f-body); }
+.cu-body section { margin: 14px 0 0; }
+.cu-body h4 { margin: 0 0 5px; font: 600 11.5px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.cu-body p, .cu-body li { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--ink); }
+.cu-body ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.cu-body .cu-here { padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
+.cu-body .cu-ask { padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.cu-mine { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.cu-mine li span { display: inline-block; min-width: 52px; color: var(--soft); font: 12px var(--f-ui); }
+.cu-go { display: block; width: 100%; margin: 18px 0 8px; padding: 12px 18px; border: 1px solid #C9D6EA; border-radius: 14px; background: #E8EEF7; color: #2F5F9E; font: 600 15px var(--f-ui); cursor: pointer; }
+[data-paper='night'] .cu-go { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
+.cu-wait, .cu-err { margin: 18px 0; color: var(--soft); font: 15px var(--f-ui); }
+.cu-err { color: #b3261e; }

@@ -206,6 +206,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const menuBody = () => {
     const items: It[] = [
       core('explain', exp, () => toggleExplain()),
+      core('catchup', false, () => window.dispatchEvent(new CustomEvent('chavrusa-catchup', { detail: { ref: lineRef } }))), // Nov 30
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
       core('ask', askOpen, () => { if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); }),

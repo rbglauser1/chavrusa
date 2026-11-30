@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Settings } from '@/lib/config';
 import { cheer, markLearned, streak } from '@/lib/focus';
+import CatchUp from './CatchUp';
 
 type Props = { settings: Settings; refText: string; total: number; focus?: number; picked: number | null; talkOn?: boolean };
 
@@ -57,6 +58,23 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   useEffect(() => { best.current = 0; sinceWin.current = 0; setCur(null); setRecap(null); }, [base]);
   // The line you're on: the voice's place, or the line you tapped.
   useEffect(() => { if (focus) setCur(focus); }, [focus]);
+  // Nov 30: 🔁 Catch me up: from the ✦ (Understand), or from Home ("Catch me up first" on the Continue card).
+  const [catchN, setCatchN] = useState<number | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail as { ref?: string } | undefined;
+      const m = d?.ref?.match(/^(.*?):(\d+)/);
+      if (m && m[1] !== base) return;
+      setCatchN(m ? Number(m[2]) : (cur ?? focus ?? 1));
+    };
+    window.addEventListener('chavrusa-catchup', on);
+    return () => window.removeEventListener('chavrusa-catchup', on);
+  }, [base, cur, focus]);
+  useEffect(() => {
+    let want = false;
+    try { const t = Number(sessionStorage.getItem('chavrusa-catchup')); want = !!t && Date.now() - t < 20000; sessionStorage.removeItem('chavrusa-catchup'); } catch { /* optional */ }
+    if (want) window.setTimeout(() => setCatchN(focus ?? 1), 400);
+  }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked != null) setCur(picked + 1); }, [picked]);
   // A tap on a line makes it the line you're on (in One line at a time, a tap on a faint line too).
   useEffect(() => {
@@ -396,6 +414,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
           </>
         )}
       </div>}
+      {catchN != null && <CatchUp base={base} n={Math.min(Math.max(1, catchN), total || catchN)} onClose={() => setCatchN(null)} onGo={(n) => { setCatchN(null); setCur(n); window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }} />}
       {recap && <div className="fh-recap" role="dialog" aria-label="Where was I?">
         <div className="fh-recap-top"><b>↩ Where was I? · line {recap.n}</b><button onClick={() => setRecap(null)} aria-label="Close">✕</button></div>
         <p dir="auto" className={heCls(recap.text)}>{recap.text ?? (recap.err ? 'Couldn’t get it right now. Try again in a moment.' : 'Thinking…')}</p>
