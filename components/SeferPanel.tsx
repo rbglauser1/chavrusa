@@ -184,18 +184,64 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const viewH = (el: HTMLElement) => (docScroll ? window.innerHeight : el.clientHeight);
   // A line he tapped himself is already in front of him: don't scroll it back to its start (Nov 10).
   const tappedLine = useRef<{ ref: string; n: number; at: number } | null>(null);
+  // Nov 30: landing on the place in one go. Opening to a place (Continue, coming back after a refresh) used to show the
+  // page, then move it two or three times as the fonts, the Step headings, the notes and the AI boxes came in. Now the
+  // text stays out of sight while it is put at the place and held there as the page fills in; it appears once it has
+  // settled (at most a second and a half), and is still held there, without a visible jump, as late boxes come in above,
+  // until he touches, scrolls or types (or after 8 seconds).
+  const landing = useRef<(() => void) | null>(null);
+  function land(put: () => void) {
+    const box = bodyRef.current; if (!box) return;
+    landing.current?.();
+    const flow = box.querySelector('.sefer-flow') ?? box;
+    box.classList.add('sefer-landing');
+    let stopped = false, shown = false, changed = Date.now();
+    const t0 = Date.now();
+    const show = () => { if (shown) return; shown = true; box.classList.remove('sefer-landing'); };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (!stopped) { changed = Date.now(); put(); } }) : null;
+    ro?.observe(flow);
+    const evs = ['touchstart', 'wheel', 'keydown', 'pointerdown'] as const;
+    const end = () => {
+      if (stopped) return; stopped = true;
+      ro?.disconnect(); window.clearInterval(iv); show();
+      evs.forEach((e) => window.removeEventListener(e, end));
+      if (landing.current === end) landing.current = null;
+    };
+    const iv = window.setInterval(() => {
+      const now = Date.now();
+      if (!shown && (now - changed > 260 || now - t0 > 1500)) { put(); show(); }
+      if (now - t0 > 8000) end();
+    }, 70);
+    evs.forEach((e) => window.addEventListener(e, end, { passive: true, once: true }));
+    landing.current = end;
+    put();
+  }
+  useEffect(() => () => { landing.current?.(); }, []);
+  const landedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!src?.focus || restoring.current) return;
     const tl = tappedLine.current;
     if (tl && tl.ref === src.ref && tl.n === src.focus && Date.now() - tl.at < 4000) return;
     // Land at the start of the line (its Hebrew first), with the step heading above it when Steps are on.
-    const t = window.setTimeout(() => {
+    const lineTop = () => {
       let el = bodyRef.current?.querySelector(`[data-line="${src.focus}"]`) as HTMLElement | null;
       while (el?.previousElementSibling && (el.previousElementSibling as HTMLElement).classList.contains('move')) el = el.previousElementSibling as HTMLElement;
-      el?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    }, 120);
+      return el;
+    };
+    if (landedRef.current !== src.ref) {
+      // The first time this page opens: straight to the place, out of sight until it settles (unless the exact spot
+      // from last time is being put back, just below).
+      landedRef.current = src.ref;
+      let spotHere = false;
+      try { const sp = JSON.parse(localStorage.getItem('chavrusa-spot') ?? 'null'); spotHere = !!sp && sp.ref === src.ref && Date.now() - sp.at < 14 * 86400_000 && Math.abs(src.focus - sp.line) <= 1; } catch { /* optional */ }
+      if (spotHere || isComm) return;
+      land(() => lineTop()?.scrollIntoView({ block: 'start', behavior: 'auto' }));
+      return;
+    }
+    // Later moves on the same page (the voice, a link): a smooth scroll, as before.
+    const t = window.setTimeout(() => lineTop()?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120);
     return () => window.clearTimeout(t);
-  }, [src?.ref, src?.focus, selected]);
+  }, [src?.ref, src?.focus, selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const canTranslate = settings.display !== 'off';
 
@@ -567,18 +613,14 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     if (s0.e?.length) setEOpen(set(s0.e));
     if (s0.h?.length) setHOpen(set(s0.h));
     if (s0.b) setBOpen(s0.b);
-    let moved = false;
-    const stop = () => { moved = true; };
     const put = () => {
-      if (moved) return;
       const box = sc(), el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${s0.line}"]`);
       if (!box || !el) return;
       box.scrollTop += el.getBoundingClientRect().top - (viewTop(box) + 8) + s0.off;
     };
-    const ts = [700, 1600, 3000].map((ms) => window.setTimeout(put, ms)); // again as the boxes fill in
-    window.addEventListener('touchstart', stop, { once: true, passive: true });
-    window.addEventListener('wheel', stop, { once: true, passive: true });
-    return () => { ts.forEach((t) => window.clearTimeout(t)); window.removeEventListener('touchstart', stop); window.removeEventListener('wheel', stop); };
+    // Nov 30: out of sight until it has settled there, and held there as the boxes fill in (land, above).
+    landedRef.current = src.ref;
+    land(put);
   }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The bumper: at the very top or bottom of an amud the page stops. A gentle extra push (pulling a little further
@@ -752,10 +794,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const k = restoring.current;
     if (!k) return;
     const put = () => { const el = sc(); if (el) { el.scrollTop = k.top; lastTop.current = k.top; } };
-    requestAnimationFrame(put);
-    const ts = [120, 400, 900].map((ms) => window.setTimeout(put, ms));
+    if (src) landedRef.current = src.ref;
+    land(put); // Nov 30: in one go (see land)
     const done = window.setTimeout(() => { restoring.current = null; }, 1000);
-    return () => { ts.forEach((t) => window.clearTimeout(t)); window.clearTimeout(done); };
+    return () => { window.clearTimeout(done); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Remember the place as he reads.
   useEffect(() => { if (src && !restoring.current) kept.set(src.ref, { prev: prevSrc, next: nextSrc, top: lastTop.current, at: Date.now() }); }, [src?.ref, prevSrc, nextSrc]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -354,3 +354,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 [data-paper='night'] .cue-next { background: #13262a; border-color: #1f4448; }
 .cue-now b, .cue-next b { display: block; font: 700 12px var(--f-ui); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
 .cue-now > span:first-child, .cue-next > span:first-child { font-size: 20px; line-height: 1.2; }
+
+/* Nov 30: opening to a place: the text stays out of sight until it has settled there, then appears (SeferPanel land). */
+.sefer-landing .sefer-flow { opacity: 0; }
+.sefer-flow { transition: opacity .16s ease; }

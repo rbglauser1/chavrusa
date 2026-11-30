@@ -418,7 +418,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
           </>
         )}
       </div>}
-      {catchN != null && <CatchUp key={`${base}:${catchN}`} base={base} n={Math.min(Math.max(1, catchN), total || catchN)} onClose={() => setCatchN(null)} onGo={(n) => { setCatchN(null); setCur(n); window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }} />}
+      {catchN != null && <span key={`${base}:${catchN}`}><CatchUp base={base} n={Math.min(Math.max(1, catchN), total || catchN)} onClose={() => setCatchN(null)} onGo={(n) => { setCatchN(null); setCur(n); window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }} /></span>}
       {recap && <div className="fh-recap" role="dialog" aria-label="Where was I?">
         <div className="fh-recap-top"><b>↩ Where was I? · line {recap.n}</b><button onClick={() => setRecap(null)} aria-label="Close">✕</button></div>
         <p dir="auto" className={heCls(recap.text)}>{recap.text ?? (recap.err ? 'Couldn’t get it right now. Try again in a moment.' : 'Thinking…')}</p>
