@@ -217,6 +217,15 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     put();
   }
   useEffect(() => () => { landing.current?.(); }, []);
+  // Nov 30: back from the Library to the same page (without opening something else): the page as it was, in one go,
+  // instead of the top of the amud.
+  const libBack = useRef<{ ref: string; top: number } | null>(null);
+  useEffect(() => {
+    if (showLib) { if (src?.ref) libBack.current = { ref: src.ref, top: lastTop.current }; return; }
+    const b = libBack.current; libBack.current = null;
+    if (!b || !src || src.ref !== b.ref || b.top < 40) return;
+    land(() => { const el = sc(); if (el) { el.scrollTop = b.top; lastTop.current = b.top; } });
+  }, [showLib]); // eslint-disable-line react-hooks/exhaustive-deps
   const landedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!src?.focus || restoring.current) return;
@@ -440,7 +449,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
 
   // Scrolling up past the top: the end of the previous amud / perek appears above (kept in place while it loads).
   const prevRef = src && !isComm && !/:\d+(-\d+)?$/.test(src.ref) ? prevSection(src.ref) : null;
-  const restoring = useRef((() => { const k = src ? kept.get(src.ref) : undefined; return k && Date.now() - k.at < 600_000 && k.top > 40 ? k : null; })());
+  const restoring = useRef((() => { const k = src ? kept.get(src.ref) : undefined; return k && Date.now() - k.at < 6 * 3600_000 && k.top > 40 ? k : null; // Nov 30: kept 6 hours (was 10 minutes) })());
   const [prevSrc, setPrevSrc] = useState<SourceData | null>(restoring.current?.prev ?? null);
   const [prevState, setPrevState] = useState<'idle' | 'loading' | 'none'>('idle');
   const prevHeight = useRef<number | null>(null);
