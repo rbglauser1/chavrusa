@@ -449,7 +449,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
 
   // Scrolling up past the top: the end of the previous amud / perek appears above (kept in place while it loads).
   const prevRef = src && !isComm && !/:\d+(-\d+)?$/.test(src.ref) ? prevSection(src.ref) : null;
-  const restoring = useRef((() => { const k = src ? kept.get(src.ref) : undefined; return k && Date.now() - k.at < 6 * 3600_000 && k.top > 40 ? k : null; // Nov 30: kept 6 hours (was 10 minutes) })());
+  const restoring = useRef((() => { const k = src ? kept.get(src.ref) : undefined; return k && Date.now() - k.at < 6 * 3600_000 && k.top > 40 ? k : null; /* Nov 30: kept 6 hours (was 10 minutes) */ })());
   const [prevSrc, setPrevSrc] = useState<SourceData | null>(restoring.current?.prev ?? null);
   const [prevState, setPrevState] = useState<'idle' | 'loading' | 'none'>('idle');
   const prevHeight = useRef<number | null>(null);
