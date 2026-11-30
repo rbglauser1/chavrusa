@@ -1,6 +1,6 @@
 'use client';
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BoldEn } from './BoldEn';
 import { Interlinear, pairPhrases } from './Interlinear';
@@ -840,7 +840,20 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     el.addEventListener('click', on, true);
     return () => el.removeEventListener('click', on, true);
   });
+  // Nov 30: tapping a line opens its ✦ and sources and closes the last line's. When that last line is above, its
+  // buttons folding away pulled the page up under the finger. The tapped line now stays exactly where it was.
+  const keepAt = useRef<{ i: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const k = keepAt.current; if (!k) return; keepAt.current = null;
+    const el = bodyRef.current?.querySelector<HTMLElement>(`[data-line="${k.i + 1}"]`); if (!el) return;
+    const d = el.getBoundingClientRect().top - k.top;
+    if (Math.abs(d) < 1) return;
+    let sc: HTMLElement | null = el.parentElement;
+    while (sc && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
+    if (sc) sc.scrollTop += d; else window.scrollBy(0, d);
+  }, [picked, open]);
   function toggleLine(i: number) {
+    { const el = bodyRef.current?.querySelector<HTMLElement>(`[data-line="${i + 1}"]`); keepAt.current = el ? { i, top: el.getBoundingClientRect().top } : null; }
     if (embedded) { setPicked((p) => (p === i ? null : i)); if (listOpen === i) setListOpen(null); }
     if (src) tappedLine.current = { ref: src.ref, n: i + 1, at: Date.now() };
     if (src && onPoint && !/ on /i.test(src.ref)) onPoint(src, i + 1);
