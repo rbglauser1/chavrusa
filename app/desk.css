@@ -511,3 +511,16 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sg-2 > .sg-head .sg-ic svg { width: 18px; height: 18px; }
 .sg-guide { margin: 0 0 12px; }
 .sg-guide .sg-ic { margin-right: 0; }
+
+/* Nov 30: the drawn face's mouth takes the shape of each sound (TalkingFace useMotion sets --mw, --mo, --teeth, --jaw);
+   its eyes move (--gx, --gy) and its brows lift (--brow). The photo faces' mouths take the width and opening too. */
+.tface-svg .tf-mouth { transform-box: fill-box; transform-origin: 50% 35%; transform: scale(var(--mw, 1), calc(.1 + var(--mo, 0) * .9)); }
+.tface-svg .tf-teeth { opacity: var(--teeth, .3); }
+.tface-svg .tf-tongue { opacity: calc(var(--mo, 0) * 1.4); }
+.tface-svg .tf-jaw { transform: translateY(calc(var(--jaw, 0) * 7.5px)); }
+.tface-svg .tf-lip { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(var(--mw, 1)); }
+.tface-svg .tf-eyes { transform: translate(var(--gx, 0px), var(--gy, 0px)); }
+.tface-svg .tf-brows { transform: translateY(var(--brow, 0px)); }
+.tface-hole { transform: translateY(-8%) scale(var(--mw, 1), var(--mo, 0)); }
+.tface-jaw { transform: translateY(calc(var(--jaw, 0) * 12%)); }
+@media (prefers-reduced-motion: reduce) { .tface-svg .tf-eyes, .tface-svg .tf-brows { transform: none; } }

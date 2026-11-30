@@ -7,7 +7,7 @@
 // No outside service, nothing paid per minute.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { voiceLevel } from '@/lib/voiceLevel';
+import { clearSaid, nextSyl, sayText, voiceLevel } from '@/lib/voiceLevel';
 
 export const FACE_PHOTO_KEY = 'chavrusa-face-photo';
 export const FACE_MOUTH_KEY = 'chavrusa-face-mouth';
@@ -46,32 +46,97 @@ export function useFacePhoto() {
 
 // The motion: one loop sets a few CSS variables on the face (--open 0..1, --lid 0..1, --sway deg, --bob px), and the
 // drawing follows them. No re-rendering sixty times a second.
-function useMotion(root: React.RefObject<HTMLElement | null>, speaking: () => boolean, demo: boolean) {
+// Nov 30: and the mouth's shape (--mw width, --mo opening, --teeth, --jaw), from the words he is saying (lib/voiceLevel
+// sayText): each new syllable in the loudness takes the next shape. The eyes (--gx, --gy) look at you while you talk,
+// glance away now and then while he talks, and up while he thinks; the brows (--brow) lift on a strong syllable, and
+// the head gives a small nod on it, and now and then while he listens.
+const SHAPES = { // width, how far it opens, teeth showing, how far the jaw drops
+  A: [1, 1, 0.35, 1], E: [1.28, 0.55, 1, 0.55], O: [0.78, 0.9, 0.1, 0.85], U: [0.56, 0.5, 0, 0.45],
+  M: [1.05, 0, 0, 0.05], F: [1.05, 0.22, 1, 0.2], R: [1, 0.08, 0.2, 0.1],
+} as const;
+type ShapeId = keyof typeof SHAPES;
+const DEMO_SAY = "Let's look at what Rashi says here. He asks a very good question about this word, and the answer is beautiful.";
+
+function useMotion(root: React.RefObject<HTMLElement | null>, speaking: () => boolean, demo: boolean, stateOf?: () => string) {
   const speakRef = useRef(speaking);
   speakRef.current = speaking;
+  const stateRef = useRef(stateOf);
+  stateRef.current = stateOf;
   useEffect(() => {
     let alive = true, raf = 0, lvl = -1, open = 0;
     let nextBlink = performance.now() + 1800 + Math.random() * 2500, blinkAt = -1;
+    // syllables: armed (waiting for the next rise), the dip before it and the peak of the current one
+    let armed = true, low = 0, high = 0, sylAt = -1e9, syl: { v: ShapeId; lead?: 'M' | 'F' } = { v: 'R' }, avg = 0.3;
+    const cur = { mw: 1, mo: 0, teeth: 0.2, jaw: 0 };
+    let gx = 0, gy = 0, gtx = 0, gty = 0, nextGlance = performance.now() + 2500, glanceEnd = 0;
+    let brow = 0, nod = 0, nextNod = performance.now() + 3500, prevState = '';
+    if (demo) clearSaid();
     (async () => { while (alive) { lvl = demo ? -1 : await voiceLevel(); await new Promise((r) => setTimeout(r, 55)); } })();
     const talk = (t: number) => { // when the loudness isn't known: a natural-looking run of syllables, with short pauses
       const phrase = Math.sin(t / 1300) > -0.75 ? 1 : 0.1;
       return phrase * Math.max(0, 0.18 + 0.55 * Math.abs(Math.sin(t / 92)) * (0.55 + 0.45 * Math.sin(t / 287)));
     };
+    const pickSyl = () => {
+      let n = nextSyl();
+      if (!n && demo) { sayText(DEMO_SAY); n = nextSyl(); }
+      if (n) return n;
+      const r = Math.random(); // nothing known (a recorded clip): a natural mix of shapes
+      return { v: (r < 0.34 ? 'A' : r < 0.62 ? 'E' : r < 0.82 ? 'O' : 'U') as ShapeId, lead: Math.random() < 0.15 ? 'M' as const : undefined };
+    };
     const tick = (t: number) => {
       const el = root.current;
+      const state = demo ? 'speaking' : stateRef.current?.() ?? (speakRef.current() ? 'speaking' : 'listening');
+      if (prevState === 'speaking' && state !== 'speaking' && state !== 'thinking') clearSaid(); // his turn ended or was cut off
+      prevState = state;
       const on = demo || speakRef.current();
-      let target = 0;
-      if (lvl >= 0) target = Math.min(1, Math.pow(Math.max(0, (lvl - 0.006) / 0.17), 0.7));
-      else if (on) target = talk(t);
+      let sig = 0;
+      if (lvl >= 0) sig = Math.min(1, Math.pow(Math.max(0, (lvl - 0.006) / 0.17), 0.7));
+      else if (on) sig = talk(t);
+      // a new syllable: the loudness rises clearly above the dip before it
+      if (armed) {
+        low = Math.min(low, sig);
+        if (sig > 0.14 && sig > low + 0.1) { armed = false; high = sig; sylAt = t; syl = pickSyl(); if (sig > avg * 1.35 && sig > 0.45) { brow = 1; nod = 1; } }
+      } else {
+        high = Math.max(high, sig);
+        if (sig < high * 0.62 || sig < 0.08) { armed = true; low = sig; }
+      }
+      avg += (sig - avg) * 0.02;
+      const since = t - sylAt;
+      const shapeNow: ShapeId = sig < 0.05 ? 'R' : syl.lead && since < 85 ? syl.lead : syl.v;
+      const sh = SHAPES[shapeNow];
+      const target = shapeNow === 'M' ? 0 : sig;
       open += (target - open) * (target > open ? 0.6 : 0.32);
+      const k = 0.38;
+      cur.mw += (sh[0] - cur.mw) * k;
+      cur.mo += (open * sh[1] - cur.mo) * 0.5;
+      cur.teeth += (sh[2] - cur.teeth) * k;
+      cur.jaw += (open * sh[3] - cur.jaw) * 0.45;
       if (t > nextBlink) { blinkAt = t; nextBlink = t + 2200 + Math.random() * 3800; }
       const b = blinkAt < 0 ? 1 : Math.min(1, Math.abs((t - blinkAt) / 75 - 1)); // closes and opens in about 150 ms
       if (b >= 1 && t - blinkAt > 150) blinkAt = -1;
+      // the eyes
+      if (state === 'thinking' || state === 'connecting') { gtx = -2.2; gty = -2; }
+      else if (t > nextGlance) {
+        if (on && Math.random() < 0.7) { gtx = (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 1.4); gty = -0.6 + Math.random() * 1.4; glanceEnd = t + 500 + Math.random() * 700; }
+        else { gtx = (Math.random() - 0.5) * 0.8; gty = (Math.random() - 0.5) * 0.6; glanceEnd = t + 300; }
+        nextGlance = t + (on ? 1600 : 2600) + Math.random() * 2600;
+      } else if (glanceEnd && t > glanceEnd) { gtx = 0; gty = 0; glanceEnd = 0; }
+      gx += (gtx - gx) * 0.25; gy += (gty - gy) * 0.25;
+      // a nod: on a strong syllable, and now and then while he listens to you
+      if (state === 'listening' && t > nextNod) { nod = 0.8; nextNod = t + 3200 + Math.random() * 3500; }
+      brow *= 0.93; nod *= 0.9;
       const sway = Math.sin(t / 1900) * 1.1 + (on ? Math.sin(t / 610) * 0.7 : 0);
-      const bob = Math.sin(t / 2300) * 0.8 + open * 1.2;
+      const bob = Math.sin(t / 2300) * 0.8 + open * 1.2 + Math.sin((1 - nod) * Math.PI) * nod * 2.6;
       if (el) {
         el.style.setProperty('--open', open.toFixed(3));
+        el.style.setProperty('--mw', cur.mw.toFixed(3));
+        el.style.setProperty('--mo', cur.mo.toFixed(3));
+        el.style.setProperty('--teeth', cur.teeth.toFixed(3));
+        el.style.setProperty('--jaw', cur.jaw.toFixed(3));
         el.style.setProperty('--lid', b.toFixed(3));
+        el.style.setProperty('--gx', `${gx.toFixed(2)}px`);
+        el.style.setProperty('--gy', `${gy.toFixed(2)}px`);
+        el.style.setProperty('--brow', `${(-brow * 2.4).toFixed(2)}px`);
         el.style.setProperty('--sway', `${sway.toFixed(2)}deg`);
         el.style.setProperty('--bob', `${bob.toFixed(2)}px`);
       }
@@ -102,13 +167,17 @@ function DrawnFace() {
         <path d="M50 92 Q52 58 78 48 Q66 70 60 96Z" fill="#7a6d63" opacity=".85" />
         <path d="M150 92 Q148 58 122 48 Q134 70 140 96Z" fill="#7a6d63" opacity=".85" />
         <path d="M62 56 Q100 22 138 56 Q100 44 62 56Z" fill="#15161a" />
+<g className="tf-brows">
         <path d="M70 83 Q80 77 91 82" stroke="#5b4f47" strokeWidth="3.4" fill="none" strokeLinecap="round" />
         <path d="M109 82 Q120 77 130 83" stroke="#5b4f47" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+        </g>
         <g>
           <ellipse cx="80" cy="97" rx="8.5" ry="6" fill="#fbf8f3" />
           <ellipse cx="120" cy="97" rx="8.5" ry="6" fill="#fbf8f3" />
-          <circle cx="81" cy="97.5" r="4.2" fill="#4a3627" /><circle cx="121" cy="97.5" r="4.2" fill="#4a3627" />
-          <circle cx="82.3" cy="96.2" r="1.3" fill="#fff" /><circle cx="122.3" cy="96.2" r="1.3" fill="#fff" />
+          <g className="tf-eyes">
+            <circle cx="81" cy="97.5" r="4.2" fill="#4a3627" /><circle cx="121" cy="97.5" r="4.2" fill="#4a3627" />
+            <circle cx="82.3" cy="96.2" r="1.3" fill="#fff" /><circle cx="122.3" cy="96.2" r="1.3" fill="#fff" />
+          </g>
           <rect className="tf-lid" x="70" y="90" width="21" height="14" fill="#e3b792" />
           <rect className="tf-lid" x="110" y="90" width="21" height="14" fill="#e3b792" />
         </g>
@@ -119,10 +188,15 @@ function DrawnFace() {
         <path d="M100 100 Q96 118 92 124 Q100 128 108 124" stroke="#b9805e" strokeWidth="2.4" fill="none" strokeLinecap="round" />
         {/* the beard on the cheeks stays; its chin moves down with the jaw */}
         <path d="M52 112 Q54 140 70 152 Q84 160 100 160 Q116 160 130 152 Q146 140 148 112 Q150 150 138 166 Q120 176 100 176 Q80 176 62 166 Q50 150 52 112Z" fill="url(#tf-beard)" />
-        <g className="tf-mouth"><ellipse cx="100" cy="141" rx="13" ry="8" fill="#3a1714" /><rect x="90" y="133.5" width="20" height="3.2" rx="1.5" fill="#efe9df" /></g>
+        {/* Nov 30: the mouth takes the shape of the sound (wide for ee, round for oh, small and round for oo) */}
+        <g className="tf-mouth">
+          <ellipse cx="100" cy="141" rx="13" ry="8" fill="#3a1714" />
+          <ellipse className="tf-tongue" cx="100" cy="146.5" rx="7" ry="3" fill="#a5524a" />
+          <rect className="tf-teeth" x="89" y="133.5" width="22" height="3.4" rx="1.5" fill="#efe9df" />
+        </g>
         <g className="tf-jaw">
           <path d="M70 150 Q84 158 100 158 Q116 158 130 150 Q134 178 118 194 Q100 204 82 194 Q66 178 70 150Z" fill="url(#tf-beard)" />
-          <path d="M86 150 Q100 155 114 150" stroke="#b77a68" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path className="tf-lip" d="M86 150 Q100 155 114 150" stroke="#b77a68" strokeWidth="3" fill="none" strokeLinecap="round" />
         </g>
         <path d="M80 134 Q90 128 100 132 Q110 128 120 134 Q112 139 100 136 Q88 139 80 134Z" fill="#6a5d54" />
       </g>
@@ -148,11 +222,11 @@ function PhotoFace({ photo, mouth }: { photo: string; mouth: Mouth }) {
 }
 
 /** The face itself (also the preview in Settings). */
-export function FaceView({ speaking, demo = false, kind, photo, mouth, className = '', style }: {
-  speaking: () => boolean; demo?: boolean; kind: FaceKind; photo?: string | null; mouth?: Mouth | null; className?: string; style?: CSSProperties;
+export function FaceView({ speaking, demo = false, kind, photo, mouth, className = '', style, stateOf }: {
+  speaking: () => boolean; demo?: boolean; kind: FaceKind; photo?: string | null; mouth?: Mouth | null; className?: string; style?: CSSProperties; stateOf?: () => string;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
-  useMotion(root, speaking, demo);
+  useMotion(root, speaking, demo, stateOf);
   if (kind !== 'drawn' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
   return (
     <div ref={root} className={`tface-view ${className}`} style={style}>
@@ -227,7 +301,7 @@ export default function TalkingFace({ state, kind, onEnd }: { state: string; kin
   return createPortal(
     <div ref={box} className={`tface ${big ? 'big' : ''} ${drag.current?.moved ? 'moving' : ''} s-${state}`} role="img" aria-label={`Your chavrusa · ${SAYS[state] ?? ''}`}
       style={at} onClick={toggle} {...drags}>
-      <FaceView speaking={() => stateRef.current === 'speaking'} kind={use} photo={face.photo} mouth={face.mouth} />
+      <FaceView speaking={() => stateRef.current === 'speaking'} stateOf={() => stateRef.current} kind={use} photo={face.photo} mouth={face.mouth} />
       <span className="tface-say">{SAYS[state] ?? ''}</span>
       <button className="tface-x" onClick={(e) => { e.stopPropagation(); setMiniKept(true); }} aria-label="Make it small">–</button>
       <button className="tface-end on-face" onClick={end} aria-label="End the voice call">End</button>

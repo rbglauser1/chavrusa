@@ -1,5 +1,5 @@
 'use client';
-import { clearVoicePeer, setVoicePeer } from '@/lib/voiceLevel';
+import { clearVoicePeer, sayText, setVoicePeer } from '@/lib/voiceLevel';
 import { takeVoiceGuide } from '@/lib/voiceGuide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { heReadNote, voiceHe, type HeRead } from '@/lib/hebrew';
@@ -331,6 +331,7 @@ export function useLive(opts: {
         setS('speaking');
         if (typeof e.delta === 'string' && !answering.current && !pending.current.size) voiceBuf.current += e.delta;
         if (typeof e.delta === 'string') saidAll.current += e.delta;
+        if (typeof e.delta === 'string') sayText(e.delta); // the face's mouth shapes (Nov 30)
         if (typeof e.delta === 'string') { if (!recOut.current) { recOutAt.current = Date.now(); logLine('VOICE', '▶ starts speaking'); } recOut.current += e.delta; }
         if (typeof e.delta === 'string') {
           voiceAll.current += e.delta;

@@ -1,5 +1,5 @@
 'use client';
-import { setVoicePeer } from '@/lib/voiceLevel';
+import { sayText, setVoicePeer } from '@/lib/voiceLevel';
 // Gemini Live (a test, side by side with GPT-Live; Settings → Voice → Live voice).
 // The same job as useLive, with the same controls, so the rest of the app doesn't care which voice is talking:
 // the phone talks to Google directly over a WebSocket (with a short-lived pass from our server), streams the
@@ -382,6 +382,7 @@ export function useGeminiLive(opts: Opts) {
       const r = reading.current; if (r && sc.inputTranscription.text.trim()) { reading.current = null; r(false); }
     }
     if (sc.outputTranscription?.text && !answering.current && !pending.current.size) voiceBuf.current += sc.outputTranscription.text;
+    if (sc.outputTranscription?.text) sayText(sc.outputTranscription.text); // the face's mouth shapes (Nov 30)
     if (sc.outputTranscription?.text) { saidAll.current += sc.outputTranscription.text; recOut.current += sc.outputTranscription.text; saidTail.current = (saidTail.current + sc.outputTranscription.text).slice(-200); }
     for (const p of sc.modelTurn?.parts ?? []) if (p?.inlineData?.data && String(p.inlineData.mimeType ?? '').startsWith('audio')) playPcm(p.inlineData.data);
     if (sc.interrupted) { logLine('EVENT', 'interrupted (the learner spoke)'); flushOut(' (interrupted)'); stopPlayback(); setS(pending.current.size ? 'thinking' : 'listening'); }
