@@ -191,12 +191,47 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
     if (tail) say(`✓ Learning today${tail}`);
   }, [cur, wins, total, base]);
 
+  // Nov 30: one piece at a time: when the line is shown sentence by sentence or phrase by phrase, One line at a time
+  // shows one sentence (or phrase) and its English; Next and Back go piece by piece, then on to the next line.
+  const [pk, setPk] = useState(0);
+  const [pc, setPc] = useState(1);
+  const pkRef = useRef(0); pkRef.current = pk;
+  const wantLast = useRef(false);
+  const piecesOf = (n: number | null) => (n ? Array.from(lineEl(n)?.querySelectorAll<HTMLElement>(':scope .il-pair') ?? []) : []);
+  useEffect(() => {
+    if (!one || cur == null) { setPc(1); return; }
+    const apply = () => {
+      document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on'));
+      document.querySelectorAll('[data-fh-pieces]').forEach((e) => e.removeAttribute('data-fh-pieces'));
+      const ps = piecesOf(cur);
+      setPc(Math.max(1, ps.length));
+      if (ps.length < 2) return;
+      let k = pkRef.current;
+      if (wantLast.current) { wantLast.current = false; k = ps.length - 1; setPk(k); }
+      k = Math.min(k, ps.length - 1);
+      lineEl(cur)?.setAttribute('data-fh-pieces', '');
+      ps[k].classList.add('fh-pc-on');
+    };
+    apply(); const t = window.setTimeout(apply, 400);
+    return () => window.clearTimeout(t);
+  }, [one, cur, pk, base]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { document.querySelectorAll('.fh-pc-on').forEach((e) => e.classList.remove('fh-pc-on')); document.querySelectorAll('[data-fh-pieces]').forEach((e) => e.removeAttribute('data-fh-pieces')); }, []);
+  const prevCur = useRef<number | null>(null);
+  useEffect(() => { if (prevCur.current !== cur) { prevCur.current = cur; if (!wantLast.current) setPk(0); } }, [cur]);
+
   // One line at a time: Next and Back, and a sideways swipe.
   const go = (d: number) => {
     const c = curRef.current ?? 1;
+    const ps = one ? piecesOf(c) : [];
+    if (ps.length > 1) {
+      const k = pkRef.current + d;
+      if (k >= 0 && k < ps.length) { setPk(k); window.setTimeout(() => ps[k]?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30); return; }
+    }
     const n = Math.max(1, Math.min(total, c + d));
+    if (n === c) return;
+    wantLast.current = d < 0;
     setCur(n);
-    window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
+    window.setTimeout(() => { const qs = one ? piecesOf(n) : []; const at = qs.length > 1 ? (d < 0 ? qs[qs.length - 1] : qs[0]) : lineEl(n); at?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 30);
   };
   useEffect(() => {
     if (!one && !quiet) return;
@@ -359,9 +394,9 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
       {bar && <div className="fh-bar" role="progressbar" aria-label="How far through" aria-valuemin={0} aria-valuemax={total} aria-valuenow={Math.max(best.current, cur ?? 0)}><i style={{ width: `${Math.min(100, (Math.max(best.current, cur ?? 0) / Math.max(1, total)) * 100)}%` }} /></div>}
       {goal && <div className={`fh-goal ${goalDone ? 'done' : ''}`}>🎯 {goalDone ? '✓' : goal === 'step' ? 'one Step' : `${goalAt}/${goalN}`}</div>}
       {(one || quiet) && <div className="fh-nav" role="group" aria-label="One line at a time">
-        <button onClick={() => go(-1)} disabled={(cur ?? 1) <= 1} aria-label="Previous line">‹ Back</button>
-        <span>Line {cur ?? '–'} of {total}</span>
-        <button onClick={() => go(1)} disabled={(cur ?? 1) >= total} aria-label="Next line">Next ›</button>
+        <button onClick={() => go(-1)} disabled={(cur ?? 1) <= 1 && pk <= 0} aria-label="Back">‹ Back</button>
+        <span>Line {cur ?? '–'}{one && pc > 1 ? ` · ${pk + 1} of ${pc}` : ` of ${total}`}</span>
+        <button onClick={() => go(1)} disabled={(cur ?? 1) >= total && pk >= pc - 1} aria-label="Next">Next ›</button>
         {oneOnce && !settings.oneLine && <button className="fh-nav-x" onClick={leaveOnce} aria-label="Back to the whole page">✕</button>}
       </div>}
       {toast && <div className="fh-toast" role="status">{toast}</div>}

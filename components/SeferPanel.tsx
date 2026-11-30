@@ -71,7 +71,7 @@ interface Props {
 // Nov 18: in a perek of Mishnah each line is one mishnah; a clear heading marks where each one begins.
 const HE_NUM = (n: number) => { const o = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], t = ['', 'י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ']; return n === 15 ? 'טו' : n === 16 ? 'טז' : t[Math.floor(n / 10)] + o[n % 10]; };
 const mishnahHead = (ref: string | undefined, n: number) => (ref && /^Mishnah [^:]+ \d+$/.test(ref) ? <div className="mishnah-head" aria-hidden="true"><span>Mishnah {n}</span><span className="he" dir="rtl">משנה {HE_NUM(n)}</span></div> : null);
-const kept = new Map<string, { prev: SourceData | null; next: SourceData | null; top: number; at: number }>();
+const kept = new Map<string, { prev: SourceData | null; next: SourceData | null; top: number; at: number; line?: number; off?: number }>();
 
 // The reading window's shade (Settings → Reading window): size 1–9 sets how tall the clear area is, shade 1–9 how dark
 // the rest is (5 and 5: the look the learner chose). Since Nov 14 a rounded box with soft edges — between the first
@@ -219,12 +219,12 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   useEffect(() => () => { landing.current?.(); }, []);
   // Nov 30: back from the Library to the same page (without opening something else): the page as it was, in one go,
   // instead of the top of the amud.
-  const libBack = useRef<{ ref: string; top: number } | null>(null);
+  const libBack = useRef<{ ref: string; top: number; a: { line: number; off: number } | null } | null>(null);
   useEffect(() => {
-    if (showLib) { if (src?.ref) libBack.current = { ref: src.ref, top: lastTop.current }; return; }
+    if (showLib) { if (src?.ref) libBack.current = { ref: src.ref, top: lastTop.current, a: kept.get(src.ref)?.line ? { line: kept.get(src.ref)!.line!, off: kept.get(src.ref)!.off ?? 0 } : null }; return; }
     const b = libBack.current; libBack.current = null;
     if (!b || !src || src.ref !== b.ref || b.top < 40) return;
-    land(() => { const el = sc(); if (el) { el.scrollTop = b.top; lastTop.current = b.top; } });
+    land(() => { const el = sc(); if (!el) return; if (!(b.a && putAnchor(b.a))) el.scrollTop = b.top; lastTop.current = el.scrollTop; });
   }, [showLib]); // eslint-disable-line react-hooks/exhaustive-deps
   const landedRef = useRef<string | null>(null);
   useEffect(() => {
@@ -522,6 +522,21 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const r = requestAnimationFrame(() => { const el = sc(); if (el) el.scrollTop = t; });
     return () => cancelAnimationFrame(r);
   }, [docScroll]);
+  const anchorNow = (): { line: number; off: number } | null => {
+    const box = sc(); if (!box) return null;
+    const top = viewTop(box) + 8;
+    for (const el of Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > top) { const n = Number(el.dataset.line); return n > 0 ? { line: n, off: r.top - viewTop(box) } : null; }
+    }
+    return null;
+  };
+  const putAnchor = (a: { line: number; off: number }) => {
+    const box = sc(), el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${a.line}"]`);
+    if (!box || !el) return false;
+    box.scrollTop += el.getBoundingClientRect().top - viewTop(box) - a.off;
+    return true;
+  };
   function onBodyScroll() {
     const el = sc();
     if (!el) return;
@@ -530,7 +545,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     // Nov 26: the same going up. Scrolling up near the top, the amud before comes in above by itself, and the page stays
     // exactly where it was (see the ResizeObserver below); once he has scrolled up into it and stopped, it becomes the page.
     if (goingUp && prevRef && !prevSrc && prevState === 'idle' && !isComm && !restoring.current && el.scrollTop < viewH(el) * 0.8) loadPrev(true);
-    if (src && !restoring.current) kept.set(src.ref, { prev: prevSrc, next: nextSrc, top: el.scrollTop, at: Date.now() });
+    // Nov 30: also the line at the top of the screen and how far down it sits, so coming back lands on that line even
+    // while the boxes above are still filling in (the pixel place alone moved once they had).
+    if (src && !restoring.current) { const a = anchorNow(); kept.set(src.ref, { prev: prevSrc, next: nextSrc, top: el.scrollTop, at: Date.now(), ...(a ?? {}) }); }
     const mid = viewTop(el) + viewH(el) / 2;
     const pv = prevElRef.current?.getBoundingClientRect(), nx = endRef.current?.getBoundingClientRect();
     const where = prevSrc && pv && pv.bottom > mid ? 'prev' : nextSrc && nx && nx.top < mid ? 'next' : 'main';
@@ -802,7 +819,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   useEffect(() => {
     const k = restoring.current;
     if (!k) return;
-    const put = () => { const el = sc(); if (el) { el.scrollTop = k.top; lastTop.current = k.top; } };
+    const put = () => { const el = sc(); if (!el) return; if (!(k.line && putAnchor({ line: k.line, off: k.off ?? 0 }))) el.scrollTop = k.top; lastTop.current = el.scrollTop; };
     if (src) landedRef.current = src.ref;
     land(put); // Nov 30: in one go (see land)
     const done = window.setTimeout(() => { restoring.current = null; }, 1000);
