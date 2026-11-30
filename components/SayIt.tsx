@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
+import ExplainSheet from './ExplainSheet';
 import { useBackLayer } from '@/lib/back';
 import { useKept, wasKept } from '@/lib/uiKeep';
 import { SAY_GROUPS, SAY_ITEMS, lastUsed, noteUse, useSayPrefs, type SayGroup } from '@/lib/sayPrefs';
@@ -224,14 +225,17 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       </span>
     );
   };
-  const expBox = exp ? (
-        <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
-          {exMode === 'inline' && <button type="button" className="sx-x" onClick={() => setExp(false)} aria-label="Close Explain">×</button>}
+  const segEl = (
           <span className="sf-seg sayit-seg" role="radiogroup" aria-label="How deep">
             <button type="button" role="radio" aria-checked={lvl === 'simple'} className={lvl === 'simple' ? 'on' : ''} onClick={() => pickLvl('simple')}>Simple</button>
             <button type="button" role="radio" aria-checked={lvl === 'plain'} className={lvl === 'plain' ? 'on' : ''} onClick={() => pickLvl('plain')}>Plain</button>
             {!!pshat?.length && <button type="button" role="radio" aria-checked={lvl === 'move'} className={lvl === 'move' ? 'on' : ''} onClick={() => pickLvl('move')}>Whole move</button>}
           </span>
+  );
+  const expBox = exp ? (
+        <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
+          {exMode === 'inline' && <button type="button" className="sx-x" onClick={() => setExp(false)} aria-label="Close Explain">×</button>}
+          {exMode !== 'sheet' && segEl}
           {lvl === 'simple' && (() => { const t = simple && simple !== 'wait' && simple !== 'err' ? simple : null; const h = !!t && isHebText(t); return <span className={`sayit-text ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t ?? (simple === 'err' ? <>It couldn’t explain just now. <button type="button" className="linklike" onClick={() => { setSimple(null); loadLvl('simple'); }}>Try again</button></> : <span className="wait-dots"><span /><span /><span /></span>)}</span>; })()}
           {lvl === 'plain' && <>
           {wholeToo && (
@@ -265,13 +269,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>
       {exMode === 'inline' && expBox}
       {menu && menuBody()}
-      {exp && exMode === 'sheet' && createPortal(
-        <div className="sch-back sx-back" onClick={() => setExp(false)}>
-          <div className="sch sx-sheet" role="dialog" aria-label="Explain" onClick={(e) => e.stopPropagation()}>
-            <div className="sch-head"><span className="sch-title">💡 Explain<small>{place}</small></span><button type="button" className="sch-x" onClick={() => setExp(false)} aria-label="Close">×</button></div>
-            {expBox}
-          </div>
-        </div>, document.body)}
+      {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
       {exp && exMode === 'panel' && deskSlot && createPortal(
         <div className="sx-panel" role="region" aria-label="Explain">
           <div className="sx-head"><span>💡 Explain<small>{place}</small></span><button type="button" onClick={() => setExp(false)} aria-label="Close">×</button></div>
