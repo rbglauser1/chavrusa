@@ -186,6 +186,12 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     return clearT;
   }, [auto, phase, k, pieces]); // eslint-disable-line react-hooks/exhaustive-deps
   const startAuto = () => { ramp.current = 1; if (playing.current) { playing.current = false; audio.current?.pause(); setPlay('off'); } setPhase('he'); setAuto(true); };
+  // Nov 30: the box keeps itself in sight as it moves down a long line
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = gridRef.current?.querySelector('.tt-cell.on') as HTMLElement | null;
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [k, n, pieces]);
   const cur = pieces?.[k];
   const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : p.quick ? 'Simple · Haiku' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
   return createPortal(
@@ -215,11 +221,12 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
         {err ? <p className="muted">{err} <button className="linklike" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
           : !pieces ? <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Translating line {n}…</p>
           : p.show === 'all' ? (
-            <div className="tt-grid" dir="rtl">
+            <div className="tt-grid" dir="rtl" ref={gridRef}>
               {pieces.map((x, i) => (
                 <button key={i} className={`tt-cell${i === k ? ' on' : ''}`} onClick={() => { stop(); setK(i); }}>
                   <span className="tt-he">{x.he}</span>
-                  <span className="tt-tr" dir="auto">{auto && (i > k || (i === k && phase === 'he')) ? '…' : x.tr}</span>
+                  {/* Nov 30: every word's meaning shows from the start; ▶ Play only moves the box along at the same pace */}
+                  <span className="tt-tr" dir="auto">{x.tr}</span>
                 </button>
               ))}
             </div>
