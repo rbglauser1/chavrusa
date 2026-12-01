@@ -24,7 +24,7 @@ export async function voiceLevel(): Promise<number> {
 // syllable (ah, ee, oh, oo; lips pressed for m/b/p, lip under the teeth for f/v). The call's transcript of his words
 // arrives a little ahead of the sound; the face takes the next shape each time the loudness starts a new syllable.
 export type MouthShape = 'A' | 'E' | 'O' | 'U';
-export type Syl = { v: MouthShape; lead?: 'M' | 'F' };
+export type Syl = { v: MouthShape; lead?: 'M' | 'F' | 'L' };
 const said: Syl[] = [];
 
 function vowelShape(g: string): MouthShape {
@@ -50,7 +50,7 @@ function sylsOf(w: string): Syl[] {
     const cons = m[1], g = m[2];
     if (g === 'e' && m.index + m[0].length === w.length && w.length > 3 && out.length) break; // a silent final e
     const c = cons.slice(-1);
-    out.push({ v: vowelShape(g), lead: 'mbp'.includes(c) && c ? 'M' : 'fv'.includes(c) && c ? 'F' : undefined });
+    out.push({ v: vowelShape(g), lead: 'mbp'.includes(c) && c ? 'M' : 'fv'.includes(c) && c ? 'F' : /th$|[ltdn]$/.test(cons) ? 'L' : undefined }); // Dec 1: L/t/d/n/th: the tongue just showing
   }
   if (!out.length && /[a-z]/.test(w)) out.push({ v: 'E' });
   return out;

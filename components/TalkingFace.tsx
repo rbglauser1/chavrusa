@@ -22,7 +22,7 @@ export const BUILT_IN_FACES = {
   seasoned: { name: 'Seasoned mentor', photo: '/faces/seasoned.jpg', mouth: { x: 52.4, y: 59.8, w: 23, ar: 0.8 } },
   chassidish: { name: 'Chassidish chavrusa', photo: '/faces/chassidish.jpg', mouth: { x: 52.1, y: 70.5, w: 22, ar: 0.8 } },
 } as const;
-export type FaceKind = 'drawn' | 'drawnYoung' | 'photo' | keyof typeof BUILT_IN_FACES;
+export type FaceKind = 'drawn' | 'drawnYoung' | 'illus' | 'photo' | keyof typeof BUILT_IN_FACES;
 export type Mouth = { x: number; y: number; w: number; ar: number }; // x, y: the mouth's middle, % of the photo; w: mouth width, % of the photo's width; ar: photo width / height
 
 export function readFace(): { photo: string | null; mouth: Mouth | null } {
@@ -52,7 +52,7 @@ export function useFacePhoto() {
 // the head gives a small nod on it, and now and then while he listens.
 const SHAPES = { // width, how far it opens, teeth showing, how far the jaw drops
   A: [1, 1, 0.35, 1], E: [1.28, 0.55, 1, 0.55], O: [0.78, 0.9, 0.1, 0.85], U: [0.56, 0.5, 0, 0.45],
-  M: [1.05, 0, 0, 0.05], F: [1.05, 0.22, 1, 0.2], R: [1, 0.08, 0.2, 0.1],
+  M: [1.05, 0, 0, 0.05], F: [1.05, 0.22, 1, 0.2], L: [1.05, 0.35, 0.6, 0.35], R: [1, 0.08, 0.2, 0.1],
 } as const;
 type ShapeId = keyof typeof SHAPES;
 const DEMO_SAY = "Let's look at what Rashi says here. He asks a very good question about this word, and the answer is beautiful.";
@@ -66,7 +66,7 @@ function useMotion(root: React.RefObject<HTMLElement | null>, speaking: () => bo
     let alive = true, raf = 0, lvl = -1, open = 0;
     let nextBlink = performance.now() + 1800 + Math.random() * 2500, blinkAt = -1;
     // syllables: armed (waiting for the next rise), the dip before it and the peak of the current one
-    let armed = true, low = 0, high = 0, sylAt = -1e9, syl: { v: ShapeId; lead?: 'M' | 'F' } = { v: 'R' }, avg = 0.3;
+    let armed = true, low = 0, high = 0, sylAt = -1e9, syl: { v: ShapeId; lead?: 'M' | 'F' | 'L' } = { v: 'R' }, avg = 0.3;
     const cur = { mw: 1, mo: 0, teeth: 0.2, jaw: 0 };
     let gx = 0, gy = 0, gtx = 0, gty = 0, nextGlance = performance.now() + 2500, glanceEnd = 0;
     let brow = 0, nod = 0, nextNod = performance.now() + 3500, prevState = '';
@@ -128,6 +128,11 @@ function useMotion(root: React.RefObject<HTMLElement | null>, speaking: () => bo
       const sway = Math.sin(t / 1900) * 1.1 + (on ? Math.sin(t / 610) * 0.7 : 0);
       const bob = Math.sin(t / 2300) * 0.8 + open * 1.2 + Math.sin((1 - nod) * Math.PI) * nod * 2.6;
       if (el) {
+        // Dec 1: for the illustrated face (pictures, one per mouth shape): which one shows, and the eyes closed in a blink
+        const pic = cur.mo < 0.1 ? (shapeNow === 'M' ? 'M' : 'R') : shapeNow === 'R' ? 'R' : shapeNow;
+        if (el.dataset.mouth !== pic) el.dataset.mouth = pic;
+        const bl = b < 0.45 ? '1' : '0';
+        if (el.dataset.blink !== bl) el.dataset.blink = bl;
         el.style.setProperty('--open', open.toFixed(3));
         el.style.setProperty('--mw', cur.mw.toFixed(3));
         el.style.setProperty('--mo', cur.mo.toFixed(3));
@@ -346,16 +351,30 @@ function PhotoFace({ photo, mouth }: { photo: string; mouth: Mouth }) {
 }
 
 /** The face itself (also the preview in Settings). */
+// Dec 1: the illustrated chavrusa: a painted face with a picture of his mouth for each sound (ah, ee, oh, oo, m/b/p,
+// f/v, l/th) and of his eyes closed, cut from one sheet (public/faces/illus) and laid over the face; the motion picks
+// the mouth for the syllable he is saying (data-mouth) and the blink (data-blink). Runs on the phone: no cost.
+const ILLUS_MOUTHS = ['A', 'E', 'O', 'U', 'M', 'F', 'L'] as const;
+function IllusFace() {
+  return (
+    <div className="ill-face" aria-hidden="true"><div className="ill-inner">
+      <img className="ill-base" src="/faces/illus/base.webp" alt="" draggable={false} />
+      {ILLUS_MOUTHS.map((m) => <img key={m} className={`ill-m ill-m-${m}`} src={`/faces/illus/mouth-${m}.webp`} alt="" draggable={false} />)}
+      <img className="ill-blink" src="/faces/illus/blink.webp" alt="" draggable={false} />
+    </div></div>
+  );
+}
+
 export function FaceView({ speaking, demo = false, kind, photo, mouth, className = '', style, stateOf }: {
   speaking: () => boolean; demo?: boolean; kind: FaceKind; photo?: string | null; mouth?: Mouth | null; className?: string; style?: CSSProperties; stateOf?: () => string;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   useMotion(root, speaking, demo, stateOf);
-  if (kind !== 'drawn' && kind !== 'drawnYoung' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
+  if (kind !== 'drawn' && kind !== 'drawnYoung' && kind !== 'illus' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
   return (
     <div ref={root} className={`tface-view ${className}`} style={style}>
       {kind === 'drawnYoung' && <YoungBackdrop />}
-      <div className="tface-move">{kind === 'photo' && photo && mouth ? <PhotoFace photo={photo} mouth={mouth} /> : kind === 'drawnYoung' ? <DrawnYoungFace /> : <DrawnFace />}</div>
+      <div className="tface-move">{kind === 'photo' && photo && mouth ? <PhotoFace photo={photo} mouth={mouth} /> : kind === 'illus' ? <IllusFace /> : kind === 'drawnYoung' ? <DrawnYoungFace /> : <DrawnFace />}</div>
     </div>
   );
 }
@@ -518,7 +537,7 @@ export function DrawnFacePreview({ kind = 'drawn' }: { kind?: Exclude<FaceKind, 
   const [on, setOn] = useState(false);
   return (
     <div className="face-pick">
-      <div className={`face-pick-stage ${kind === 'drawn' || kind === 'drawnYoung' ? 'small' : 'mid'}`}><div key={kind}><FaceView speaking={() => on} demo={on} kind={kind} /></div></div>
+      <div className={`face-pick-stage ${kind === 'drawn' || kind === 'drawnYoung' || kind === 'illus' ? 'small' : 'mid'}`}><div key={kind}><FaceView speaking={() => on} demo={on} kind={kind} /></div></div>
       <div className="home-photo-btns"><button type="button" onClick={() => setOn((v) => !v)}>{on ? 'Stop' : '▶ Try it'}</button></div>
     </div>
   );

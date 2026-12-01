@@ -741,3 +741,15 @@ html[data-thinkfirst='off'] .tf-btn { display: none !important; }
 .sg-pagecard > .style-list { display: flex; flex-direction: column; gap: 12px; }
 .sg-pagecard > .style-list > * { margin: 0 !important; }
 .sg-pagecard > button.btn { align-self: flex-start; }
+
+/* Dec 1: the illustrated face: the painted face, and over it the mouth for the sound he's saying and his eyes in a
+   blink (the boxes are where each was cut from, in the 672-pixel face) */
+.ill-face { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: #F7E7D9; }
+.ill-face img { position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.ill-inner { position: absolute; inset: 0; transform: scale(1.05); transform-origin: 50% 55%; }
+.ill-base { inset: 0; width: 100%; height: 100%; }
+.ill-m { left: 35.714%; top: 56.548%; width: 29.762%; height: 24.554%; opacity: 0; transition: opacity 50ms linear; }
+.ill-blink { left: 26.786%; top: 36.458%; width: 46.429%; height: 18.899%; opacity: 0; transition: opacity 40ms linear; }
+.tface-view[data-mouth='A'] .ill-m-A, .tface-view[data-mouth='E'] .ill-m-E, .tface-view[data-mouth='O'] .ill-m-O, .tface-view[data-mouth='U'] .ill-m-U,
+.tface-view[data-mouth='M'] .ill-m-M, .tface-view[data-mouth='F'] .ill-m-F, .tface-view[data-mouth='L'] .ill-m-L { opacity: 1; }
+.tface-view[data-blink='1'] .ill-blink { opacity: 1; }
