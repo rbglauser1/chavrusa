@@ -87,6 +87,7 @@ export default function Stepped({ refText, children, heClass = 'he rashi' }: { r
                 <div className="stepped-label">{s.label}</div>
                 <div className={heClass} dir="rtl">{s.he}</div>
                 {s.en && <div className="stepped-en">{s.en}</div>}
+                <span><StepExplain refText={refText} steps={steps} k={k} /></span>
               </div>
             ))}
           </div>
@@ -97,6 +98,70 @@ export default function Stepped({ refText, children, heClass = 'he rashi' }: { r
             {children}
           </>
         )}
+    </>
+  );
+}
+
+// Nov 30: ✦ Explain on each step: the AI explains this step more fully (app/api/stepexplain), and then he can ask
+// about it. Opening one also gets the next step's explanation ready, so it's there at once when he goes on.
+const said = new Map<string, Promise<string>>();
+function explainOf(refText: string, steps: Step[], k: number): Promise<string> {
+  const key = `${refText}#${k}`;
+  if (!said.has(key)) {
+    const p = fetch('/api/stepexplain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, steps, k }) })
+      .then((r) => r.json()).then((d) => { if (!d.text) throw new Error(d.error || 'none'); return String(d.text); });
+    said.set(key, p);
+    p.catch(() => said.delete(key));
+  }
+  return said.get(key)!;
+}
+
+function StepExplain({ refText, steps, k }: { refText: string; steps: Step[]; k: number }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState<string | null>(null);
+  const [err, setErr] = useState('');
+  const [thread, setThread] = useState<{ q: string; a: string | null; bad?: boolean }[]>([]);
+  const [q, setQ] = useState('');
+  const go = (e: MouseEvent) => {
+    e.stopPropagation();
+    const next = !open; setOpen(next);
+    if (!next || text) return;
+    setErr('');
+    explainOf(refText, steps, k).then(setText).catch(() => setErr('Couldn’t explain this step just now.'));
+    if (steps[k + 1]) explainOf(refText, steps, k + 1).catch(() => {}); // the next one, ready in the queue
+  };
+  const askNow = () => {
+    const question = q.trim(); if (!question || !text) return;
+    setQ('');
+    const history = thread.filter((x) => x.a && !x.bad).map((x) => ({ q: x.q, a: x.a! }));
+    setThread((t) => [...t, { q: question, a: null }]);
+    fetch('/api/stepexplain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, steps, k, q: question, explain: text, history }) })
+      .then((r) => r.json()).then((d) => setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a: d.text || d.error || 'Couldn’t answer just now.', bad: !d.text } : x))))
+      .catch(() => setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a: 'Couldn’t answer just now.', bad: true } : x))));
+  };
+  return (
+    <>
+      <button type="button" className={`step-x-btn${open ? ' on' : ''}`} onClick={go}><span aria-hidden="true">✦</span> {open ? 'Explain ▴' : 'Explain'}</button>
+      {open && (
+        <div className="step-x" onClick={(e) => e.stopPropagation()}>
+          {text ? text.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)
+            : err ? <p className="step-x-err">{err}</p>
+            : <p className="step-x-wait"><span className="wait-dots"><span /><span /><span /></span> Explaining this step…</p>}
+          {thread.map((x, i) => (
+            <div key={i} className="step-x-qa">
+              <p className="step-x-q" dir="auto">{x.q}</p>
+              <p className={`step-x-a${x.bad ? ' bad' : ''}`} dir="auto">{x.a ?? <span className="wait-dots"><span /><span /><span /></span>}</p>
+            </div>
+          ))}
+          {text && (
+            <form className="step-x-ask" onSubmit={(e) => { e.preventDefault(); askNow(); }}>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about this step…" dir="auto" />
+              <button type="submit" disabled={!q.trim()}>Ask</button>
+            </form>
+          )}
+          <div className="ai-note left">Explained by AI · AI makes mistakes · check it inside</div>
+        </div>
+      )}
     </>
   );
 }

@@ -667,3 +667,18 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .ai-ask-bar button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, var(--rule)); background: var(--surface, #fff); color: #2F5F9E; font: 600 12.5px var(--f-ui); cursor: pointer; }
 .ai-ask-bar button span { font-size: 12px; }
 [data-paper='night'] .ai-ask-bar button { color: #a9c4ea; }
+
+/* Nov 30: ✦ Explain on each step of a meforesh (Tosafos…), and asking about it after */
+.step-x-btn { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, var(--rule)); background: var(--surface, #fff); color: #2F5F9E; font: 600 12px var(--f-ui); cursor: pointer; }
+.step-x-btn.on { background: #E8EEF7; }
+.step-x { margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #2F5F9E 6%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #2F5F9E 18%, var(--rule)); font: 400 15px/1.55 var(--f-body); color: var(--ink); }
+.step-x p { margin: 0 0 8px; }
+.step-x-wait, .step-x-err { color: var(--soft); font: 13px var(--f-ui); }
+.step-x-qa { margin: 8px 0; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, #2F5F9E 20%, transparent); }
+.step-x-q { font-weight: 600; color: #2F5F9E; margin-bottom: 4px !important; }
+.step-x-a.bad { color: var(--soft); }
+.step-x-ask { display: flex; gap: 6px; margin: 6px 0 8px; }
+.step-x-ask input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface, #fff); font: 15px var(--f-ui); color: var(--ink); }
+.step-x-ask button { padding: 8px 14px; border-radius: 999px; border: 0; background: #2F5F9E; color: #fff; font: 600 13px var(--f-ui); }
+.step-x-ask button:disabled { opacity: .45; }
+[data-paper='night'] :is(.step-x-btn, .step-x-q) { color: #a9c4ea; }
