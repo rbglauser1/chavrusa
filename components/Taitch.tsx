@@ -8,7 +8,7 @@
 // - ▶ Play: the piece shows, then its translation, then the next, by itself (no sound). 🔊 Read aloud: the same, spoken.
 // - Tap any piece to go to it; ‹ › go piece by piece and on to the next line. The sefer behind follows the line.
 // His choices are kept on this device.
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointer } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointer } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
 import { pairPhrases } from '@/lib/interlinear';
@@ -18,7 +18,7 @@ import Icon from './Icon';
 type By = 'word' | 'phrase' | 'line';
 type Src = 'library' | 'simple';
 type Lang = 'en' | 'he' | 'yi' | 'es' | 'fr' | 'ru';
-type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all'; speed?: 'slow' | 'normal' | 'brisk' | 'fast' | 'faster'; ramp?: boolean; quick?: boolean };
+type Prefs = { by: By; src: Src; lang: Lang; show: 'one' | 'all' | 'flow'; speed?: 'slow' | 'normal' | 'brisk' | 'fast' | 'faster'; ramp?: boolean; quick?: boolean };
 type Piece = { he: string; tr: string };
 const KEY = 'chavrusa-taitch';
 const LANGS: [Lang, string][] = [['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']];
@@ -186,6 +186,25 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     return clearT;
   }, [auto, phase, k, pieces]); // eslint-disable-line react-hooks/exhaustive-deps
   const startAuto = () => { ramp.current = 1; if (playing.current) { playing.current = false; audio.current?.pause(); setPlay('off'); } setPhase('he'); setAuto(true); };
+  // Nov 30: Flowing: a blank screen; each piece comes in, the Hebrew on the right and then its English to its left, one
+  // under the other, line after line; when the screen is full it clears and starts over from the piece we're on.
+  type FlowRow = { key: string; he: string; tr: string; showTr: boolean };
+  const [flow, setFlow] = useState<FlowRow[]>([]);
+  const flowRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (p.show !== 'flow' || !pieces) return;
+    const x = pieces[k]; if (!x) return;
+    const key = `${n}:${k}`, showTr = !auto || phase === 'tr';
+    setFlow((rows) => {
+      const at = rows.findIndex((r) => r.key === key);
+      if (at >= 0) return rows.slice(0, at).concat({ ...rows[at], showTr });
+      return [...rows, { key, he: x.he, tr: x.tr, showTr }];
+    });
+  }, [p.show, pieces, k, n, auto, phase]);
+  useLayoutEffect(() => { // full: start over with the piece we're on
+    const el = flowRef.current;
+    if (el && flow.length > 1 && el.scrollHeight > el.clientHeight + 2) setFlow((rows) => rows.slice(-1));
+  }, [flow]);
   // Nov 30: the box keeps itself in sight as it moves down a long line
   const gridRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -193,7 +212,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
     el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [k, n, pieces]);
   const cur = pieces?.[k];
-  const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : p.quick ? 'Simple · Haiku' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : 'Whole line'].join(' · '), [p]);
+  const hint = useMemo(() => [p.by === 'word' ? 'Word by word' : p.by === 'phrase' ? 'Phrase by phrase' : 'Line by line', p.src === 'library' ? 'Library' : p.quick ? 'Simple · Haiku' : 'Simple', LANGS.find(([x]) => x === p.lang)?.[1], p.show === 'one' ? 'One at a time' : p.show === 'flow' ? 'Flowing' : 'Whole line'].join(' · '), [p]);
   return createPortal(
     <div className="tt" role="dialog" aria-label="Read and translate" style={{ height: `${h}dvh` }} onClick={(e) => e.stopPropagation()}>
       <div className="tt-grab" {...grab} aria-hidden="true"><span /></div>
@@ -209,7 +228,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
           <label>Translation</label><Seg<Src> value={p.src} options={[['library', 'The library’s'], ['simple', 'Simple']]} onPick={(v) => set({ src: v })} />
           {(p.src === 'simple' || p.by === 'word' || p.lang !== 'en') && <><label>Simple translation made by</label><Seg value={p.quick ? 'quick' : 'full'} options={[['full', 'Full (main model)'], ['quick', 'Quick (Haiku)']]} onPick={(v) => set({ quick: v === 'quick' })} /></>}
           <label>Language</label><Seg<Lang> value={p.lang} options={LANGS} onPick={(v) => set({ lang: v })} />
-          <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
+          <label>Show</label><Seg value={p.show} options={[['one', 'One at a time'], ['all', 'Whole line'], ['flow', 'Flowing']]} onPick={(v) => set({ show: v as Prefs['show'] })} />
           <label>▶ Play speed</label><Seg value={p.speed ?? 'normal'} options={[['slow', 'Slow'], ['normal', 'Normal'], ['brisk', 'Brisk'], ['fast', 'Fast'], ['faster', 'Faster']]} onPick={(v) => set({ speed: v as Prefs['speed'] })} />
           <label>Speed up as I go</label><Seg value={p.ramp ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => set({ ramp: v === 'on' })} />
           <div className="muted tt-help">The library’s translation is Sefaria’s, in English: line by line, or phrase by phrase where it marks the word-for-word part. Simple is a short taitch of each piece in your language, made once and kept: Full by your main model, or Quick by Haiku, about 1/20 the price (fine for most words; check it on hard Aramaic). Speed up as I go makes ▶ Play a little faster each line. 🔊 reads the Hebrew, then its meaning, and goes on by itself.</div>
@@ -220,7 +239,16 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
       <div className="tt-body">
         {err ? <p className="muted">{err} <button className="linklike" onClick={() => setTick((t) => t + 1)}>Try again</button></p>
           : !pieces ? <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Translating line {n}…</p>
-          : p.show === 'all' ? (
+          : p.show === 'flow' ? (
+            <div className="tt-flow" ref={flowRef}>
+              {flow.map((r) => (
+                <div key={r.key} className="tt-flow-row">
+                  <span className="tt-flow-he" dir="rtl">{r.he}</span>
+                  <span className={`tt-flow-tr${r.showTr ? ' on' : ''}`} dir="auto">{r.tr}</span>
+                </div>
+              ))}
+            </div>
+          ) : p.show === 'all' ? (
             <div className="tt-grid" dir="rtl" ref={gridRef}>
               {pieces.map((x, i) => (
                 <button key={i} className={`tt-cell${i === k ? ' on' : ''}`} onClick={() => { stop(); setK(i); }}>

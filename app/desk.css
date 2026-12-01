@@ -641,3 +641,15 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .comm.mf-card .he .dibbur { color: var(--mf); background: color-mix(in srgb, var(--mf) 10%, transparent); padding: 0 .25em; border-radius: .3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .comm.mf-card .he { line-height: 1.7; }
 .comm.mf-card .en { margin-top: 6px; color: var(--soft); }
+
+/* Nov 30: Read & translate → Show → Flowing: a blank page; each piece comes in, the Hebrew on the right and its
+   English then to its left; the next under it; when the page is full it clears and starts over */
+.tt-body:has(> .tt-flow) { display: flex; flex-direction: column; overflow: hidden; }
+.tt-flow { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 10px 2px 6px; }
+.tt-flow-row { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 16px; animation: tt-flow-in .35s ease both; }
+.tt-flow-he { flex: 0 1 auto; max-width: 58%; font: 600 clamp(24px, 6.4vw, 32px)/1.35 var(--f-he); color: var(--ink); text-align: right; }
+.tt-flow-tr { flex: 1 1 0; min-width: 0; font: 400 clamp(17px, 4.6vw, 21px)/1.35 var(--f-body); color: #2F5F9E; text-align: left; opacity: 0; transform: translateX(-6px); transition: opacity .35s ease, transform .35s ease; }
+.tt-flow-tr.on { opacity: 1; transform: none; }
+.tt-flow-row:last-child .tt-flow-he { color: #2F5F9E; }
+[data-paper='night'] .tt-flow-tr, [data-paper='night'] .tt-flow-row:last-child .tt-flow-he { color: #a9c4ea; }
+@keyframes tt-flow-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
