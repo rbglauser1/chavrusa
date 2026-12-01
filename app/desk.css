@@ -757,3 +757,6 @@ html[data-thinkfirst='off'] .tf-btn { display: none !important; }
 .tface-view[data-brow='1'] .ill-brows { opacity: 1; }
 .tface-view[data-half='1'] .ill-has-h .ill-m { opacity: 0; }
 .tface-view[data-half='1'] .ill-has-h .ill-m-H { opacity: 1; }
+
+/* Dec 1: the printed page (Tzuras Hadaf / Mikraos Gedolos) icon beside Aa; on a wide screen the header's chip has it already */
+@media (min-width: 1050px) { :is([data-look='clay'],[data-look='chatgpt']) .st-printed { display: none; } }

@@ -890,6 +890,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           {/* Nov 30: the Learning guide row is like every other row (same edge, same type) */}
           {/* Dec 1: on the main Settings page only (RootRow), not at the bottom of every page */}
           {rest && <RootRow id="guide" title="Learning guide" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))} />}
+          {/* Dec 1: Learn with a friend (it was in the reader's ⋯ menu, now a gear): a shared page for the text that's open */}
+          {rest && <TogetherRow />}
           <Group id="about" title="About and log out">
             <p className="muted" style={{ fontSize: 13 }}>This is an AI learning tool. It can make mistakes. Do not rely on it for accuracy in Torah learning, halacha, or hashkafa. For practical questions, ask your rav.</p>
             <p className="muted" style={{ fontSize: 13 }}><a href="/privacy" target="_blank" rel="noreferrer">Privacy</a> · <a href="/terms" target="_blank" rel="noreferrer">Terms of use</a> · <a href="/credits">Credits and licenses</a> · <a href="/contact">Contact us</a> · <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('chavrusa-guide-go')); }}>How to use the app</a></p>
@@ -1098,5 +1100,21 @@ function HideQuestions({ hidden, onChange }: { hidden: string[]; onChange: (l: s
         </div>
       ))}
     </div>
+  );
+}
+
+// Dec 1: Learn with a friend: a shared page for the text that's open, the link good for two days, no sign-in; a tapped
+// line lights up for both, a chat under it, and ✦ Ask the chavrusa brings the AI in as a third voice.
+function TogetherRow() {
+  const [note, setNote] = useState('');
+  return (
+    <>
+      <RootRow id="together" title="Learn with a friend" onClick={() => {
+        const d = { handled: false };
+        window.dispatchEvent(new CustomEvent('chavrusa-together', { detail: d }));
+        setNote(d.handled ? 'Opening a shared page…' : 'Open a text first (the one you want to learn together), then tap this again.');
+      }} />
+      {note && <p className="muted" style={{ fontSize: 13, margin: '-4px 0 10px' }}>{note}</p>}
+    </>
   );
 }
