@@ -325,27 +325,27 @@ export const colorOf = (s: { colors?: Partial<Record<ColorPart, ColorId>> }, p: 
 
 export const LOOKS: { id: Look; name: string; blurb: string }[] = [
   ...EXPERIENCES,
-  { id: 'chatgpt', name: 'ChatGPT', blurb: 'A clean, conversation-first Home with the ChatGPT web palette and system typography.' },
-  { id: 'plain', name: 'Plain chat (new)', blurb: 'Clean white, black buttons and a simple sans-serif, like ChatGPT' },
-  { id: 'clay', name: 'Claude (new)', blurb: 'Warm off-white, soft near-black, round buttons and a terracotta accent, like the Claude app' },
+  { id: 'chatgpt', name: 'Conversation', blurb: 'A clean, conversation-first Home in light greys, with the phone’s own typography' },
+  { id: 'plain', name: 'Plain chat', blurb: 'Clean white, black buttons and a simple sans-serif' },
+  { id: 'clay', name: 'Soft', blurb: 'Warm off-white, soft near-black, round buttons and a calm blue accent' },
   { id: 'sharp', name: 'Sharp', blurb: 'Crisp paper white and black hairlines, square corners, one deep blue. Numbered lines, like a well-set page' },
-  { id: 'cream', name: 'The Daf, cream (new)', blurb: 'The Daf on an off-white, slightly cream paper, like a printed Gemara page' },
+  { id: 'cream', name: 'The Daf, cream', blurb: 'The Daf on an off-white, slightly cream paper, like a printed Gemara page' },
   { id: 'daf', name: 'The Daf', blurb: 'Like a page of Gemara: quiet, paper-like, text always in view' },
   { id: 'shtender', name: 'Shtender (white oak)', blurb: 'Pale white oak, like a shtender in the beis medrash' },
   { id: 'techelet', name: 'Techelet', blurb: 'Bright, clean and modern in techelet blue' },
   { id: 'midnight', name: 'Midnight', blurb: 'Soft off-black with quiet indigo, teal and plum light, ivory text and champagne gold' },
   { id: 'stone', name: 'Yerushalayim stone', blurb: 'Dressed Jerusalem stone like the Kosel: honey limestone, bronze and gold' },
-  { id: 'leather', name: 'Leather Shas (new)', blurb: 'Oxblood leather and gold leaf, the text on a cream page' },
-  { id: 'vilna', name: 'Vilna green (new)', blurb: 'Deep bottle green and brass, the text on a cream page' },
+  { id: 'leather', name: 'Leather Shas', blurb: 'Oxblood leather and gold leaf, the text on a cream page' },
+  { id: 'vilna', name: 'Vilna green', blurb: 'Deep bottle green and brass, the text on a cream page' },
   { id: 'ink', name: 'Ink and stone (white quartz)', blurb: 'Very light white-grey quartz with soft grey veins, crisp black ink' },
 ];
 
 // Fonts the learner can choose for each look (Settings → Look → Fonts). "" = the look's own font.
 export const FONTS_EN: { id: string; name: string; stack: string; italic?: boolean }[] = [
   { id: '', name: "The look's own", stack: '' },
-  { id: 'sourceserif', name: 'Source Serif (closest to Claude)', stack: "'Source Serif 4', Georgia, serif" },
+  { id: 'sourceserif', name: 'Source Serif', stack: "'Source Serif 4', Georgia, serif" },
   { id: 'times', name: 'Times New Roman', stack: "'Times New Roman', Times, 'Liberation Serif', serif" },
-  { id: 'dmsans', name: 'DM Sans (Claude-like sans)', stack: "'DM Sans', system-ui, sans-serif" },
+  { id: 'dmsans', name: 'DM Sans (clean sans)', stack: "'DM Sans', system-ui, sans-serif" },
   { id: 'spectral', name: 'Spectral', stack: "'Spectral', Georgia, serif" },
   { id: 'crimson', name: 'Crimson Pro', stack: "'Crimson Pro', Georgia, serif" },
   { id: 'cormorant', name: 'Cormorant Garamond', stack: "'Cormorant Garamond', Georgia, serif" },

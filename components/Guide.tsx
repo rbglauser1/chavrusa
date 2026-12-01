@@ -94,7 +94,7 @@ export const SET_PAGES: SetPage[] = [
     { label: 'Cost, last 30 days', value: '$4.12 ›', text: 'What each AI cost you in the last 30 days, and how many exchanges.' },
   ] },
   { id: 'set-look', chapter: 'Look', title: 'Look and fonts', rows: [
-    { label: 'Look', list: ['Sharp (new)', 'The Daf', 'Shtender (white oak)', 'Techelet', '…Midnight, Stone, Leather, Vilna, Ink'], text: 'The colors and feel of the whole app. Sharp is paper white with black lines and square corners; the others are warmer or darker. Each look keeps its own fonts.' },
+    { label: 'Look', list: ['Sharp', 'The Daf', 'Shtender (white oak)', 'Techelet', '…Midnight, Stone, Leather, Vilna, Ink'], text: 'The colors and feel of the whole app. Sharp is paper white with black lines and square corners; the others are warmer or darker. Each look keeps its own fonts.' },
     { label: 'English font for this look', value: 'Inter ▾', text: 'The font for the English and the app’s words, shown in its own letters. Kept per look.' },
     { label: 'Hebrew font for this look', value: 'Frank Ruhl (classic sefer) ▾', text: 'The font for the Gemara, pesukim and Mishnah.' },
     { label: 'Hebrew font for the commentaries', value: 'Rashi script ▾', text: 'The font for Rashi, Tosafos and the other meforshim.' },

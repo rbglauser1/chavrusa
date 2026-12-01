@@ -134,8 +134,14 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The commentaries&apos; font is for Rashi, Tosafos and all the meforshim.</div>
             </div>
             <div className="field">
+              <label>Rashi script for the commentaries</label>
+              <Seg value={s.rashiScript ? 'rashi' : 'regular'} options={[['regular', 'Regular letters'], ['rashi', 'Rashi script']]} onPick={(v) => onChange({ rashiScript: v === 'rashi', fonts: { ...(s.fonts ?? {}), [s.theme]: { ...(s.fonts?.[s.theme] ?? {}), comm: v === 'rashi' ? 'rashi' : 'same' } } })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi script: Rashi, Tosafos and the meforshim in the traditional Rashi letters, as in a printed Gemara. Regular letters: in the font chosen above.</div>
+            </div>
+            <div className="field">
               <label>The AI’s Hebrew font</label>
               <Seg value={s.aiHeFont ?? 'text'} options={[['text', 'Same as the text'], ['times', 'Times New Roman']]} onPick={(v) => onChange({ aiHeFont: v as 'text' | 'times' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The Hebrew words inside what the AI writes (Explain, the chat, Steps): in the same font as the text, or in Times New Roman.</div>
             </div>
             <div className="field">
               <label>Spelling of names</label>
@@ -205,19 +211,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>On the Gemara, Tosafos opens by itself under each line that has a Tosafos (after Rashi, if Rashi is on too). Also in the ⋯ menu.</div>
             </div>
             <div className="field">
-              <label>My seforim in the Library</label>
-              <Seg value={s.mySeforim ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ mySeforim: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Shows a "My seforim" card at the top of the Library, where you can add and open your own texts.</div>
-            </div>
-            <div className="field">
               <label>Steinsaltz among the commentaries (Gemara)</label>
               <Seg value={s.showSteinsaltz ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ showSteinsaltz: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The English under each line of the Gemara is already the Steinsaltz; turn this on to also list it with the commentaries.</div>
-            </div>
-            <div className="field">
-              <label>Rashi, Tosafos and other commentaries</label>
-              <Seg value={s.rashiScript ? 'rashi' : 'regular'} options={[['regular', 'Regular letters'], ['rashi', 'Rashi script']]} onPick={(v) => onChange({ rashiScript: v === 'rashi', fonts: { ...(s.fonts ?? {}), [s.theme]: { ...(s.fonts?.[s.theme] ?? {}), comm: v === 'rashi' ? 'rashi' : 'same' } } })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Any other font: Look → Fonts → Hebrew font for the commentaries.</div>
             </div>
             </Group>
             <Group id="look-lines" level={2} title="Page layout">
@@ -264,10 +260,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Sefaria&apos;s English mixes the word-for-word translation with words it adds to explain. Plain: all alike. Softer: the explanation in light grey. Lighter: just a shade lighter. Italics: the explanation in italics. Only translation: just Sefaria&apos;s word-for-word translation, with the explanation left out (a line with nothing marked shows all of it).</div>
             </div>
             </Group>
-            <Group id="shown-text" level={2} title="The text and its translation" hint={`${s.display === 'original' ? 'original only' : s.display === 'off' ? 'off (verbal)' : 'with translation'}${s.nikud ? ' · nikud' : ''}${s.onkelos ? ' · Onkelos' : ''}`}>
+            <Group id="shown-text" level={2} title="The text and its translation" hint={`${s.display === 'original' ? 'original only' : s.display === 'off' ? 'hidden (voice only)' : 'with translation'}${s.nikud ? ' · nikud' : ''}${s.onkelos ? ' · Onkelos' : ''}`}>
             <div className="field">
               <label>Source text</label>
-              <Seg value={s.display} options={[['toggle', 'With translation'], ['original', 'Original only'], ['off', 'Off (verbal)']]} onPick={(v) => onChange({ display: v })} />
+              <Seg value={s.display} options={[['toggle', 'With translation'], ['original', 'Original only'], ['off', 'Hidden (voice only)']]} onPick={(v) => onChange({ display: v })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>With translation: tap a line to see its English. Original only: just the Hebrew and Aramaic, no translation. Hidden: no text on the screen, for learning only by voice.</div>
+            </div>
+            <div className="field">
+              <label>Nikud</label>
+              <Seg value={s.nikud ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ nikud: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The vowels under the Hebrew, where Sefaria has them (the Gemara, Mishnah, Chumash and many more).</div>
             </div>
             <div className="field">
               <label>English translation under the Gemara</label>
@@ -277,7 +279,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Continuous scroll button</label>
               <Seg value={s.autoScrollBtn !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ autoScrollBtn: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The ⇊ button by the mic: tap and the text glides up by itself; tap again to stop. Press and hold it to pick the speed.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The ⇊ button by the mic: tap it and choose a speed, and the text glides up by itself; tap it again to stop.</div>
             </div>
             <div className="field">
               <label>Onkelos (Chumash)</label>
@@ -285,15 +287,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Onkelos under each pasuk, with its English when Sefaria has one. Straight from Sefaria, no AI, free. Also in Quiet chat&apos;s ⋯ menu.</div>
             </div>
             </Group>
-            <Group id="shown-sef" level={2} title="Seforim from Sefaria" hint={s.approveAll ? 'all allowed' : 'classic and approved only'}>
+            <Group id="shown-sef" level={2} title="Seforim and the Library" hint={s.approveAll ? 'all allowed' : 'classic and approved only'}>
             <div className="field">
               <label>Seforim from Sefaria</label>
               <Seg value={s.approveAll ? 'all' : 'approved'} options={[['all', 'Allow all'], ['approved', 'Classic and approved only']]} onPick={(v) => onChange({ approveAll: v === 'all' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>“Classic and approved only” allows works before 1900 and ones you approved. Either way, the Chavrusa speaks only from an Orthodox perspective.</div>
             </div>
             <div className="field">
-              <label>Nikud</label>
-              <Seg value={s.nikud ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ nikud: v === 'on' })} />
+              <label>My seforim in the Library</label>
+              <Seg value={s.mySeforim ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ mySeforim: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Shows a "My seforim" card at the top of the Library, where you can add and open your own texts.</div>
             </div>
             </Group>
           </Group>
@@ -410,6 +413,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <MyQuestions list={s.myQuestions ?? []} onChange={(l) => onChange({ myQuestions: l })} />
             <HideQuestions hidden={s.hideQuestions ?? []} onChange={(l) => onChange({ hideQuestions: l })} />
             <MyButtons list={s.myButtons ?? []} onChange={(l) => onChange({ myButtons: l })} />
+            <div className="field">
+              <label>Learn with me looks like</label>
+              <Seg value={s.lwLook ?? 'inline'} options={[['inline', 'In the text'], ['bubble', 'Bubble'], ['panel', 'Panel'], ['cards', 'Cards'], ['deck', 'Swipe deck'], ['split', 'Split screen'], ['mini', 'Mini bar']]} onPick={(v) => onChange({ lwLook: v as 'inline' | 'bubble' | 'panel' | 'cards' | 'deck' | 'split' | 'mini' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In the text: opens right in the sefer, under the line you're on, and folds up with a ✓ when you go on to the next line. Panel: rises over the lower part of the page, the phrases one under the other. Cards: one card at a time over the page; swipe it off the screen and the next one comes up (its ✕ closes them).</div>
+            </div>
+            <div className="field">
+              <label>Go deeper is made</label>
+              <Seg value={s.lwDeepTogether ? 'together' : 'tap'} options={[['tap', 'When I tap it'], ['together', 'With the cards']]} onPick={(v) => onChange({ lwDeepTogether: v === 'together' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When I tap it: each phrase’s Go deeper is written the first time you open it. With the cards: all of a line’s Go deepers are written together with its cards, so they open at once. With the cards is cheaper if you open Go deeper on most phrases (about two or more a line), and costs more if you rarely do. Either way each one is made once and kept. Lines already made are made again once.</div>
+            </div>
             </Group>
             <Group id="ai-page" level={2} title="What it adds to the page" hint="Amud intro, steps, commentary summaries">
             <div className="field">
@@ -440,16 +453,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <label>The AI writes in</label>
               <Seg value={s.aiLang ?? 'en'} options={[['en', 'English'], ['he', 'Hebrew'], ['both', 'Both'], ['yi', 'Yiddish'], ['es', 'Spanish']]} onPick={(v) => onChange({ aiLang: v as 'en' | 'he' | 'both' | 'yi' | 'es' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Everything the AI writes on the screen: the chat, ✦ Chat, Explain, Ideas, the sugya map, outlines, steps, review questions, Chazara and notes. Both: the English, then the same in Hebrew. Yiddish: the Yiddish of the beis medrash. Spanish: with the learning words as a learner says them. Quotes stay as written. The voice has its own language (Settings → Voice). Things already made are made again in the new language the first time you open them (a few cents each), then kept.</div>
-            </div>
-            <div className="field">
-              <label>Learn with me looks like</label>
-              <Seg value={s.lwLook ?? 'inline'} options={[['inline', 'In the text'], ['bubble', 'Bubble'], ['panel', 'Panel'], ['cards', 'Cards'], ['deck', 'Swipe deck'], ['split', 'Split screen'], ['mini', 'Mini bar']]} onPick={(v) => onChange({ lwLook: v as 'inline' | 'bubble' | 'panel' | 'cards' | 'deck' | 'split' | 'mini' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In the text: opens right in the sefer, under the line you're on, and folds up with a ✓ when you go on to the next line. Panel: rises over the lower part of the page, the phrases one under the other. Cards: one card at a time over the page; swipe it off the screen and the next one comes up (its ✕ closes them).</div>
-            </div>
-            <div className="field">
-              <label>Go deeper is made</label>
-              <Seg value={s.lwDeepTogether ? 'together' : 'tap'} options={[['tap', 'When I tap it'], ['together', 'With the cards']]} onPick={(v) => onChange({ lwDeepTogether: v === 'together' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When I tap it: each phrase’s Go deeper is written the first time you open it. With the cards: all of a line’s Go deepers are written together with its cards, so they open at once. With the cards is cheaper if you open Go deeper on most phrases (about two or more a line), and costs more if you rarely do. Either way each one is made once and kept. Lines already made are made again once.</div>
             </div>
             <div className="field">
               <label>Your name</label>
@@ -701,9 +704,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 <label>Catch skipped words</label>
                 <Seg value={s.liveCheck !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ liveCheck: v === 'on' })} />
                 <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>The app compares what the voice actually said with the text it was given. If it left out the end, it goes back and reads the part it missed. Free.</div>
-                <label>Open calls the Nov 3 way (a test)</label>
-                <Seg value={s.liveOldOpen ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ liveOldOpen: v === 'on' })} />
-                <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>A test of the calls that don&apos;t start: on, a call opens exactly the way it did on Nov 3 before the changes since (the voice opens the call itself, nothing is brought at the start, no automatic retry). Try a few calls with it on and a few with it off, and send the logs.</div>
                 <label>Catch skipped Hebrew</label>
                 <Seg value={s.liveCheckHe !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ liveCheckHe: v === 'on' })} />
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>After it reads, the app looks for each Hebrew phrase in what the voice said. If it read only the English of some phrases, or skipped their Hebrew, it reads that part again, inside. It acts only on a clear miss (turn it off if it ever re-reads what it said). Free.</div>
@@ -821,6 +821,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <Seg value={s.sitWithMe !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ sitWithMe: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In the ✦: a quiet voice call. Your chavrusa keeps you company while you read on your own, answers if you ask, and checks in gently after a long quiet. The call isn’t paused for quiet, so it costs the voice’s usual rate the whole time (about 5¢ a minute with GPT-Live, 1–2¢ with Gemini Live).</div>
             </div>
+            {s.sitWithMe !== false && <div className="field">
+              <label>Sit with me: check in after</label>
+              <Seg value={String(s.sitCheck ?? 5)} options={[['3', '3 min'], ['5', '5 min'], ['10', '10 min']]} onPick={(v) => onChange({ sitCheck: Number(v) })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In Sit with me, how long a quiet stretch before the chavrusa gently checks in with you.</div>
+            </div>}
+            <div className="field">
+              <label>Reminder box on the Home card</label>
+              <Seg value={s.homeTeaser !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ homeTeaser: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A small box inside the Continue card on Home, to draw you back in: the question you left yourself, else your note on that page, else a short AI question about where you stopped. Off hides the box completely.</div>
+            </div>
             <div className="field">
               <label>Teasers while learning</label>
               <Seg value={s.teasers !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ teasers: v === 'on' })} />
@@ -831,15 +841,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <Seg value={s.homeStreak !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ homeStreak: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>🔥 How many days in a row you’ve learned, at the bottom of the Home card.</div>
             </div>
-            <div className="field">
-              <label>Reminder box on the Home card</label>
-              <Seg value={s.homeTeaser !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ homeTeaser: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A small box inside the Continue card on Home, to draw you back in: the question you left yourself, else your note on that page, else a short AI question about where you stopped. Off hides the box completely.</div>
-            </div>
-            {s.sitWithMe !== false && <div className="field">
-              <label>Sit with me: check in after</label>
-              <Seg value={String(s.sitCheck ?? 5)} options={[['3', '3 min'], ['5', '5 min'], ['10', '10 min']]} onPick={(v) => onChange({ sitCheck: Number(v) })} />
-            </div>}
             <div className="field">
               <label>Progress line</label>
               <Seg value={s.amudBar ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ amudBar: v === 'on' })} />
