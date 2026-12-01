@@ -116,7 +116,7 @@ function explainOf(refText: string, steps: Step[], k: number): Promise<string> {
   return said.get(key)!;
 }
 
-function StepExplain({ refText, steps, k }: { refText: string; steps: Step[]; k: number }) {
+export function StepExplain({ refText, steps, k }: { refText: string; steps: Step[]; k: number }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState('');

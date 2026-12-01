@@ -24,7 +24,7 @@ import Marks from './Marks';
 import SheetView from './SheetView';
 import HalachaTrail from './HalachaTrail';
 import ListenBox from './ListenBox';
-import Stepped, { stepsPiece } from './Stepped';
+import Stepped, { StepExplain, stepsPiece } from './Stepped';
 import WordBox, { wordAt } from './WordBox';
 import { ExplainBox, IdeasBox, SourcesBox, hasIdeas, sourcesCount, type Groups } from './LineExtras';
 import { useBackLayer } from '@/lib/back';
@@ -1492,6 +1492,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                                 {stepsPiece(pt.he) && (settings.tosSteps !== false || settings.outline)
                                   ? <Stepped refText={pt.ref}>{pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}</Stepped>
                                   : pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}
+                                {/* Nov 30: a short piece (most of Rashi) has no steps: ✦ Explain on the whole piece, then Ask */}
+                                {!stepsPiece(pt.he) && pt.he.some(Boolean) && <StepExplain refText={pt.ref} steps={[{ label: c.title ?? label, he: stripNikud(pt.he.join(' ')), en: '' }]} k={0} />}
                                 {settings.commSummary && c.title && (gists[pt.ref] ? <div className="gist"><span>AI summary</span> {gists[pt.ref]}</div>
                                   : gistState[gk] === 'loading' ? <div className="gist muted">Summarizing…</div>
                                   : gistState[gk] === 'failed' ? <div className="gist muted">Couldn&apos;t summarize this. <button className="linklike" onClick={() => { setGistState((g) => { const n = { ...g }; delete n[gk]; return n; }); wantGists(c.title!); }}>Try again</button></div>
@@ -1509,6 +1511,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                             <div key={k2} className="comm-line">
                               <div className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>
                               {c.en?.[k2] && <div className="en">{yeshivishEnglish(c.en[k2])}</div>}
+                              {h && (c.refs?.[k2] ?? c.refs?.[0]) && <StepExplain refText={(c.refs?.[k2] ?? c.refs?.[0])!} steps={[{ label, he: stripNikud(h), en: c.en?.[k2] ?? '' }]} k={0} />}
                             </div>
                           ))}
                       </div>
