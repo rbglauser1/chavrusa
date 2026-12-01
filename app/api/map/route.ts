@@ -112,9 +112,52 @@ const cached = async (ref: string) => {
   return damaged(m) ? keep('sugya-map-v5b-opus', ref, () => makeMap(ref), (x) => !x.steps.length) : m;
 };
 
+// Nov 30: where the sugya at the top of an amud really began. Often it began on the amud before; then the chart starts
+// there: the steps on the page before, from the start of the sugya to the end of that page, are shown first ("Began on
+// 2b"). Made once per amud (a small question, by the same model), kept; the amud's own map stays as it was.
+export type Began = { ref: string; line: number; title: string; steps: Step[] } | null;
+function prevAmud(ref: string): string | null {
+  const m = ref.match(/^(.*) (\d+)([ab])$/);
+  if (!m) return null;
+  if (m[3] === 'b') return `${m[1]} ${m[2]}a`;
+  const d = Number(m[2]) - 1;
+  return d >= 2 ? `${m[1]} ${d}b` : null;
+}
+const BEGAN = `You get the end of the page before an amud of Gemara (lines numbered P1, P2…) and the start of the amud itself (lines numbered 1, 2…).
+Does the discussion that is going on at line 1 of the amud begin on the page before? (It does if line 1 continues a question, an answer, a proof or a teaching already under way; it does not if line 1 opens a new Mishnah, a new topic or a new discussion.)
+If it does not: reply {"began": null}.
+If it does: reply {"began": {"line": <the P number where that discussion begins>, "title": "<a short English name for it, at most 7 words>", "steps": [{"line": <P number>, "kind": "<one of: Mishnah, Teaching, Statement, Question, Answer, Proof, Rejection, Opinion, Dispute, Story, Conclusion, Ruling>", "who": "<the speaker or source, or empty>", "summary": "<one plain English sentence on what it says, at most 25 words>"}]}}
+The steps go in order from where the discussion begins to the end of the page before (usually 2 to 8). Only what is in the text you were given. JSON only.`;
+async function makeBegan(ref: string): Promise<Began> {
+  const pa = prevAmud(ref);
+  if (!pa || kindOf(ref) !== 'gemara') return null;
+  const approved = await approvedList();
+  const [s, p] = await Promise.all([getText(ref, approved), getText(pa, approved)]);
+  if (!s.verdict.allowed || !p.verdict.allowed || !s.he.length || !p.he.length) return null;
+  await needCredit();
+  const clip = (t: string, n: number) => (t.length > n ? `${t.slice(0, n)}…` : t);
+  const from = Math.max(0, p.he.length - 30);
+  const before = p.he.slice(from).map((he, i) => `[P${from + i + 1}] ${clip(stripNikud(he), 500)}${p.en[from + i] ? `\n    ${clip(p.en[from + i], 500)}` : ''}`).join('\n');
+  const start = s.he.slice(0, 4).map((he, i) => `[${i + 1}] ${clip(stripNikud(he), 500)}${s.en[i] ? `\n    ${clip(s.en[i], 500)}` : ''}`).join('\n');
+  const model = await keptModel();
+  const r = await runKept({ lang: true, model: model.id, system: BEGAN, history: [{ role: 'user', content: `THE PAGE BEFORE: ${p.ref}\n${before}\n\nTHE AMUD: ${s.ref}\n${start}`.slice(-26000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 1600 });
+  await logCost({ sessionId: null, kind: 'map', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
+  const d = parseAiJson(r.text, '{') as { began?: { line?: unknown; title?: unknown; steps?: unknown } | null };
+  const b = d?.began;
+  if (!b || typeof b !== 'object') return null;
+  const pn = p.he.length;
+  const lineOf = (x: unknown) => Math.min(Math.max(1, Math.round(Number(String(x ?? '').replace(/^P/i, '')) || 1)), pn);
+  const steps: Step[] = (Array.isArray(b.steps) ? b.steps : []).filter((x: Record<string, unknown>) => x && typeof x.summary === 'string').map((x: Record<string, unknown>) => ({
+    line: lineOf(x.line), kind: KINDS.gemara.includes(String(x.kind)) ? String(x.kind) : 'Statement', who: clipWords(x.who, 40), summary: clipWords(x.summary, 300),
+  }));
+  if (!steps.length) return null;
+  return { ref: p.ref, line: Math.min(lineOf(b.line), steps[0].line), title: clipWords(b.title, 80), steps };
+}
+const began = (ref: string): Promise<Began> => keep('sugya-began-v1', ref, async () => ({ b: await makeBegan(ref) })).then((x) => x.b).catch(() => null);
+
 export async function GET(req: NextRequest) {
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '');
   if (!ref) return NextResponse.json({ overview: '', topics: [], steps: [] });
-  try { return NextResponse.json(await cached(ref)); }
+  try { const [m, b] = await Promise.all([cached(ref), began(ref)]); return NextResponse.json({ ...m, began: b }); }
   catch (e) { return NextResponse.json({ overview: '', topics: [], steps: [], error: (e as Error).message }); }
 }

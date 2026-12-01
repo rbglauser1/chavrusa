@@ -7,6 +7,8 @@ import Thinking from './Thinking';
 import { useSwipeDown } from '@/lib/swipeDown';
 import { Bullets, GoodToKnow } from './Bullets';
 import { useEffect, useState } from 'react';
+import { BeganBlock, chartScript, type ChartBegan } from './SugyaChart';
+import ReadOut from './ReadOut';
 import { LinkRow, RefText } from './RefText';
 import NoteAdd from './NoteAdd';
 
@@ -36,7 +38,7 @@ export default function SugyaMap({ refText, title = 'Sugya map', here, onGo, onC
     fetch(`/api/map/links?ref=${encodeURIComponent(refText)}`).then((r) => r.json()).then((d) => { if (!gone) setLinks({ halacha: d.halacha ?? [], verses: d.verses ?? [], comm: d.comm ?? {} }); }).catch(() => {});
     return () => { gone = true; };
   }, [refText]);
-  const [data, setData] = useState<{ overview: string; topics: Topic[]; model?: string; usd?: number } | null>(null);
+  const [data, setData] = useState<{ overview: string; topics: Topic[]; model?: string; usd?: number; began?: ChartBegan } | null>(null);
   const [err, setErr] = useState('');
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -45,7 +47,7 @@ export default function SugyaMap({ refText, title = 'Sugya map', here, onGo, onC
     fetch(`/api/map?ref=${encodeURIComponent(refText)}`).then((r) => r.json()).then((d) => {
       if (gone) return;
       const topics: Topic[] = d.topics?.length ? d.topics : d.steps?.length ? [{ title: '', line: d.steps[0].line, intro: '', background: [], steps: d.steps, takeaway: '' }] : [];
-      if (topics.length) setData({ overview: d.overview ?? '', topics, model: d.model, usd: d.usd }); else setErr(d.error ? 'The map couldn’t be made just now.' : 'No map for this text.');
+      if (topics.length) setData({ overview: d.overview ?? '', topics, model: d.model, usd: d.usd, began: d.began ?? null }); else setErr(d.error ? 'The map couldn’t be made just now.' : 'No map for this text.');
     }).catch(() => { if (!gone) setErr('The map couldn’t be made just now.'); });
     return () => { gone = true; };
   }, [refText, tick]);
@@ -121,6 +123,8 @@ export default function SugyaMap({ refText, title = 'Sugya map', here, onGo, onC
                   </>
                 )}
             </div>
+            <ReadOut label="Read the map to me" text={chartScript({ overview: data.overview, topics: data.topics, began: data.began })} />
+            {data.began && <div className="smap-began"><BeganBlock b={data.began} onClose={onClose} /></div>}
             {data.topics.map((t, ti) => (
               <section key={ti} className="smap-topic">
                 {t.title && (

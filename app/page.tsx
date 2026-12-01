@@ -365,6 +365,12 @@ export default function Home() {
   useEffect(() => { const go = () => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }; window.addEventListener('chavrusa-recent', go); return () => window.removeEventListener('chavrusa-recent', go); }); // Nov 16: ⋯ → Recent sessions
   useEffect(() => { const open=()=>setSandReview(true); window.addEventListener('sand-review',open); return()=>window.removeEventListener('sand-review',open); }, []);
   // Focus help's "Stop here" (Nov 17): back to Home; the place is kept.
+  // Nov 30: a chart's "Began on 2b" step: open that amud at its line
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ ref: string; line: number }>).detail; if (!d?.ref) return; setView('learn'); void openExact(d.ref, d.line); };
+    window.addEventListener('chavrusa-open-at', on);
+    return () => window.removeEventListener('chavrusa-open-at', on);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const go = () => setView('home'); window.addEventListener('chavrusa-home', go); return () => window.removeEventListener('chavrusa-home', go); }, []);
   // "How to use the app" from Settings: back to Home, where the guide opens.
   useEffect(() => {

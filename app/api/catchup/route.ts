@@ -17,7 +17,7 @@ const PROMPT = `A learner is coming back to his learning after some days away an
 Answer in JSON only, exactly this shape:
 {"topic": "...", "sofar": ["...", "..."], "stopped": "...", "next": "...", "ask": "..."}
 - "topic": ONE plain sentence: what this sugya (or section) is about, the question it is working on.
-- "sofar": 3 to 6 short steps, in order, from where this sugya begins up to and including the marked line. Each step at most 20 words, saying who says what (the Mishnah teaches…, the Gemara asks…, Rav Huna answers…, a braisa proves…). Only what is in the text you were given.
+- "sofar": 3 to 6 short steps, in order, from where this sugya truly begins (if it began on the page before, start there, not at the top of this amud) up to and including the marked line. Each step at most 20 words, saying who says what (the Mishnah teaches…, the Gemara asks…, Rav Huna answers…, a braisa proves…). Only what is in the text you were given.
 - "stopped": 1 or 2 sentences: what is on the table at the marked line, so he can pick up right there.
 - "next": ONE sentence on what the next line or two will do (a question, an answer, a proof), without giving away the answer.
 - "ask": ONE short question (at most 15 words) to get him thinking as he starts again.
@@ -31,7 +31,7 @@ const SIMPLE = `A learner is coming back to his learning after some days away. M
 Answer in JSON only, exactly this shape:
 {"oneliner": "...", "steps": [{"kind": "question", "who": "...", "text": "..."}], "now": "...", "next": "..."}
 - "oneliner": what this whole discussion is about, in at most 14 everyday words, like you'd tell a friend.
-- "steps": 3 to 6 steps, in order, from where this discussion begins up to the marked line. "kind" is one of: "teaches" (a Mishnah, braisa or teaching is stated), "question", "answer", "proof", "pushback" (a proof or idea is rejected), "rule" (a conclusion or halacha). "who": who says it, short ("the Gemara", "Rav Sheshet", "a braisa"). "text": at most 12 simple words. Translate any Hebrew or Aramaic term in plain words.
+- "steps": 3 to 6 steps, in order, from where this discussion truly begins (on the page before, if it began there) up to the marked line. "kind" is one of: "teaches" (a Mishnah, braisa or teaching is stated), "question", "answer", "proof", "pushback" (a proof or idea is rejected), "rule" (a conclusion or halacha). "who": who says it, short ("the Gemara", "Rav Sheshet", "a braisa"). "text": at most 12 simple words. Translate any Hebrew or Aramaic term in plain words.
 - "now": ONE short sentence (at most 16 words): what's happening right where he stopped.
 - "next": ONE short sentence (at most 14 words) on what comes next, without the answer.
 No jokes about the text, no slang, nothing silly about the Torah; just simple and warm. Only what is in the text you were given; never invent a name, source or opinion. Plain English (unless the instructions at the end ask for another language).`;
@@ -58,12 +58,14 @@ async function make(base: string, n: number, easy = false): Promise<CatchUp | Si
     return `[${i + 1}] ${on ? '>>> ' : ''}${clip(stripNikud(h), 500)}${on ? ' <<<' : ''}${en[i] ? `\n    ${clip(en[i], 500)}` : ''}`;
   }).join('\n');
   let before = '';
-  const pa = k <= 12 ? prevAmud(base) : null;
+  // Nov 30: the page before is always given (its last 30 lines), so the steps start where the sugya really begins,
+  // even when that is on the amud before (not at the top of this one).
+  const pa = prevAmud(base);
   if (pa) {
     const p = await getText(pa, approved).catch(() => null);
     if (p?.verdict.allowed && p.he.length) {
-      const from = Math.max(0, p.he.length - 14);
-      before = `THE END OF ${p.ref} (the page before):\n${fmt(p.he.slice(from), p.en.slice(from), 14)}\n\n`;
+      const from = Math.max(0, p.he.length - 30);
+      before = `THE END OF ${p.ref} (the page before; its lines are numbered P…):\n${fmt(p.he.slice(from), p.en.slice(from), 30).replace(/^\[(\d+)\]/gm, (_x, d) => `[P${from + Number(d)}]`)}\n\n`;
     }
   }
   const text = `${before}${s.ref} (he stopped at line ${k}):\n${fmt(s.he, s.en, Math.min(s.he.length, k + 2), k)}`;
@@ -98,8 +100,8 @@ export async function GET(req: NextRequest) {
   if (!m || /^Mine /.test(ref)) return NextResponse.json({ error: 'A line is needed.' }, { status: 400 });
   const easy = req.nextUrl.searchParams.get('simple') === '1';
   try {
-    if (easy) return NextResponse.json(await keep('catchup-simple-v1', ref, () => make(m[1], Number(m[2]), true) as Promise<Simple>, (x) => !x.oneliner && !x.steps.length));
-    return NextResponse.json(await keep('catchup-v1', ref, () => make(m[1], Number(m[2])) as Promise<CatchUp>, (x) => !x.topic && !x.sofar.length));
+    if (easy) return NextResponse.json(await keep('catchup-simple-v2', ref, () => make(m[1], Number(m[2]), true) as Promise<Simple>, (x) => !x.oneliner && !x.steps.length));
+    return NextResponse.json(await keep('catchup-v2', ref, () => make(m[1], Number(m[2])) as Promise<CatchUp>, (x) => !x.topic && !x.sofar.length));
   }
   catch (e) { return NextResponse.json({ error: (e as Error).message || 'The refresher couldn’t be made just now.' }, { status: 502 }); }
 }

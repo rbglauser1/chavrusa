@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { useBackLayer } from '@/lib/back';
 import ExplainSheet from './ExplainSheet';
+import ReadOut from './ReadOut';
 
 type Data = { topic: string; sofar: string[]; stopped: string; next?: string; ask?: string };
 type Mine = { line: number; text: string };
@@ -62,6 +63,9 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
   return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · you stopped at line ${n}`} keyH="chavrusa-catchup-h" startH={78} onClose={onClose} seg={seg} body={<div className="cu-body">
           {(easy ? !e : !d) && !err && <p className="cu-wait">Reading back over the sugya…</p>}
           {err && <p className="cu-err">{err}</p>}
+          {/* Nov 30: the voice can read it out */}
+          {easy && e && <ReadOut text={[e.oneliner, ...e.steps.map((x) => `${x.who ? `${x.who}: ` : ''}${x.text}`), e.now && `Where you are: ${e.now}`, e.next && `Up next: ${e.next}`].filter(Boolean).join('\n')} />}
+          {!easy && d && <ReadOut text={[d.topic && `What it's about: ${d.topic}`, d.sofar.length ? `So far: ${d.sofar.join('\n')}` : '', d.stopped && `Where you stopped, line ${n}: ${d.stopped}`, d.next && `Up next: ${d.next}`, d.ask && `Think about it: ${d.ask}`].filter(Boolean).join('\n')} />}
           {easy && e && <div className="cu-easy">
             {e.oneliner && <p className="cue-one">{e.oneliner}</p>}
             <ol className="cue-steps">

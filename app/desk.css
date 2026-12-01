@@ -594,3 +594,13 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 :is([data-look='clay'], [data-look='chatgpt']):is([data-paper='cream'], [data-paper='creamy'], [data-paper='white']) {
   --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #E8EEF7; --pe: #2F5F9E;
 }
+
+/* Nov 30: 🔊 Read it to me (Sugya chart, Sugya map, Catch me up) */
+.readout { margin: 4px 0 12px; }
+.readout-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 35%, var(--rule)); background: #E8EEF7; color: #2F5F9E; font: 600 14px var(--f-ui); cursor: pointer; }
+.readout-btn.on { background: #2F5F9E; color: #fff; border-color: #2F5F9E; }
+.readout-err { margin: 6px 2px 0; font: 13px/1.4 var(--f-ui); color: #b3261e; }
+[data-paper='night'] .readout-btn:not(.on) { background: #1c2738; color: #a9c4ea; }
+/* the steps on the page before, at the top of a chart */
+.sch-began .sch-line { white-space: nowrap; }
+.smap-began { margin: 0 0 12px; }

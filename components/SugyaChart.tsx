@@ -9,10 +9,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useSwipeDown } from '@/lib/swipeDown';
+import ReadOut from './ReadOut';
 
 export type ChartStep = { line: number; kind: string; who: string; summary: string };
 export type ChartTopic = { title: string; line: number; intro: string; steps: ChartStep[]; takeaway: string };
-export type ChartData = { overview: string; topics: ChartTopic[] };
+export type ChartBegan = { ref: string; line: number; title: string; steps: ChartStep[] } | null;
+export type ChartData = { overview: string; topics: ChartTopic[]; began?: ChartBegan };
 
 // Made once per text for the session, so the chart opens instantly the second time and Learn with me can tell when a
 // new topic begins.
@@ -24,7 +26,7 @@ export function loadChart(ref: string): Promise<ChartData> {
       const topics: ChartTopic[] = (d.topics?.length ? d.topics : d.steps?.length ? [{ title: '', line: d.steps[0].line, intro: '', steps: d.steps, takeaway: '' }] : [])
         .map((t: ChartTopic) => ({ title: t.title ?? '', line: t.line, intro: t.intro ?? '', takeaway: t.takeaway ?? '', steps: Array.isArray(t.steps) ? t.steps : [] }));
       if (!topics.length) throw new Error(d.error || 'none');
-      const data = { overview: String(d.overview ?? ''), topics };
+      const data = { overview: String(d.overview ?? ''), topics, began: d.began ?? null };
       chartKept.set(ref, data);
       return data;
     });
@@ -32,6 +34,45 @@ export function loadChart(ref: string): Promise<ChartData> {
     p.catch(() => asked.delete(ref));
   }
   return asked.get(ref)!;
+}
+// Nov 30: the sugya at the top of the amud began on the page before: its steps there come first, and a tap opens that
+// amud at the line.
+export const openAt = (ref: string, line: number) => window.dispatchEvent(new CustomEvent('chavrusa-open-at', { detail: { ref, line } }));
+export function BeganBlock({ b, onClose }: { b: NonNullable<ChartBegan>; onClose: () => void }) {
+  const amud = b.ref.replace(/^.* (\d+[ab])$/, '$1');
+  return (
+    <section className="sch-topic done sch-began">
+      <button className="sch-topic-head" onClick={() => { onClose(); openAt(b.ref, b.line); }}>
+        <span className="sch-topic-n" aria-hidden="true">↰</span>
+        <span className="sch-topic-title">Began on {amud}{b.title ? `: ${b.title}` : ''}</span>
+        <span className="sch-line">{amud}:{b.line}</span>
+      </button>
+      <ol className="sch-track">
+        {b.steps.map((s, i) => (
+          <li key={i} className={`sch-step done t-${TONE[s.kind] ?? 'base'}`}>
+            <button onClick={() => { onClose(); openAt(b.ref, s.line); }}>
+              <span className="sch-dot" aria-hidden="true">{MARK[s.kind] ?? '•'}</span>
+              <span className="sch-body"><span className="sch-kind">{labelOf(s)}</span><span className="sch-sum">{s.summary}</span></span>
+              <span className="sch-line">{amud}:{s.line}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+// Nov 30: the chart as words for the voice: the big picture, where it began, then each topic: its steps and where it ends up.
+export function chartScript(d: ChartData): string {
+  const say = (s: ChartStep) => `${labelOf(s)}: ${s.summary}`;
+  const parts: string[] = [];
+  if (d.overview) parts.push(`The big picture. ${d.overview.replace(/^[-•*]\s*/gm, '').replace(/\n+/g, '. ')}`);
+  if (d.began) parts.push(`It began on the page before${d.began.title ? `: ${d.began.title}` : ''}.`, ...d.began.steps.map(say));
+  d.topics.forEach((t, i) => {
+    if (t.title) parts.push(`${d.topics.length > 1 ? `Topic ${i + 1}: ` : ''}${t.title}.`);
+    parts.push(...t.steps.map(say));
+    if (t.takeaway) parts.push(`Where it ends up: ${t.takeaway}`);
+  });
+  return parts.join('\n');
 }
 export const topicStartOf = (t: ChartTopic) => Math.min(t.line, ...t.steps.map((s) => s.line));
 
@@ -149,6 +190,8 @@ export default function SugyaChart({ refText, title, here, total, onGo, onClose,
             )}
             {data.topics.length > 1 && <div className="sch-road-sum">The road · {data.topics.length} topics · you’re on {atTopic + 1}</div>}
             <div className="sch-key" aria-hidden="true"><span className="ask">? asks</span><span className="ans">✓ answers</span><span>• says</span><span className="me">● you</span></div>
+            <ReadOut label="Read the chart to me" text={chartScript(data)} />
+            {data.began && <BeganBlock b={data.began} onClose={onClose} />}
             {data.topics.map((t, ti) => {
               const state = ti < atTopic ? 'done' : ti === atTopic ? 'here' : 'ahead';
               const showSteps = !t.title || data.topics.length < 2 || ti === atTopic || openT.has(ti);
