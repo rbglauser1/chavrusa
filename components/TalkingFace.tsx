@@ -22,7 +22,7 @@ export const BUILT_IN_FACES = {
   seasoned: { name: 'Seasoned mentor', photo: '/faces/seasoned.jpg', mouth: { x: 52.4, y: 59.8, w: 23, ar: 0.8 } },
   chassidish: { name: 'Chassidish chavrusa', photo: '/faces/chassidish.jpg', mouth: { x: 52.1, y: 70.5, w: 22, ar: 0.8 } },
 } as const;
-export type FaceKind = 'drawn' | 'drawnYoung' | 'illus' | 'photo' | keyof typeof BUILT_IN_FACES;
+export type FaceKind = 'drawn' | 'drawnYoung' | 'illus' | 'illus2' | 'photo' | keyof typeof BUILT_IN_FACES;
 export type Mouth = { x: number; y: number; w: number; ar: number }; // x, y: the mouth's middle, % of the photo; w: mouth width, % of the photo's width; ar: photo width / height
 
 export function readFace(): { photo: string | null; mouth: Mouth | null } {
@@ -355,12 +355,19 @@ function PhotoFace({ photo, mouth }: { photo: string; mouth: Mouth }) {
 // f/v, l/th) and of his eyes closed, cut from one sheet (public/faces/illus) and laid over the face; the motion picks
 // the mouth for the syllable he is saying (data-mouth) and the blink (data-blink). Runs on the phone: no cost.
 const ILLUS_MOUTHS = ['A', 'E', 'O', 'U', 'M', 'F', 'L'] as const;
-function IllusFace() {
+// Each illustrated chavrusa: where his mouth pictures and his closed eyes were cut from (in the 672-pixel face).
+const ILLUS: Record<string, { mouth: [number, number, number, number]; eyes: [number, number, number, number] }> = {
+  illus: { mouth: [240, 380, 440, 545], eyes: [180, 245, 492, 372] }, // clean-shaven
+  illus2: { mouth: [240, 385, 440, 545], eyes: [180, 255, 492, 382] }, // with a beard, seforim behind him
+};
+const boxStyle = ([x0, y0, x1, y1]: [number, number, number, number]): CSSProperties => ({ left: `${(x0 / 672) * 100}%`, top: `${(y0 / 672) * 100}%`, width: `${((x1 - x0) / 672) * 100}%`, height: `${((y1 - y0) / 672) * 100}%` });
+function IllusFace({ id }: { id: string }) {
+  const c = ILLUS[id] ?? ILLUS.illus;
   return (
     <div className="ill-face" aria-hidden="true"><div className="ill-inner">
-      <img className="ill-base" src="/faces/illus/base.webp" alt="" draggable={false} />
-      {ILLUS_MOUTHS.map((m) => <img key={m} className={`ill-m ill-m-${m}`} src={`/faces/illus/mouth-${m}.webp`} alt="" draggable={false} />)}
-      <img className="ill-blink" src="/faces/illus/blink.webp" alt="" draggable={false} />
+      <img className="ill-base" src={`/faces/${id}/base.webp`} alt="" draggable={false} />
+      {ILLUS_MOUTHS.map((m) => <img key={m} className={`ill-m ill-m-${m}`} style={boxStyle(c.mouth)} src={`/faces/${id}/mouth-${m}.webp`} alt="" draggable={false} />)}
+      <img className="ill-blink" style={boxStyle(c.eyes)} src={`/faces/${id}/blink.webp`} alt="" draggable={false} />
     </div></div>
   );
 }
@@ -370,11 +377,11 @@ export function FaceView({ speaking, demo = false, kind, photo, mouth, className
 }) {
   const root = useRef<HTMLDivElement | null>(null);
   useMotion(root, speaking, demo, stateOf);
-  if (kind !== 'drawn' && kind !== 'drawnYoung' && kind !== 'illus' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
+  if (kind !== 'drawn' && kind !== 'drawnYoung' && kind !== 'illus' && kind !== 'illus2' && kind !== 'photo') { const b = BUILT_IN_FACES[kind]; photo = b.photo; mouth = { ...b.mouth }; kind = 'photo'; }
   return (
     <div ref={root} className={`tface-view ${className}`} style={style}>
       {kind === 'drawnYoung' && <YoungBackdrop />}
-      <div className="tface-move">{kind === 'photo' && photo && mouth ? <PhotoFace photo={photo} mouth={mouth} /> : kind === 'illus' ? <IllusFace /> : kind === 'drawnYoung' ? <DrawnYoungFace /> : <DrawnFace />}</div>
+      <div className="tface-move">{kind === 'photo' && photo && mouth ? <PhotoFace photo={photo} mouth={mouth} /> : kind === 'illus' || kind === 'illus2' ? <IllusFace id={kind} /> : kind === 'drawnYoung' ? <DrawnYoungFace /> : <DrawnFace />}</div>
     </div>
   );
 }
@@ -537,7 +544,7 @@ export function DrawnFacePreview({ kind = 'drawn' }: { kind?: Exclude<FaceKind, 
   const [on, setOn] = useState(false);
   return (
     <div className="face-pick">
-      <div className={`face-pick-stage ${kind === 'drawn' || kind === 'drawnYoung' || kind === 'illus' ? 'small' : 'mid'}`}><div key={kind}><FaceView speaking={() => on} demo={on} kind={kind} /></div></div>
+      <div className={`face-pick-stage ${kind === 'drawn' || kind === 'drawnYoung' || kind === 'illus' || kind === 'illus2' ? 'small' : 'mid'}`}><div key={kind}><FaceView speaking={() => on} demo={on} kind={kind} /></div></div>
       <div className="home-photo-btns"><button type="button" onClick={() => setOn((v) => !v)}>{on ? 'Stop' : '▶ Try it'}</button></div>
     </div>
   );
