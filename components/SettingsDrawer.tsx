@@ -342,6 +342,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <button className="btn" style={{ marginTop: 8 }} onClick={() => setEditing({ id: '', name: '', blurb: '', behavior: '' })}>+ Create your own style</button>
             )}
             <div className="field" style={{ marginTop: 14 }}>
+              <label>🤔 Think first buttons</label>
+              <Seg value={s.thinkFirst === false ? 'off' : 'on'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ thinkFirst: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Where the Gemara asks a question, and where Tosafos, Rashi or another meforesh asks one in its Steps, a small 🤔 Think first button: try to answer it yourself, have the chavrusa look at your answer if you like, then see the real answer.</div>
+            </div>
+            <div className="field">
               <label>Who explains first</label>
               <Seg value={s.leads} options={[['learner', 'I do'], ['chavrusa', 'Chavrusa does']]} onPick={(v) => onChange({ leads: v })} />
             </div>

@@ -714,3 +714,20 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 [data-paper='night'] :is(.mk-who, .mk-who button) { color: #d98c96; }
 :is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-note { display: inline-flex; align-items: center; gap: 6px; color: var(--soft) !important; border-style: dashed !important; background: transparent !important; font-weight: 400; }
 .mk-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, #8E3B46 20%, transparent); border-top-color: #8E3B46; animation: move-toast-spin .8s linear infinite; }
+
+/* Dec 1: 🤔 Think first (Settings → Learning style → Think first buttons) */
+html[data-thinkfirst='off'] .tf-btn { display: none !important; }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.tf-btn, .tf-in-step .tf-btn { color: #2F6B4A !important; border: 1px solid color-mix(in srgb, #2F6B4A 35%, var(--rule)) !important; background: color-mix(in srgb, #2F6B4A 6%, var(--surface, #fff)) !important; border-radius: 999px; font: 600 12.5px var(--f-ui); padding: 4px 11px; cursor: pointer; }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.tf-btn.on, .tf-in-step .tf-btn.on { background: #2F6B4A !important; color: #fff !important; }
+.tf-in-step { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tf-box { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; margin: 6px 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #2F6B4A 6%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #2F6B4A 22%, var(--rule)); }
+.tf-q { font: 600 14.5px var(--f-ui); color: #2F6B4A; }
+.tf-box textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--rule); background: var(--surface, #fff); color: var(--ink); font: 15px/1.45 var(--f-ui); resize: vertical; }
+.tf-fb { font: 15px/1.5 var(--f-body); color: var(--ink); }
+.tf-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tf-check, .tf-show { padding: 7px 13px; border-radius: 999px; font: 600 13px var(--f-ui); cursor: pointer; }
+.tf-check { border: 1px solid color-mix(in srgb, #2F6B4A 40%, var(--rule)); background: var(--surface, #fff); color: #2F6B4A; }
+.tf-show { border: 0; background: #2F6B4A; color: #fff; }
+.tf-lit { animation: tf-lit 2.6s ease; border-radius: 10px; }
+@keyframes tf-lit { 0%, 60% { background: color-mix(in srgb, #2F6B4A 14%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, #2F6B4A 14%, transparent); } 100% { background: transparent; box-shadow: none; } }
+[data-paper='night'] :is(.tf-q, .tf-check) { color: #9fd0b2; }
