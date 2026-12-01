@@ -610,3 +610,34 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sayit-ex { position: relative; }
 .sayit-ex-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface, #fff); color: #2F5F9E; font: 400 20px/1 var(--f-ui); cursor: pointer; z-index: 1; }
 .sayit-ex > .sayit-ex-label { padding-right: 38px; }
+
+/* Nov 30: Rashi, Tosafos and every meforesh, more inviting: each has its own color (Rashi blue, Tosafos maroon, the
+   others bronze). The buttons carry the Hebrew name beside the English; open, the meforesh is a card with its Hebrew
+   name large on a tinted band, the dibbur hamaschil set off in its color, and each piece on its own. */
+:is([data-look='clay'], [data-look='chatgpt']) { --mf-rashi: #2F5F9E; --mf-tosafos: #8E3B46; --mf-other: #8A6A2F; }
+[data-paper='night'] { --mf-rashi: #7fa6dc; --mf-tosafos: #d98c96; --mf-other: #d2b57a; }
+:is(.comm-btn, .comm)[data-who='rashi'] { --mf: var(--mf-rashi, #2F5F9E); }
+:is(.comm-btn, .comm)[data-who='tosafos'] { --mf: var(--mf-tosafos, #8E3B46); }
+:is(.comm-btn, .comm)[data-who='other'] { --mf: var(--mf-other, #8A6A2F); }
+
+/* the buttons */
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mf { display: inline-flex; align-items: center; gap: 7px; color: var(--mf) !important; border-color: color-mix(in srgb, var(--mf) 35%, var(--rule)) !important; background: var(--surface, #fff) !important; }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mf.on { background: var(--mf) !important; border-color: var(--mf) !important; color: #fff !important; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--mf) 70%, transparent); }
+.comm-btn.mf .mf-he { font: 700 1.08em/1 var(--f-he); padding: 3px 7px 4px; border-radius: 999px; background: color-mix(in srgb, var(--mf) 12%, transparent); }
+.comm-btn.mf.on .mf-he { background: rgba(255, 255, 255, .2); }
+
+/* the card */
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm.mf-card { padding: 0 0 12px !important; border: 1px solid color-mix(in srgb, var(--mf) 28%, var(--rule)) !important; border-inline-start: 4px solid var(--mf) !important; border-radius: 18px !important; background: var(--surface, #fff) !important; overflow: hidden; box-shadow: 0 8px 22px -16px color-mix(in srgb, var(--mf) 60%, transparent); }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm.mf-card > .comm-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px 10px 16px; background: color-mix(in srgb, var(--mf) 9%, var(--surface, #fff)); border-bottom: 1px solid color-mix(in srgb, var(--mf) 16%, transparent); color: var(--mf); }
+.comm.mf-card .mf-name { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.comm.mf-card .mf-name-he { font: 700 21px/1.15 var(--f-he); color: var(--mf); }
+.comm.mf-card .mf-name-en { font: 600 10.5px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--mf) 70%, var(--soft)); }
+.comm.mf-card .mf-name-he + .mf-name-en { margin-top: 2px; }
+.comm.mf-card .comm-learn { margin-inline-start: auto; padding: 6px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--mf) 35%, transparent) !important; background: var(--surface, #fff) !important; color: var(--mf) !important; text-decoration: none !important; font: 600 12px var(--f-ui) !important; white-space: nowrap; }
+.comm.mf-card .comm-title > :is(.comm-x, .note-add, button[aria-label*='note' i]) { color: var(--mf); }
+.comm.mf-card .comm-x { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--mf) 25%, transparent) !important; background: var(--surface, #fff) !important; opacity: 1 !important; font-size: 13px !important; }
+.comm.mf-card > :not(.comm-title) { margin-left: 16px; margin-right: 16px; }
+.comm.mf-card .comm-line + .comm-line { margin-top: 12px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--mf) 22%, transparent); }
+.comm.mf-card .he .dibbur { color: var(--mf); background: color-mix(in srgb, var(--mf) 10%, transparent); padding: 0 .25em; border-radius: .3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.comm.mf-card .he { line-height: 1.7; }
+.comm.mf-card .en { margin-top: 6px; color: var(--soft); }

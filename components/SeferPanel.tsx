@@ -1,5 +1,6 @@
 'use client';
 import type React from 'react';
+import { meforesh } from '@/lib/meforshim';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BoldEn } from './BoldEn';
@@ -1335,10 +1336,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     return (
                       <div className="comm-btns" onClick={(e) => e.stopPropagation()}>
                         {conns === null && fallback.map(([who, label]) => (
-                          <button key={who} className={`comm-btn ${comm[`${i}:${label}`] ? 'on' : ''}`} onClick={() => openUsual(i, who, label)}>{label}</button>
+                          <button key={who} data-who={meforesh(label).who} className={`comm-btn mf ${comm[`${i}:${label}`] ? 'on' : ''}`} onClick={() => openUsual(i, who, label)}>{meforesh(label).he && <span className="mf-he" dir="rtl">{meforesh(label).he}</span>}{label}</button>
                         ))}
                         {quick.map((x) => (
-                          <button key={x.title} className={`comm-btn ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{nice(x.title)}</button>
+                          <button key={x.title} data-who={meforesh(nice(x.title)).who} className={`comm-btn mf ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{meforesh(nice(x.title)).he && <span className="mf-he" dir="rtl">{meforesh(nice(x.title)).he}</span>}{nice(x.title)}</button>
                         ))}
                         {/* Nov 27: Big picture is in the line's ✦ now (one button: read, hear, talk). */}
                         {aiX && !hubOn && settings.explainLine !== false && (
@@ -1380,7 +1381,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {listOpen === i && (!embedded || settings.autoComms || picked === i) && (
                     <div className="comm-list" onClick={(e) => e.stopPropagation()}>
                       {lineComms(i).filter((x) => !(kind === 'gemara' ? x.title === 'Rashi' || x.title === 'Tosafot' : lineComms(i).slice(0, 2).includes(x))).map((x) => (
-                        <button key={x.title} className={`comm-btn ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{nice(x.title)}</button>
+                        <button key={x.title} data-who={meforesh(nice(x.title)).who} className={`comm-btn mf ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{meforesh(nice(x.title)).he && <span className="mf-he" dir="rtl">{meforesh(nice(x.title)).he}</span>}{nice(x.title)}</button>
                       ))}
                     </div>
                   )}
@@ -1434,7 +1435,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {(Object.entries(comm) as [string, Comm][]).filter(([k]) => k.startsWith(`${i}:`)).sort(([a], [b]) => commRank(a) - commRank(b)).map(([k, c]) => {
                     const label = k.slice(k.indexOf(':') + 1);
                     return (
-                      <div key={k} className="comm" onClick={(e) => {
+                      <div key={k} className="comm mf-card" data-who={meforesh(label).who} onClick={(e) => {
                         e.stopPropagation();
                         // A tap on a word of the meforesh: its meaning, or an abbreviation opened up (Extras → Word meanings).
                         if (settings.wordTap !== false && (e.target as HTMLElement).closest?.('.he') && !(e.target as HTMLElement).closest('button')) {
@@ -1443,9 +1444,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                         }
                         if (dbl && !(e.target as HTMLElement).closest("button")) tap(() => {}); }}>
                         <div className="comm-title">
-                          {label}
+                          {/* Nov 30: the meforesh's name in Hebrew, large, in its own color; the English small under it */}
+                          <span className="mf-name">{meforesh(label).he && <span className="mf-name-he" dir="rtl">{meforesh(label).he}</span>}<span className="mf-name-en">{label}</span></span>
                           {c.refs?.length && onOpenExact ? (
-                            <button className="comm-learn" onClick={() => void onOpenExact(c.refs![0].replace(/:\d+(-\d+)?$/, '') || c.refs![0])}>Learn it in the Sefer ↗</button>
+                            <button className="comm-learn" onClick={() => void onOpenExact(c.refs![0].replace(/:\d+(-\d+)?$/, '') || c.refs![0])}>In the Sefer ↗</button>
                           ) : null}
                           {settings.notes !== false && <NoteAdd refText={src.ref} n={Number(k.split(':')[0]) + 1} on={label} quote={stripNikud(c.he?.[0] ?? '').slice(0, 120)} label="✎" />}
                           <button className="comm-x" aria-label={`Close ${label}`} onClick={() => setComm((m) => { const n = { ...m }; delete n[k]; return n; })}>✕</button>
