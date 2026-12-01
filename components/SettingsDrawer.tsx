@@ -300,7 +300,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           )}
           {rest && <>
           {loadError && <div className="error">Could not reach the database: {loadError}</div>}
-          <Group id="style" title="Learning style" hint={`${styleById(s.style, s.customStyles).name} · ${s.leads === 'learner' ? 'you explain first' : 'chavrusa explains first'} · ${s.nusach === 'sephardi' ? 'Sephardi' : 'Ashkenaz'}`}>
+          <Group id="style" title="Learning style" hint={`${styleById(s.style, s.customStyles).name} · ${s.leads === 'learner' ? 'you explain first' : 'chavrusa explains first'}`}>
             <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>Or just tell your chavrusa: “be gentler,” “quiz me,” “go deeper.” <a href="/guide">How we learn</a> · <a href="#" onClick={(e) => { e.preventDefault(); onHelp(); }}>What can I ask for?</a> · <a href="/lab">Compare styles</a></p>
             <div className="style-list">
               {STYLES.filter((st) => lab || st.main || st.id === s.style).map((st) => (
@@ -349,10 +349,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Who explains first</label>
               <Seg value={s.leads} options={[['learner', 'I do'], ['chavrusa', 'Chavrusa does']]} onPick={(v) => onChange({ leads: v })} />
-            </div>
-            <div className="field">
-              <label>Nusach and pronunciation</label>
-              <Seg value={s.nusach} options={[['ashkenaz', 'Ashkenaz'], ['sephardi', 'Sephardi']]} onPick={(v) => onChange({ nusach: v })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When you reach a new piece of the text. “I do”: you try to say over what it means first, and the chavrusa listens, then helps and corrects. “Chavrusa does”: the chavrusa explains it first, and then checks that you have it.</div>
             </div>
           </Group>
 
@@ -657,6 +654,12 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             {lab && voiceMore && (
               <>
             <Group id="voice-pron" level={2} title="Pronunciation and tests" hint={`Vowel key ${({ key: 'A', keyB: 'B', keyC: 'C', keyD: 'D' } as Record<string, string>)[(s.liveRules?.length ? s.liveRules : ['key']).find((r) => /^key[BCD]?$/.test(r)) ?? 'key'] ?? 'A'} · tests · say it my way`}>
+              {/* Dec 1: Nusach is about how the Hebrew is said, so it lives with pronunciation (it was under Learning style) */}
+              <div className="field">
+                <label>Nusach and pronunciation</label>
+                <Seg value={s.nusach} options={[['ashkenaz', 'Ashkenaz'], ['sephardi', 'Sephardi']]} onPick={(v) => onChange({ nusach: v })} />
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>How the chavrusa says the Hebrew and Aramaic: Ashkenazi (Shabbos, emes) or Sephardi (Shabbat, emet).</div>
+              </div>
               {(() => {
                 // The Vowel key's versions, to choose and simply learn with (no test needed). Each is the same key with
                 // one difference; all keep the rest of the rules in use.
@@ -686,6 +689,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <GptPronunciation s={s} onChange={onChange} disabled={liveActive} />
             </Group>
             <Group id="voice-steady" level={2} title="Keeping it steady" hint={`${s.liveShort !== false ? 'short' : 'full'} instructions${s.liveFresh !== false ? ' · fresh starts' : ''}${s.liveCheck !== false ? ' · catch skips' : ''}`}>
+
               <div className="field">
                 <div className="muted" style={{ fontSize: 12, margin: '2px 0 8px' }}>Ways to make the good readings the usual ones. Each applies the next time you tap Talk.</div>
                 <label>Instructions to the voice</label>

@@ -731,3 +731,13 @@ html[data-thinkfirst='off'] .tf-btn { display: none !important; }
 .tf-lit { animation: tf-lit 2.6s ease; border-radius: 10px; }
 @keyframes tf-lit { 0%, 60% { background: color-mix(in srgb, #2F6B4A 14%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, #2F6B4A 14%, transparent); } 100% { background: transparent; box-shadow: none; } }
 [data-paper='night'] :is(.tf-q, .tf-check) { color: #9fd0b2; }
+
+/* Dec 1: Settings pages: everything equally spaced (the style cards, each option's card, the buttons): one gap
+   between every piece, no piece with its own extra margin */
+.sg-pagecard { display: flex; flex-direction: column; gap: 12px; }
+.sg-pagecard > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.sg-pagecard [data-oc] { margin: 0 !important; }
+.sg-pagecard > .field[data-ocwrap] { display: flex; flex-direction: column; gap: 12px; }
+.sg-pagecard > .style-list { display: flex; flex-direction: column; gap: 12px; }
+.sg-pagecard > .style-list > * { margin: 0 !important; }
+.sg-pagecard > button.btn { align-self: flex-start; }
