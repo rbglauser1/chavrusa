@@ -1,5 +1,6 @@
 'use client';
 import { clearVoicePeer, sayText, setVoicePeer } from '@/lib/voiceLevel';
+import { fixSpokenName } from '@/lib/nameFix';
 import { takeVoiceGuide } from '@/lib/voiceGuide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { heReadNote, voiceHe, type HeRead } from '@/lib/hebrew';
@@ -350,7 +351,7 @@ export function useLive(opts: {
           // The voice finished a reply it made by itself: record the exchange so the session (and the brain) has it.
           if (!pending.current.size && !answering.current && voiceBuf.current.trim() && !echoesHanded(voiceBuf.current)) {
             const learner = userBuf.current.trim();
-            const said = voiceBuf.current.trim();
+            const said = fixSpokenName(voiceBuf.current.trim());
             userBuf.current = '';
             voiceBuf.current = '';
             setHeard('');
