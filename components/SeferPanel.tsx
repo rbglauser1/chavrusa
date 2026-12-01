@@ -157,6 +157,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Quiet chat: a line's commentary buttons show only after you tap that line.
   const [picked, setPicked] = useState<number | null>(null);
   const [mkLines, setMkLines] = useState<Set<number>>(new Set()); // Dec 1: lines he tapped: check them for a machlokes
+  useEffect(() => { if (picked != null) setMkLines((m) => (m.has(picked) ? m : new Set(m).add(picked))); }, [picked]);
   // A line tapped in the amud before or after becomes the main text (its own tab): its buttons show at once, the same
   // as a tap on a line of this amud (before, it took a second tap).
   const pickAfter = useRef<{ ref: string; i: number } | null>(null);
@@ -1180,12 +1181,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         </div>
       )}
 
-      {src && !showLib && !isComm && settings.lineAi !== 'off' && ((settings.outline && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
-        <div className="ai-ask-bar">
-          {settings.outline && !wantSteps(src.ref) && <button type="button" onClick={() => ask(`s|${src.ref}`)}><span aria-hidden="true">✦</span> Steps of this {sectionWord(src.ref)}</button>}
-          {settings.pshat && !wantPshat(src.ref) && <button type="button" onClick={() => ask(`p|${src.ref}`)}><span aria-hidden="true">✦</span> Pshat of this {sectionWord(src.ref)}</button>}
-        </div>
-      )}
       {/* Nov 30: one small, clear notice (not two see-through ones over the text): at the bottom, above the buttons */}
       {(() => {
         const w = src ? sectionWord(src.ref) : 'page';
@@ -1202,6 +1197,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       <div className="sefer-body" ref={bodyRef} onClick={dbl ? () => tap(() => {}) : undefined} onScroll={onBodyScroll} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onWheel={onWheel} style={showLib ? { display: 'none' } : undefined}>
         {/* The text and its page texture scroll as one (the texture is painted on this, not on the scrolling box). */}
         <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}`}>
+          {/* Dec 1: at the top of the amud, in the text (it scrolls away with it) */}
+          {src && !showLib && !isComm && settings.lineAi !== 'off' && ((settings.outline && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
+            <div className="ai-ask-bar">
+              {settings.outline && !wantSteps(src.ref) && <button type="button" onClick={() => ask(`s|${src.ref}`)}><span aria-hidden="true">✦</span> Steps of this {sectionWord(src.ref)}</button>}
+              {settings.pshat && !wantPshat(src.ref) && <button type="button" onClick={() => ask(`p|${src.ref}`)}><span aria-hidden="true">✦</span> Pshat of this {sectionWord(src.ref)}</button>}
+            </div>
+          )}
         {!src && (home
           ? <div className="empty home-empty"><div className="he" style={{ fontSize: 44, fontWeight: 700 }}>שלום</div><p>What shall we learn? Open the <button className="linklike" onClick={() => setShowLib(true)}>📚 Library</button>, tap Talk, or type below (for example “Berachos 2a” or “today's daf”).</p></div>
           : <div className="empty">Sources your chavrusa brings will appear here.</div>)}
@@ -1406,7 +1408,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                           <button className="comm-btn more" onClick={() => setConnTry((n) => n + 1)}>Couldn't load commentaries · try again</button>
                         )}
                         {all.length > quick.length && (
-                          <button className={`comm-btn more ${listOpen === i ? 'on' : ''}`} onClick={() => setListOpen((v) => (v === i ? null : i))}>
+                          <button className={`comm-btn more ${listOpen === i ? 'on' : ''}`} onClick={() => { setMkLines((m) => (m.has(i) ? m : new Set(m).add(i))); setListOpen((v) => (v === i ? null : i)); }}>
                             More commentaries ({all.length - quick.length}) {listOpen === i ? '▴' : '▾'}
                           </button>
                         )}

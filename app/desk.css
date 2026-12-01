@@ -712,3 +712,5 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .mk-who button { border: 0; background: none; padding: 0; color: #8E3B46; font: 700 14.5px var(--f-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .mk-about { font: 14px/1.45 var(--f-body); color: var(--ink); }
 [data-paper='night'] :is(.mk-who, .mk-who button) { color: #d98c96; }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-note { display: inline-flex; align-items: center; gap: 6px; color: var(--soft) !important; border-style: dashed !important; background: transparent !important; font-weight: 400; }
+.mk-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, #8E3B46 20%, transparent); border-top-color: #8E3B46; animation: move-toast-spin .8s linear infinite; }
