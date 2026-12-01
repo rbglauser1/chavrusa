@@ -563,13 +563,6 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .lib-item:has(> .lib-ic) { gap: 12px; }
 :is([data-look='clay'], [data-look='chatgpt']) .lib-item:has(> .lib-ic) { padding-left: 14px; }
 
-/* Nov 30: auto-scroll's speed, easier: while it scrolls, + / − with the speed between them, right above the button */
-.ascroll-speed { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; padding: 3px; border-radius: 22px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .3); z-index: 2; }
-.ascroll-speed button { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #E8EEF7; color: #2F5F9E; font: 600 20px/1 var(--f-ui); display: grid; place-items: center; cursor: pointer; padding: 0; }
-.ascroll-speed button:disabled { opacity: .35; }
-.ascroll-speed span { font: 600 13px/22px var(--f-ui); color: #2F5F9E; }
-[data-paper='night'] .ascroll-speed button { background: #1c2738; color: #a9c4ea; }
-[data-paper='night'] .ascroll-speed span { color: #a9c4ea; }
 /* Nov 30: each sefer's small symbol (a Gemara page, the Mishnah, a Sefer Torah, a scroll, or a plain sefer) */
 .lib-ic.lib-ic-sm { width: 28px; height: 28px; border-radius: 8px; }
 .lib-grid .lib-ic, .parsha-list .lib-ic { display: none; }

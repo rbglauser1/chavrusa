@@ -1,9 +1,10 @@
 'use client';
 // The continuous-scroll button (Quiet chat, beside Talk). Tap: start / stop. Press and hold: it grows into a
 // speed picker; slide up for faster, down for slower, and let go to start at that speed. The speed is remembered.
-// Nov 30: easier: while it scrolls, a small + / − with the speed shows right above the button; tap + or − to change
-// the speed as it goes (no holding and sliding needed).
+// Nov 30: easier: a tap opens the speeds (no holding); tap one and it starts scrolling at it and the speeds close.
+// While it scrolls, a tap stops it. Tapping the button again with the speeds open starts at the speed shown.
 import { useEffect, useRef, useState } from 'react';
+import { useBackLayer } from '@/lib/back';
 
 const SPEEDS = 5;
 function savedSpeed() { try { return Math.min(SPEEDS, Math.max(1, Number(localStorage.getItem('autoscroll-speed')) || 2)); } catch { return 2; } }
@@ -23,12 +24,6 @@ export default function AutoScroll() {
   const send = (v: number) => window.dispatchEvent(new CustomEvent('chavrusa-autoscroll', { detail: { speed: v } }));
   const start = (v: number) => { setOn(true); send(v); };
   const stop = () => { setOn(false); send(0); };
-  const nudge = (d: number) => {
-    const v = Math.min(SPEEDS, Math.max(1, speed + d));
-    if (v === speed) return;
-    setSpeed(v); send(v);
-    try { localStorage.setItem('autoscroll-speed', String(v)); navigator.vibrate?.(6); } catch { /* optional */ }
-  };
   const choose = (v: number) => {
     setSpeed(v); setPicking(false);
     try { localStorage.setItem('autoscroll-speed', String(v)); } catch { /* optional */ }
@@ -41,12 +36,13 @@ export default function AutoScroll() {
     if (!on) { try { window.getSelection()?.removeAllRanges(); } catch { /* optional */ } }
   };
   useEffect(() => { noSelect(picking); return () => noSelect(false); }, [picking]);
+  useBackLayer(picking, () => setPicking(false)); // the speeds open: the phone's back closes them
   function down(e: React.PointerEvent) {
     e.preventDefault();
     noSelect(true);
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     const s0 = speed;
-    if (picking) return; // the picker is open: choose a dot (or tap outside to close)
+    if (picking) { hold.current = { y: e.clientY, start: s0, picked: false, moved: false, timer: 0 }; return; } // the speeds are open: this tap starts at the one shown
     hold.current = { y: e.clientY, start: s0, picked: false, moved: false, timer: window.setTimeout(() => { if (hold.current) { hold.current.picked = true; setPicking(true); } }, 320) };
   }
   function move(e: React.PointerEvent) {
@@ -66,7 +62,8 @@ export default function AutoScroll() {
       if (h.moved) choose(speed);
       return;
     }
-    if (on) stop(); else start(speed);
+    if (picking) { choose(speed); return; }
+    if (on) stop(); else setPicking(true); // Nov 30: a tap shows the speeds; tapping one starts it
   }
 
   return (
@@ -83,18 +80,11 @@ export default function AutoScroll() {
           <span className="ascroll-word">Slower</span>
         </div>
       )}
-      {on && !picking && (
-        <div className="ascroll-speed" role="group" aria-label="Scrolling speed">
-          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => nudge(1)} disabled={speed >= SPEEDS} aria-label="Faster">+</button>
-          <span aria-live="polite">{speed}</span>
-          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => nudge(-1)} disabled={speed <= 1} aria-label="Slower">−</button>
-        </div>
-      )}
       <button
         className="ascroll-btn"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label={on ? 'Stop scrolling' : `Scroll the text continuously (speed ${speed})`}
+        aria-label={on ? 'Stop scrolling' : `Scroll the text continuously: tap to choose the speed (now ${speed})`}
         aria-pressed={on}
       >
         {on ? (
