@@ -588,3 +588,9 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sg-pagecard [data-oc][data-open] > label:first-child::after { background: #2F5F9E; color: #fff; }
 .sg-pagecard [data-oc]:not([data-open]) > .muted { display: none !important; }
 .sg-pagecard [data-oc][data-open] > .muted { margin-top: 8px !important; }
+
+/* Nov 30: the cream, warm cream and white backgrounds no longer bring their own accent (brown, or black): the back
+   arrow, Aa, ⋯, the amud heading and its line, the eyebrows and the rest stay the app's blue on every one of them */
+:is([data-look='clay'], [data-look='chatgpt']):is([data-paper='cream'], [data-paper='creamy'], [data-paper='white']) {
+  --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #E8EEF7; --pe: #2F5F9E;
+}
