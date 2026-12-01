@@ -1,6 +1,8 @@
 'use client';
 // The continuous-scroll button (Quiet chat, beside Talk). Tap: start / stop. Press and hold: it grows into a
 // speed picker; slide up for faster, down for slower, and let go to start at that speed. The speed is remembered.
+// Nov 30: easier: while it scrolls, a small + / − with the speed shows right above the button; tap + or − to change
+// the speed as it goes (no holding and sliding needed).
 import { useEffect, useRef, useState } from 'react';
 
 const SPEEDS = 5;
@@ -21,6 +23,12 @@ export default function AutoScroll() {
   const send = (v: number) => window.dispatchEvent(new CustomEvent('chavrusa-autoscroll', { detail: { speed: v } }));
   const start = (v: number) => { setOn(true); send(v); };
   const stop = () => { setOn(false); send(0); };
+  const nudge = (d: number) => {
+    const v = Math.min(SPEEDS, Math.max(1, speed + d));
+    if (v === speed) return;
+    setSpeed(v); send(v);
+    try { localStorage.setItem('autoscroll-speed', String(v)); navigator.vibrate?.(6); } catch { /* optional */ }
+  };
   const choose = (v: number) => {
     setSpeed(v); setPicking(false);
     try { localStorage.setItem('autoscroll-speed', String(v)); } catch { /* optional */ }
@@ -75,11 +83,18 @@ export default function AutoScroll() {
           <span className="ascroll-word">Slower</span>
         </div>
       )}
+      {on && !picking && (
+        <div className="ascroll-speed" role="group" aria-label="Scrolling speed">
+          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => nudge(1)} disabled={speed >= SPEEDS} aria-label="Faster">+</button>
+          <span aria-live="polite">{speed}</span>
+          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => nudge(-1)} disabled={speed <= 1} aria-label="Slower">−</button>
+        </div>
+      )}
       <button
         className="ascroll-btn"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onContextMenu={(e) => e.preventDefault()}
-        aria-label={on ? 'Stop scrolling' : `Scroll the text continuously (speed ${speed}); press and hold to change the speed`}
+        aria-label={on ? 'Stop scrolling' : `Scroll the text continuously (speed ${speed})`}
         aria-pressed={on}
       >
         {on ? (
