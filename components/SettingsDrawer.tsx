@@ -260,21 +260,19 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Sefaria&apos;s English mixes the word-for-word translation with words it adds to explain. Plain: all alike. Softer: the explanation in light grey. Lighter: just a shade lighter. Italics: the explanation in italics. Only translation: just Sefaria&apos;s word-for-word translation, with the explanation left out (a line with nothing marked shows all of it).</div>
             </div>
             </Group>
-            <Group id="shown-text" level={2} title="The text and its translation" hint={`${s.display === 'original' ? 'original only' : s.display === 'off' ? 'hidden (voice only)' : 'with translation'}${s.nikud ? ' · nikud' : ''}${s.onkelos ? ' · Onkelos' : ''}`}>
+            <Group id="shown-text" level={2} title="The text and its translation" hint={`${s.display === 'off' ? 'hidden (voice only)' : s.seferEnglish !== false ? 'Hebrew + English' : 'tap for English'}${s.nikud ? ' · nikud' : ''}${s.onkelos ? ' · Onkelos' : ''}`}>
+            {/* Dec 1: one setting (it was "Source text" and "English translation under the Gemara"; "Original only" did
+                the same as "With translation") */}
             <div className="field">
-              <label>Source text</label>
-              <Seg value={s.display} options={[['toggle', 'With translation'], ['original', 'Original only'], ['off', 'Hidden (voice only)']]} onPick={(v) => onChange({ display: v })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>With translation: tap a line to see its English. Original only: just the Hebrew and Aramaic, no translation. Hidden: no text on the screen, for learning only by voice.</div>
+              <label>The text on the screen</label>
+              <Seg value={s.display === 'off' ? 'off' : s.seferEnglish !== false ? 'both' : 'tap'} options={[['both', 'Hebrew + English'], ['tap', 'Hebrew, tap for English'], ['off', 'Hidden (voice only)']]}
+                onPick={(v) => onChange(v === 'off' ? { display: 'off' } : { display: 'toggle', seferEnglish: v === 'both' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Hebrew + English: Sefaria’s English under every line. Hebrew, tap for English: just the Hebrew and Aramaic; tap a line to see its English. Hidden: no text on the screen, for learning only by voice. Also in the ⋯ menu as “Translation”.</div>
             </div>
             <div className="field">
               <label>Nikud</label>
               <Seg value={s.nikud ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ nikud: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The vowels under the Hebrew, where Sefaria has them (the Gemara, Mishnah, Chumash and many more).</div>
-            </div>
-            <div className="field">
-              <label>English translation under the Gemara</label>
-              <Seg value={s.seferEnglish !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ seferEnglish: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Sefaria&apos;s English under each line of the text. Also in the ⋯ menu as “Translation”.</div>
             </div>
             <div className="field">
               <label>Continuous scroll button</label>
@@ -767,9 +765,14 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               ])}
             </div>
             <div style={{ margin: '4px 0 16px' }}>
-              <label>Learning time goal</label>
+              <label>Goal: time each day</label>
               <Seg value={String(s.timeGoal ?? 0)} options={[['0', 'No goal'], ['20', '20 min'], ['30', '30 min'], ['60', '1 hour'], ['120', '2 hours']]} onPick={(v) => onChange({ timeGoal: Number(v) })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The app counts the time you learn (a page open and in use, or a call), and shows today and this week on Home. A goal adds a line that fills up through the day.</div>
+            </div>
+            <div className="field">
+              <label>Goal: lines each day</label>
+              <Seg value={s.goal ?? 'off'} options={[['off', 'Off'], ['3', '3'], ['5', '5'], ['10', '10'], ['step', '1 Step']]} onPick={(v) => onChange({ goal: v as 'off' | '3' | '5' | '10' | 'step' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A small, clear finish line for the day. A 🎯 at the top counts the new lines from where you start; when you get there it offers Stop here (your place is kept) or Keep learning. 1 Step means finish the Step you’re on; it needs Steps on (The AI → What it adds to the page); without them, 5 lines count as a Step.</div>
             </div>
           </Group>
           <Group id="focus" title="Focus help" hint={[s.focusMode === 'window' && 'window', s.oneLine && 'one line', s.glowLine && 'glow', s.wins !== false && 'wins', s.homeStart !== false && 'ways in', s.sitWithMe !== false && 'sit with me'].filter(Boolean).join(' · ') || 'all off'}>
@@ -845,11 +848,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <label>Progress line</label>
               <Seg value={s.amudBar ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ amudBar: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A thin line across the top of the reading screen that fills as you go through the amud or perek, so the end always feels reachable.</div>
-            </div>
-            <div className="field">
-              <label>Today’s goal (lines)</label>
-              <Seg value={s.goal ?? 'off'} options={[['off', 'Off'], ['3', '3'], ['5', '5'], ['10', '10'], ['step', '1 Step']]} onPick={(v) => onChange({ goal: v as 'off' | '3' | '5' | '10' | 'step' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A small, clear finish line for the day. A 🎯 at the top counts the new lines from where you start; when you get there it offers Stop here (your place is kept) or Keep learning. 1 Step means finish the Step you’re on; it needs Steps on (The AI → What it adds to the page); without them, 5 lines count as a Step.</div>
             </div>
             <div className="field">
               <label>Read along with the voice</label>
