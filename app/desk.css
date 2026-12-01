@@ -661,3 +661,9 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 @keyframes move-toast-spin { to { transform: rotate(360deg); } }
 @keyframes move-toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (min-width: 1050px) { .move-toast { bottom: 28px; left: calc(50% + var(--rail, 0px) / 2); } }
+
+/* Nov 30: Steps and Pshat on "Tap to show": nothing is made until asked; two small buttons at the top of the amud */
+.ai-ask-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; padding: 0 2px; }
+.ai-ask-bar button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, var(--rule)); background: var(--surface, #fff); color: #2F5F9E; font: 600 12.5px var(--f-ui); cursor: pointer; }
+.ai-ask-bar button span { font-size: 12px; }
+[data-paper='night'] .ai-ask-bar button { color: #a9c4ea; }

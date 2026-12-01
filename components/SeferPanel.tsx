@@ -430,7 +430,20 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, autoWho, conns, src?.ref]);
   }
-  const outline = useOutline(src?.ref, !!settings.outline && settings.lineAi !== 'off');
+  // Nov 30: Steps and Pshat on "Tap to show" make nothing until he asks: a small "✦ Steps" / "✦ Pshat" at the top of
+  // the amud makes them for it (then the markers show, tap one to read it). An amud he asked for is remembered.
+  const [asked, setAsked] = useState<Record<string, true>>(() => { try { return JSON.parse(localStorage.getItem('chavrusa-ai-asked') || '{}'); } catch { return {}; } });
+  const ask = (k: string) => setAsked((a) => { const n = { ...a, [k]: true as const }; try { localStorage.setItem('chavrusa-ai-asked', JSON.stringify(n)); } catch { /* optional */ } return n; });
+  const wantSteps = (ref?: string) => !!ref && (settings.stepsMode !== 'tap' || !!asked[`s|${ref}`]);
+  const wantPshat = (ref?: string) => !!ref && (settings.pshatMode !== 'tap' || !!asked[`p|${ref}`]);
+  useEffect(() => { // once: Steps and Pshat move to "Tap to show" (the learner's choice, Nov 30)
+    try {
+      if (localStorage.getItem('chavrusa-tap-ai-v1')) return;
+      localStorage.setItem('chavrusa-tap-ai-v1', '1');
+      if (settings.stepsMode !== 'tap' || settings.pshatMode !== 'tap') window.dispatchEvent(new CustomEvent('chavrusa-settings', { detail: { stepsMode: 'tap', pshatMode: 'tap' } }));
+    } catch { /* optional */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const outline = useOutline(src?.ref, !!settings.outline && settings.lineAi !== 'off' && wantSteps(src?.ref));
   // Nov 30: his own names for the steps of this page (✎ on a step), kept for good.
   const [moveNames, setMoveNames] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -446,7 +459,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     fetch('/api/movename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: src.ref, line, k, name }) }).catch(() => {});
   };
   const flow = useFlow(src?.ref, !!settings.flowColors); // Nov 23: color the give and take
-  const pshat = usePshat(src?.ref, !!settings.pshat && settings.lineAi !== 'off');
+  const pshat = usePshat(src?.ref, !!settings.pshat && settings.lineAi !== 'off' && wantPshat(src?.ref));
 
   // Scrolling up past the top: the end of the previous amud / perek appears above (kept in place while it loads).
   const prevRef = src && !isComm && !/:\d+(-\d+)?$/.test(src.ref) ? prevSection(src.ref) : null;
@@ -840,10 +853,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return () => window.clearTimeout(t);
   }, [src?.ref]);
   const endRef = useRef<HTMLDivElement | null>(null);
-  const nextOutline = useOutline(nextSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!nextSrc);
-  const prevOutline = useOutline(prevSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!prevSrc);
-  const nextPshat = usePshat(nextSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!nextSrc);
-  const prevPshat = usePshat(prevSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!prevSrc);
+  const nextOutline = useOutline(nextSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!nextSrc && wantSteps(nextSrc?.ref));
+  const prevOutline = useOutline(prevSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!prevSrc && wantSteps(prevSrc?.ref));
+  const nextPshat = usePshat(nextSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!nextSrc && wantPshat(nextSrc?.ref));
+  const prevPshat = usePshat(prevSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!prevSrc && wantPshat(prevSrc?.ref));
   const introOn = settings.amudIntro !== false;
   const intro = useIntro(src?.ref, introOn && !isComm);
   const nextIntro = useIntro(nextSrc?.ref, introOn && !!nextSrc);
@@ -1164,6 +1177,12 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         </div>
       )}
 
+      {src && !showLib && !isComm && settings.lineAi !== 'off' && ((settings.outline && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
+        <div className="ai-ask-bar">
+          {settings.outline && !wantSteps(src.ref) && <button type="button" onClick={() => ask(`s|${src.ref}`)}><span aria-hidden="true">✦</span> Steps of this {sectionWord(src.ref)}</button>}
+          {settings.pshat && !wantPshat(src.ref) && <button type="button" onClick={() => ask(`p|${src.ref}`)}><span aria-hidden="true">✦</span> Pshat of this {sectionWord(src.ref)}</button>}
+        </div>
+      )}
       {/* Nov 30: one small, clear notice (not two see-through ones over the text): at the bottom, above the buttons */}
       {(() => {
         const w = src ? sectionWord(src.ref) : 'page';
