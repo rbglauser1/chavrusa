@@ -34,6 +34,7 @@ import FiveMinutes from '@/components/FiveMinutes';
 import LeaveQuestion from '@/components/LeaveQuestion';
 import { isSitting, setSitting } from '@/lib/focus';
 import { HomePhotoLayer } from '@/components/HomePhoto';
+import { settingsSaving, AI_CHANGED } from '@/lib/settingsSaved';
 import TalkingFace from '@/components/TalkingFace';
 import { setSayPrefs } from '@/lib/sayPrefs';
 import { addHistory, bookOf, readHistory, removeHistory } from '@/lib/history';
@@ -486,6 +487,8 @@ export default function Home() {
     root.style.setProperty('--en-size', `${settings.enSize}px`);
     root.style.setProperty('--comm-size', `${settings.commSize ?? 20}px`);
     root.dataset.aihe = settings.aiHeFont ?? 'text';
+    // Dec 1: what the AI writes depends on these; when one changes, the screens showing AI text fetch again.
+    const aiKeyBefore = `${root.dataset.lwtone}|${root.dataset.ailang}|${root.dataset.lstyle}`;
     root.dataset.ailang = settings.aiLang ?? 'en';
     root.dataset.spell = settings.spelling ?? 'yeshivish';
     root.dataset.homebg = settings.homeBg ?? 'none'; // Nov 18: the Kosel behind Home
@@ -499,6 +502,7 @@ export default function Home() {
       const cur = own.find((t) => t.id === settings.customToneId) ?? own.find((t) => t.text.trim() === settings.customTone?.trim()) ?? own[0];
       root.dataset.lwtonename = settings.lwTone === 'calm' ? 'Calm' : settings.lwTone === 'custom' && (cur || settings.customTone?.trim()) ? (cur?.name?.trim() || 'My own tone') : 'Wake me up';
     } // Learn with me's copies kept per tone // Nov 18: Shabbos or Shabbat, in titles, the Library and the English // the app's own copies of AI writing are kept per language
+    if (aiKeyBefore !== `${root.dataset.lwtone}|${root.dataset.ailang}|${root.dataset.lstyle}` && !aiKeyBefore.startsWith('undefined|')) window.dispatchEvent(new Event(AI_CHANGED));
     if (settings.aiSize) root.style.setProperty('--ai-size', `${settings.aiSize}px`); else root.style.removeProperty('--ai-size');
     // Fonts chosen for this look (or the look's own).
     const f = settings.fonts?.[settings.theme] ?? {};
@@ -572,6 +576,7 @@ export default function Home() {
     // One save at a time, in order: two changes made in quick succession used to race on the server, and the
     // second could write back the settings as they were before the first.
     saveChain.current = saveChain.current.then(() => fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).then(() => undefined, () => undefined));
+    settingsSaving(saveChain.current); // Dec 1: AI requests wait for this save (lib/settingsSaved)
   }, []);
   // Focus help changes a setting from the reading screen (Nov 17: clearing "a question for next time").
   useEffect(() => { const on = (e: Event) => updateSettings((e as CustomEvent<Partial<Settings>>).detail ?? {}); window.addEventListener('chavrusa-settings', on); return () => window.removeEventListener('chavrusa-settings', on); }, [updateSettings]);

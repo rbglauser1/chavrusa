@@ -17,6 +17,7 @@ import { FlowTag, LineEnd, LostBox, OneSentence, Preview, QuestionBack, keepQues
 import SayIt from './SayIt';
 import Icon from './Icon';
 import { lineMark, markLine } from '@/lib/learnMarks';
+import { aiFetch, AI_CHANGED } from '@/lib/settingsSaved';
 
 // Nov 21: once he has opened the sugya chart, it stays "on" for the session: the chart of each new amud is drawn ahead
 // of time, and when a new topic begins Learn with me says so (with the chart one tap away).
@@ -33,7 +34,7 @@ const weave = (ref: string, n: number) => {
   const d0 = typeof document !== 'undefined' ? document.documentElement.dataset : {} as DOMStringMap;
   const k = `${d0.ailang ?? 'en'}|${d0.lwtone ?? 'awake'}|${d0.lstyle ?? ''}|${d0.lwdeep ?? ''}|${ref}:${n}`;
   if (!got.has(k)) {
-    const p = fetch(`/api/weave?ref=${encodeURIComponent(ref)}&n=${n}`).then((r) => r.json()).then((d) => { if (!d.phrases?.length) throw new Error(d.error || 'none'); return d as { phrases: Phrase[] }; });
+    const p = aiFetch(`/api/weave?ref=${encodeURIComponent(ref)}&n=${n}`).then((r) => r.json()).then((d) => { if (!d.phrases?.length) throw new Error(d.error || 'none'); return d as { phrases: Phrase[] }; });
     got.set(k, p); p.catch(() => got.delete(k));
   }
   return got.get(k)!;
@@ -59,13 +60,13 @@ function Deeper({ refText, n, k, ready }: { refText: string; n: number; k: numbe
     setOpen((v) => !v);
     if (text || open) return;
     setErr(false);
-    fetch('/api/weave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, k }) })
+    aiFetch('/api/weave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, k }) })
       .then((r) => r.json()).then((d) => { if (d.text) setText(d.text); else setErr(true); }).catch(() => setErr(true));
   };
   const simpler = () => {
     if (simple && simple !== 'wait') return;
     setSimple('wait'); setSimpleErr(false);
-    fetch('/api/weave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, k, simple: true }) })
+    aiFetch('/api/weave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, k, simple: true }) })
       .then((r) => r.json()).then((d) => { if (d.text) setSimple(d.text); else { setSimple(null); setSimpleErr(true); } })
       .catch(() => { setSimple(null); setSimpleErr(true); });
   };
@@ -105,7 +106,7 @@ function Ask({ refText, n, q, hint }: { refText: string; n: number; q: string; h
   const send = (reveal = false) => {
     if (!reveal && !ans.trim()) return;
     setReply('wait');
-    fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: `${refText}:${n}`, question: q, answer: ans, reveal }) })
+    aiFetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: `${refText}:${n}`, question: q, answer: ans, reveal }) })
       .then((r) => r.json()).then((d) => setReply(d.text || 'It couldn’t answer just now.')).catch(() => setReply('It couldn’t answer just now.'));
   };
   return (
@@ -228,6 +229,8 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
     if (n < total) void weave(refText, n + 1).catch(() => {}); // the next line, ready ahead of time
     return () => { gone = true; };
   }, [refText, n, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 1: a new tone (or language, style) chosen while it's open: the line is fetched again, in the new tone.
+  useEffect(() => { const on = () => setTick((k) => k + 1); window.addEventListener(AI_CHANGED, on); return () => window.removeEventListener(AI_CHANGED, on); }, []);
 
   const [chartOpen, setChartOpen] = useState(false);
   const [, setChartTick] = useState(0);
@@ -488,7 +491,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
       if (cardNow.current !== key) return;
       setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a, bad } : x)));
     };
-    fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: `${refText}:${n}`, ask: q, card: cardText(st), thread: before }) })
+    aiFetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: `${refText}:${n}`, ask: q, card: cardText(st), thread: before }) })
       .then((r) => r.json()).then((d) => (d.text ? put(d.text) : put(d.error || 'It couldn’t answer just now.', true)))
       .catch(() => put('It couldn’t answer just now.', true));
   };
