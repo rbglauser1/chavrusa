@@ -41,6 +41,21 @@ export function GroupList({ id, children }: { id: string; children?: ReactNode }
   );
 }
 
+// Dec 1: a row that only does something (like the Learning guide): it shows on the main page only, not on every page
+// you step into (it used to sit at the bottom of each one).
+export function RootRow({ id, title, onClick }: { id: string; title: string; onClick: () => void }) {
+  const nav = useContext(NavCtx);
+  if (nav && nav.path.length > 0) return null;
+  return (
+    <div className="sg sg-node sg-1">
+      <button type="button" className="sg-head" onClick={onClick}>
+        <SettingIcon id={id} /><span className="sg-text"><span className="sg-title">{title}</span></span>
+        <svg className="sg-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+  );
+}
+
 // `flat`: what's inside shows as if it were at this level (a page that holds only this one group).
 export function Group({ id, title, hint, flat, children }: { id: string; title: string; hint?: string; level?: 1 | 2 | 3; flat?: boolean; children?: ReactNode }) {
   const nav = useContext(NavCtx);
