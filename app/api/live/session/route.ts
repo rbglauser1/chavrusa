@@ -11,7 +11,7 @@ import { currentPlace } from '@/lib/place';
 import { styleById, styleCard } from '@/lib/config';
 import { gptLine, sayNote } from '@/lib/geminiPron';
 import { forVoice } from '@/lib/geminiSpeech';
-import { learnerName, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
+import { learnerName, ownTone, toneHello, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -124,12 +124,13 @@ export async function POST(req: NextRequest) {
   // Nov 28: every call starts with a friendly greeting (the learner's wish), even right after learning: then a quick hi.
   const ln = learnerName(s);
   const byName = ln ? `, with his name (${ln.say || ln.name})` : '';
-  const greet = mins !== null && mins < 20
+  const greet0 = mins !== null && mins < 20
     ? `a quick, friendly hi in a few words${byName}, like a chavrusa sitting back down (for example "hey, back at it"), different each time, no question that waits for an answer`
     : mins !== null && mins < 180
     // (Nov 10: "a few natural words" was so loose the voice usually said nothing; now a real line, kept light.)
     ? `one short, casual, friendly line first${byName}, the way a chavrusa does coming back after a little break, for example ${BACK[Math.floor(Math.random() * BACK.length)]}. Say it in your own words, different from any other time, one short sentence, no question that waits for an answer`
     : `we last learned ${away}: start with one short, friendly hello${byName} the way a real chavrusa does when you sit down to learn again, for example ${FLAVORS[Math.floor(Math.random() * FLAVORS.length)]}. Say it in your own words, different from any other time, one sentence, no question that waits for an answer`;
+  const greet = greet0 + toneHello(ownTone(s)); // Dec 1: the hello already in his own tone
   // Keep going by itself (Settings): the opening doesn't ask whether to go on; the app goes on after it by itself.
   const auto = s.autoGo === true && !preview;
   // "Open calls the Nov 3 way" (Settings, a test): everything about how a call opens as it was on Nov 3 at 9:23 PM,

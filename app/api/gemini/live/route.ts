@@ -10,7 +10,7 @@ import { forVoice } from '@/lib/geminiSpeech';
 import { englishFor } from '@/lib/literal';
 import { voicePhrases } from '@/lib/interlinear';
 import { voiceGuide } from '@/lib/voiceGuide';
-import { learnerName, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
+import { learnerName, ownTone, toneHello, voiceLangBlock, voiceLearnerBlock } from '@/lib/learner';
 
 export const runtime = 'nodejs';
 
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
   // Nov 28: every call starts with a friendly greeting (with his name, if he gave it), even right after learning.
   const ln = learnerName(s);
   const byName = ln ? `, with his name (${ln.say || ln.name})` : '';
-  const hi = mins !== null && mins < 20 ? `a quick, friendly hi in a few words${byName} ("hey, back at it"), different each time` : `a short, warm, friendly hello${byName}, in your own words, different each time`;
+  const hi = (mins !== null && mins < 20 ? `a quick, friendly hi in a few words${byName} ("hey, back at it"), different each time` : `a short, warm, friendly hello${byName}, in your own words, different each time`) + toneHello(ownTone(s)); // Dec 1: the hello already in his own tone;
   const hello = pointed
     ? `Speak first, briefly: start with ${hi}. ${pointed} Then listen.${recapBlock}`
     : !recap
