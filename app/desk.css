@@ -702,3 +702,13 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .who-box .step-x-qa { display: flex; flex-direction: column; gap: 4px; }
 [data-paper='night'] :is(.step-x-btn.who, .who-cmp) { color: #d98c96; }
 .step-x-row > .who-box { flex: 1 0 100%; }
+
+/* Dec 1: ⚔ Machlokes here (on a tapped line whose meforshim argue) */
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-btn { color: #8E3B46 !important; border-color: color-mix(in srgb, #8E3B46 40%, var(--rule)) !important; background: color-mix(in srgb, #8E3B46 6%, var(--surface, #fff)) !important; font-weight: 600; }
+:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-btn.on { background: #8E3B46 !important; color: #fff !important; }
+.mk-box { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #8E3B46 5%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #8E3B46 20%, var(--rule)); }
+.mk-pair { display: flex; flex-direction: column; gap: 2px; }
+.mk-who { display: flex; align-items: center; gap: 8px; color: #8E3B46; }
+.mk-who button { border: 0; background: none; padding: 0; color: #8E3B46; font: 700 14.5px var(--f-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mk-about { font: 14px/1.45 var(--f-body); color: var(--ink); }
+[data-paper='night'] :is(.mk-who, .mk-who button) { color: #d98c96; }

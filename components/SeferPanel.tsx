@@ -1,5 +1,6 @@
 'use client';
 import type React from 'react';
+import MachlokesHint from './MachlokesHint';
 import { meforesh } from '@/lib/meforshim';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -155,6 +156,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
 
   // Quiet chat: a line's commentary buttons show only after you tap that line.
   const [picked, setPicked] = useState<number | null>(null);
+  const [mkLines, setMkLines] = useState<Set<number>>(new Set()); // Dec 1: lines he tapped: check them for a machlokes
   // A line tapped in the amud before or after becomes the main text (its own tab): its buttons show at once, the same
   // as a tap on a line of this amud (before, it took a second tap).
   const pickAfter = useRef<{ ref: string; i: number } | null>(null);
@@ -979,6 +981,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     } else lastPiece.current = null;
     if (embedded) { setPicked((p) => (p === i ? null : i)); if (listOpen === i) setListOpen(null); }
     if (src) tappedLine.current = { ref: src.ref, n: i + 1, at: Date.now() };
+    setMkLines((m) => (m.has(i) ? m : new Set(m).add(i)));
     if (src && onPoint && !/ on /i.test(src.ref)) onPoint(src, i + 1);
     if (!canTranslate || showAll) return;
     setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
@@ -1370,6 +1373,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                         {quick.map((x) => (
                           <button key={x.title} data-who={meforesh(nice(x.title)).who} className={`comm-btn mf ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{meforesh(nice(x.title)).he && <span className="mf-he" dir="rtl">{meforesh(nice(x.title)).he}</span>}{nice(x.title)}</button>
                         ))}
+                        {mkLines.has(i) && all.length >= 2 && settings.lineAi !== 'off' && !/ on /i.test(src.ref) && (
+                          <MachlokesHint lineRef={partRef(i)} nice={nice} onOpen={(t) => { const x = lineComms(i).find((y) => y.title === t || nice(y.title) === t); if (x) openLinked(i, x); }} />
+                        )}
                         {/* Nov 27: Big picture is in the line's ✦ now (one button: read, hear, talk). */}
                         {aiX && !hubOn && settings.explainLine !== false && (
                           <button className={`comm-btn ai ${xOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setXOpen, i)}><span className="ai-star">✦</span> Explain</button>
