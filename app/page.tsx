@@ -460,6 +460,34 @@ export default function Home() {
     return () => mq.removeEventListener('change', on);
   }, []);
 
+  // Dec 1: Home never moves after it shows, and a picture behind it never shows grey first. Home is laid out hidden, and
+  // shown at once when it's whole: its fonts loaded and the picture behind it (or My photo) ready. Each picture is waited
+  // for once; after that Home shows at once. Never more than 1.5 seconds.
+  const [homeOk, setHomeOk] = useState(false);
+  const homeOkFor = useRef('');
+  useEffect(() => {
+    if (!ready || view !== 'home') return;
+    const key = `${settings.theme}|${settings.homeBg ?? 'none'}`;
+    if (homeOkFor.current === key) { setHomeOk(true); return; }
+    setHomeOk(false);
+    let off = false;
+    const show = () => { if (off) return; off = true; homeOkFor.current = key; setHomeOk(true); };
+    const cap = window.setTimeout(show, 1500);
+    const img = (src: string) => new Promise<void>((res) => { const i = new Image(); i.onload = () => { i.decode().then(() => res(), () => res()); }; i.onerror = () => res(); i.src = src; });
+    requestAnimationFrame(() => requestAnimationFrame(async () => {
+      const waits: Promise<unknown>[] = [];
+      try { if (document.fonts) waits.push(document.fonts.ready); } catch { /* no font API */ }
+      const shell = document.querySelector('.home-shell:not(.inner)');
+      const bg = shell ? getComputedStyle(shell).backgroundImage : '';
+      for (const m of bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)) waits.push(img(m[1]));
+      const own = document.querySelector<HTMLImageElement>('.hb-own img');
+      if (own) waits.push(own.complete ? own.decode().catch(() => undefined) : new Promise((res) => { own.onload = own.onerror = () => res(undefined); }));
+      await Promise.all(waits);
+      window.clearTimeout(cap); show();
+    }));
+    return () => { off = true; window.clearTimeout(cap); };
+  }, [ready, view, settings.theme, settings.homeBg]);
+
   // Apply theme and text sizes.
   useEffect(() => {
     if (settings === DEFAULT_SETTINGS) return; // not loaded yet: keep the look the page opened with
@@ -1073,7 +1101,7 @@ export default function Home() {
       goLearn();
     };
     return (
-      <div className={`home-shell${view !== 'home' ? ' inner' : ''}`}>
+      <div className={`home-shell${view !== 'home' ? ' inner' : ''}${view === 'home' && !homeOk ? ' home-wait' : ''}`}>
         {/* Nov 18: Candlelight behind Home: the candle and steam footage of the Midnight Sefer look, at the edges. */}
         {/* Nov 19: My photo, placed where the learner put it */}
         {view === 'home' && settings.homeBg === 'own' && <HomePhotoLayer />}

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useLab, setLab } from '@/lib/lab';
 import { ALL_STARTERS } from '@/lib/starters';
-import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, DEFAULT_VOICE_DESIGN, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook } from '@/lib/config';
+import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, DEFAULT_VOICE_DESIGN, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE } from '@/lib/config';
 import type { Memory } from '@/lib/db';
 import { LookPicker } from './Modals';
 import { VoicePicker } from './VoicePicker';
@@ -168,7 +168,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <Group id="look-sizes" level={2} title="Text sizes" hint={`Hebrew ${s.heSize}${(s.heSpacing ?? 'normal') !== 'normal' ? ` (${s.heSpacing})` : ''} · Rashi ${s.commSize ?? 20} · English ${s.enSize}`}>
             <div className="field">
               <label>Hebrew text size</label>
-              <div className="range"><input type="range" min={16} max={52} value={s.heSize} onChange={(e) => onChange({ heSize: Number(e.target.value) })} /><span className="he" style={{ fontSize: s.heSize }}>אבג</span></div>
+              <div className="range size"><input type="range" min={SIZE_RANGE.he[0]} max={SIZE_RANGE.he[1]} value={s.heSize} onChange={(e) => onChange({ heSize: Number(e.target.value) })} /><span className="he" style={{ fontSize: s.heSize }}>אבג</span></div>
             </div>
             <div className="field">
               <label>Hebrew spacing</label>
@@ -177,15 +177,15 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             </div>
             <div className="field">
               <label>Commentary text size (Rashi, Tosafos…)</label>
-              <div className="range"><input type="range" min={14} max={36} value={s.commSize ?? 20} onChange={(e) => onChange({ commSize: Number(e.target.value) })} /><span className="he rashi" style={{ fontSize: s.commSize ?? 20 }}>אבג</span></div>
+              <div className="range size"><input type="range" min={SIZE_RANGE.comm[0]} max={SIZE_RANGE.comm[1]} value={s.commSize ?? 20} onChange={(e) => onChange({ commSize: Number(e.target.value) })} /><span className="he rashi" style={{ fontSize: s.commSize ?? 20 }}>אבג</span></div>
             </div>
             <div className="field">
               <label>English text size</label>
-              <div className="range"><input type="range" min={13} max={24} value={s.enSize} onChange={(e) => onChange({ enSize: Number(e.target.value) })} /><span style={{ fontSize: s.enSize }}>Abc</span></div>
+              <div className="range size"><input type="range" min={SIZE_RANGE.en[0]} max={SIZE_RANGE.en[1]} value={s.enSize} onChange={(e) => onChange({ enSize: Number(e.target.value) })} /><span style={{ fontSize: s.enSize }}>Abc</span></div>
             </div>
             <div className="field">
               <label>The AI’s writing size (Explain, Chat, Ideas, outlines)</label>
-              <div className="range"><input type="range" min={14} max={32} value={s.aiSize ?? Math.max(17, s.enSize)} onChange={(e) => onChange({ aiSize: Number(e.target.value) })} /><span style={{ fontSize: s.aiSize ?? Math.max(17, s.enSize) }}>Abc אבג</span></div>
+              <div className="range size"><input type="range" min={SIZE_RANGE.ai[0]} max={SIZE_RANGE.ai[1]} value={s.aiSize ?? Math.max(17, s.enSize)} onChange={(e) => onChange({ aiSize: Number(e.target.value) })} /><span style={{ fontSize: s.aiSize ?? Math.max(17, s.enSize) }}>Abc</span></div>
             </div>
             </Group>
             <Group id="look-comms" level={2} title="Commentaries on the page" hint={`${s.autoComms ? 'under every line' : 'when I tap a line'}${s.autoRashi ? ' · Rashi open' : ''}${s.autoTosfos ? ' · Tosafos open' : ''}${s.rashiScript ? ' · Rashi script' : ''}`}>

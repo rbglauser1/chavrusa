@@ -5,7 +5,7 @@
 // nikud, and the size of the Hebrew and the English. Nov 24: the meforshim (tap a line / under every line) and the
 // ✦ AI buttons on the lines (every line / the line I tap / off). "All settings" for the rest.
 import { useEffect, useRef } from 'react';
-import { isSefariaLook, sefariaLook, type Settings } from '@/lib/config';
+import { isSefariaLook, sefariaLook, type Settings, SIZE_RANGE } from '@/lib/config';
 
 type Opt<T extends string> = [T, string][];
 function Row<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: Opt<T>; onPick: (v: T) => void }) {
@@ -65,9 +65,9 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
       {(s.lineAi ?? 'all') !== 'off' && s.sayIt !== false && <Row label="✦ choices (In my words, Pshat, Kashya…)" value={s.sayMenu ?? 'tap'} options={[['tap', 'When I tap ✦'], ['open', 'Always shown']]} onPick={(v) => onSet({ sayMenu: v as 'tap' | 'open' })} />}
       <Row label="Color the give and take ✦ AI" value={s.flowColors ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ flowColors: v === 'on' })} />
       <Row label="Nikud" value={s.nikud ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ nikud: v === 'on' })} />
-      <Size label="Hebrew size" value={s.heSize} min={16} max={52} onSet={(v) => onSet({ heSize: v })} sample="אבג" he />
-      {en && <Size label="English size" value={s.enSize} min={13} max={24} onSet={(v) => onSet({ enSize: v })} sample="Abc" />}
-      <Size label="AI text size (✦ In my words, notes, answers)" value={s.aiSize ?? Math.max(17, s.enSize)} min={14} max={32} onSet={(v) => onSet({ aiSize: v })} sample="✦ Abc" />
+      <Size label="Hebrew size" value={s.heSize} min={SIZE_RANGE.he[0]} max={SIZE_RANGE.he[1]} onSet={(v) => onSet({ heSize: v })} sample="אבג" he />
+      {en && <Size label="English size" value={s.enSize} min={SIZE_RANGE.en[0]} max={SIZE_RANGE.en[1]} onSet={(v) => onSet({ enSize: v })} sample="Abc" />}
+      <Size label="AI text size (✦ In my words, notes, answers)" value={s.aiSize ?? Math.max(17, s.enSize)} min={SIZE_RANGE.ai[0]} max={SIZE_RANGE.ai[1]} onSet={(v) => onSet({ aiSize: v })} sample="✦ Abc" />
       <button className="ql-all" onClick={() => { onClose(); onAll(); }}>All settings ›</button>
     </div>
   );

@@ -106,29 +106,48 @@ function BookSketch() {
   );
 }
 export function SplitCanvasHome(p: LaunchHomeProps) {
-  const [days, setDays] = useState(0);
-  useEffect(() => { setDays(streak()); }, []);
+  // Dec 1: everything kept on the phone is read at once, as Home is first drawn, so nothing appears a moment later and
+  // pushes the card around (Home is only drawn in the browser, so reading the phone's storage here is safe).
+  const [days] = useState(() => { try { return streak(); } catch { return 0; } });
   // Nov 30: away a day or more since the last place was opened: offer "Catch me up first".
-  const [away, setAway] = useState(false);
-  // Nov 30: on a picture, the card can be tucked down to just Continue, so the whole picture shows (kept on this device)
-  const [tucked, setTucked] = useState(false);
-  useEffect(() => { try { setTucked(localStorage.getItem('chavrusa-home-tuck') === '1'); } catch { /* optional */ } }, []);
-  const tuck = (v: boolean) => { setTucked(v); try { localStorage.setItem('chavrusa-home-tuck', v ? '1' : '0'); } catch { /* optional */ } };
-  useEffect(() => {
+  const awayNow = () => {
     try {
       const l = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null');
       const t = typeof l?.at === 'number' ? l.at : Date.parse(l?.at ?? '');
-      setAway(!!l && l.kind !== 'shnayim' && Number.isFinite(t) && Date.now() - t > 20 * 3600 * 1000);
-    } catch { setAway(false); }
-  }, [p.cont?.ref]);
+      return !!l && l.kind !== 'shnayim' && Number.isFinite(t) && Date.now() - t > 20 * 3600 * 1000;
+    } catch { return false; }
+  };
+  const [away, setAway] = useState(awayNow);
+  // Nov 30: on a picture, the card can be tucked down to just Continue, so the whole picture shows (kept on this device)
+  const [tucked, setTucked] = useState(() => { try { return localStorage.getItem('chavrusa-home-tuck') === '1'; } catch { return false; } });
+  const tuck = (v: boolean) => { setTucked(v); try { localStorage.setItem('chavrusa-home-tuck', v ? '1' : '0'); } catch { /* optional */ } };
+  const firstRef = useRef(p.cont?.ref);
+  useEffect(() => { if (p.cont?.ref !== firstRef.current) { firstRef.current = p.cont?.ref; setAway(awayNow()); } }, [p.cont?.ref]);
   // Back into the sugya (Nov 17): one invitation inside the Continue card, the best one there is: the question he left
   // himself, then a note of his own on that page, then a teaser for where he stopped (written by AI, and labeled so).
-  const [invite, setInvite] = useState<{ label: string; text: string; own: boolean } | null>(null);
+  // Dec 1: the invitation that came last time for this place is shown at once (kept on the phone); a new one that comes
+  // after Home is showing is kept for next time instead of popping in and pushing the card down.
+  type Invite = { label: string; text: string; own: boolean } | null;
   const contRef = p.cont?.ref ?? '', contLine = p.cont?.line ?? 0;
+  const inviteKey = `chavrusa-invite:${contRef}:${contLine}`;
+  const ownQ = (): Invite => (p.teasersOn && p.leftQ?.text ? { label: `You asked yourself · ${p.leftQ.ref.replace('Berakhot', 'Berachos')}, line ${p.leftQ.line}`, text: p.leftQ.text, own: true } : null);
+  const keptInvite = (): Invite => {
+    if (!p.teasersOn) return null;
+    const q = ownQ(); if (q) return q;
+    try { return JSON.parse(localStorage.getItem(inviteKey) ?? 'null'); } catch { return null; }
+  };
+  const [invite, setInviteNow] = useState<Invite>(keptInvite);
+  const shownAt = useRef(Date.now());
+  const setInvite = (v: Invite) => {
+    try { if (v) localStorage.setItem(inviteKey, JSON.stringify(v)); } catch { /* optional */ }
+    // in the first moment (before Home shows) it goes in; later only if a box is already there (no new box popping in)
+    setInviteNow((cur) => (Date.now() - shownAt.current < 600 || (cur && v) ? v : cur));
+  };
+  const inviteFor = useRef(inviteKey);
   useEffect(() => {
-    setInvite(null);
-    if (!p.teasersOn) return; // the switch hides the whole box: your question, your note and the AI question
-    if (p.leftQ?.text) { setInvite({ label: `You asked yourself · ${p.leftQ.ref.replace('Berakhot', 'Berachos')}, line ${p.leftQ.line}`, text: p.leftQ.text, own: true }); return; }
+    if (inviteFor.current !== inviteKey) { inviteFor.current = inviteKey; setInviteNow(keptInvite()); } // another place: its own kept one
+    if (!p.teasersOn) { setInviteNow(null); return; } // the switch hides the whole box: your question, your note and the AI question
+    if (p.leftQ?.text) { setInviteNow(ownQ()); return; }
     if (!contRef) return;
     let off = false;
     const base = contRef.replace(/:\d+(-\d+)?$/, '');

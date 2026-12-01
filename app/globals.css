@@ -4172,3 +4172,11 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 /* Nov 29: Recent: last opened, newest first */
 .recent-head { margin: 14px 4px 6px; font: 700 11.5px var(--f-ui); letter-spacing: .07em; text-transform: uppercase; color: var(--soft); }
 .recent-line { color: var(--soft); font-weight: 400; }
+
+/* Dec 1: the text-size sliders are all one length: the sample sits in a column of its own, the same width on every row,
+   so a bigger sample never shortens its slider, and the row keeps one height while you drag. */
+.range.size { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 14px; min-height: 80px; }
+.range.size > input { width: 100%; margin: 0; }
+.range.size > span { justify-self: end; max-width: 112px; overflow: hidden; white-space: nowrap; text-align: end; line-height: 1; }
+/* Dec 1: Home is laid out hidden until it's whole (its fonts, the picture behind it), then shows at once: no shift, no grey */
+.home-shell.home-wait { visibility: hidden; }

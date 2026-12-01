@@ -30,7 +30,8 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** The photo and its place, kept current when they change. */
 export function useHomePhoto() {
-  const [state, setState] = useState<{ url: string | null; pos: Pos }>({ url: null, pos: START });
+  // read at once (Dec 1), so Home's first look already has the photo, not a moment without it
+  const [state, setState] = useState<{ url: string | null; pos: Pos }>(() => (typeof window === 'undefined' ? { url: null, pos: START } : { url: read(), pos: readPos() }));
   useEffect(() => {
     const load = () => setState({ url: read(), pos: readPos() });
     load();
