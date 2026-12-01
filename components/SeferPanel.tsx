@@ -1164,9 +1164,19 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         </div>
       )}
 
-      {settings.pshat && pshat.loading && !showLib && !isComm && <div className="move-loading">Saying over the pshat of this {src ? sectionWord(src.ref) : 'page'}…</div>}
-      {settings.outline && outline.loading && !showLib && <div className="move-loading">Summarizing the steps of this {src ? sectionWord(src.ref) : 'page'}…</div>}
-      {settings.outline && outline.failed && !outline.loading && !showLib && !isComm && <div className="move-loading">Couldn&apos;t summarize the steps of this {src ? sectionWord(src.ref) : 'page'}. <button className="linklike" onClick={outline.retry}>Try again</button></div>}
+      {/* Nov 30: one small, clear notice (not two see-through ones over the text): at the bottom, above the buttons */}
+      {(() => {
+        const w = src ? sectionWord(src.ref) : 'page';
+        const p1 = settings.pshat && pshat.loading && !showLib && !isComm, o1 = settings.outline && outline.loading && !showLib;
+        const failed = settings.outline && outline.failed && !outline.loading && !showLib && !isComm;
+        const say = p1 && o1 ? `Getting the steps and the pshat of this ${w} ready…` : p1 ? `Getting the pshat of this ${w} ready…` : o1 ? `Getting the steps of this ${w} ready…` : '';
+        if (typeof document === 'undefined' || (!say && !failed)) return null;
+        return createPortal(
+          <div className={`move-toast${failed && !say ? ' bad' : ''}`} role="status">
+            {say ? <><span className="move-toast-spin" aria-hidden="true" />{say}</>
+              : <>Couldn&apos;t make the steps of this {w}. <button className="linklike" onClick={outline.retry}>Try again</button></>}
+          </div>, document.body);
+      })()}
       <div className="sefer-body" ref={bodyRef} onClick={dbl ? () => tap(() => {}) : undefined} onScroll={onBodyScroll} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onWheel={onWheel} style={showLib ? { display: 'none' } : undefined}>
         {/* The text and its page texture scroll as one (the texture is painted on this, not on the scrolling box). */}
         <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}`}>

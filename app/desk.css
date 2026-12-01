@@ -653,3 +653,11 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .tt-flow-row:last-child .tt-flow-he { color: #2F5F9E; }
 [data-paper='night'] .tt-flow-tr, [data-paper='night'] .tt-flow-row:last-child .tt-flow-he { color: #a9c4ea; }
 @keyframes tt-flow-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Nov 30: the "getting the steps / pshat ready" notice: one small solid pill at the bottom, above the buttons */
+.move-toast { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 78px) + env(safe-area-inset-bottom, 0px) + 74px); display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 40px); padding: 8px 14px; border-radius: 999px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .3); font: 500 13px/1.3 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: move-toast-in .25s ease both; }
+.move-toast.bad { white-space: normal; }
+.move-toast-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #E8EEF7; border-top-color: #2F5F9E; animation: move-toast-spin .8s linear infinite; }
+@keyframes move-toast-spin { to { transform: rotate(360deg); } }
+@keyframes move-toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (min-width: 1050px) { .move-toast { bottom: 28px; left: calc(50% + var(--rail, 0px) / 2); } }
