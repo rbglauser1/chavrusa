@@ -177,7 +177,7 @@ export function useGeminiLive(opts: Opts) {
     if (!pending.current.size && saidAll.current.trim()) {
       const l = heardAll.current.trim(), w = saidAll.current.trim();
       heardAll.current = ''; saidAll.current = '';
-      optsRef.current.onTurn?.(l, w);
+      optsRef.current.onTurn?.(l, fixSpokenName(w));
     }
     if (!pending.current.size && !answering.current && voiceBuf.current.trim()) {
       const learner = userBuf.current.trim(), said = fixSpokenName(voiceBuf.current.trim());

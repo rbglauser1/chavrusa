@@ -23,7 +23,7 @@ const nameLine = (n: { name: string; say: string }) => `His name is ${n.name}${n
 /** For the chavrusa's written replies. */
 export function nameNote(s: Pick<Settings, 'learnerName' | 'learnerSay'>): string {
   const n = learnerName(s);
-  return n ? `\n\nTHE LEARNER: his name is ${n.name}. Now and then (not in every reply, and never twice in one), use it casually, the way a friend does: "Nice, ${n.name}, you caught it", "Okay ${n.name}, look at this word".` : '';
+  return n ? `\n\nTHE LEARNER: his name is ${n.name}${n.say ? ` (always written exactly "${n.name}", never "${n.say}" or any other spelling)` : ''}. Now and then (not in every reply, and never twice in one), use it casually, the way a friend does: "Nice, ${n.name}, you caught it", "Okay ${n.name}, look at this word".` : '';
 }
 
 /** How to talk with him in a call: his name, and his own tone. Goes into the call's instructions. */
