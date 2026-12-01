@@ -1,4 +1,5 @@
 'use client';
+import { LibIcon, libIconFor } from './LibIcons';
 import { shnayimPlace } from './ShnayimMikra';
 import { spellName } from '@/lib/hebrew';
 import { useMineTitles } from './useMineTitles';
@@ -189,7 +190,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
         <div className="lib-recent">
           {!showMine ? (
             <button className="lib-item category" onClick={() => setShowMine(true)}>
-              <span className="en">My seforim</span>
+              <LibIcon id="mine" /><span className="en">My seforim</span>
               <span className="muted lib-sub">Add your own</span>
               <span className="chev" aria-hidden="true">›</span>
             </button>
@@ -205,7 +206,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
         <div className="lib-recent">
           {!showToday ? (
             <button className="lib-item category" onClick={() => setShowToday(true)}>
-              <span className="en">📅 Today’s learning</span>
+              <LibIcon id="today" /><span className="en">Today’s learning</span>
               <span className="muted lib-sub">Daf Yomi · Amud Yomi · Oraysa · Mishnah · Parsha</span>
               <span className="chev" aria-hidden="true">›</span>
             </button>
@@ -239,7 +240,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
         <div className="lib-recent">
           {!showRecent ? (
             <button className="lib-item category" onClick={() => setShowRecent(true)}>
-              <span className="en">Recent</span>
+              <LibIcon id="recent" /><span className="en">Recent</span>
               <span className="muted lib-sub">{recent.length} {recent.length === 1 ? 'place' : 'places'}</span>
               <span className="chev" aria-hidden="true">›</span>
             </button>
@@ -264,6 +265,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           {!items && !msg && <div className="muted">Opening the library…</div>}
           {items?.map((it) => (
             <button key={`${it.kind}-${it.name}`} className={`lib-item ${it.kind}`} onClick={() => (it.kind === 'category' ? setPath([...path, it.name]) : setBook({ title: it.name }))}>
+              {it.kind === 'category' && <LibIcon id={libIconFor(it.name)} />}
               <span className="en">{spellName(it.name)}</span>
               {it.he && <span className="he" dir="rtl">{it.he}</span>}
               <span className="chev" aria-hidden="true">{it.kind === 'category' ? '›' : ''}</span>

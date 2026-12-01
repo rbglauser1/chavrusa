@@ -556,3 +556,9 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
    once it's opened, at the top of its page */
 .sg-pagehint { margin: 2px 2px 14px; font: 400 14px/1.4 var(--f-ui); color: var(--soft); }
 :is([data-look='clay'], [data-look='chatgpt']) .sg-root .sg-1:not(.open) > .sg-head { min-height: 62px; height: 62px; }
+
+/* Nov 30: the Library's shelves each have a symbol on a pale-blue tile (components/LibIcons), like Settings */
+.lib-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #E8EEF7; color: #2F5F9E; }
+[data-paper='night'] .lib-ic { background: #1c2738; color: #a9c4ea; }
+.lib-item:has(> .lib-ic) { gap: 12px; }
+:is([data-look='clay'], [data-look='chatgpt']) .lib-item:has(> .lib-ic) { padding-left: 14px; }
