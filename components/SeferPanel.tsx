@@ -1475,9 +1475,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                         <div className="comm-title">
                           {/* Nov 30: the meforesh's name in Hebrew, large, in its own color; the English small under it */}
                           <span className="mf-name">{meforesh(label).he && <span className="mf-name-he" dir="rtl">{meforesh(label).he}</span>}<span className="mf-name-en">{label}</span></span>
-                          {c.refs?.length && onOpenExact ? (
-                            <button className="comm-learn" onClick={() => void onOpenExact(c.refs![0].replace(/:\d+(-\d+)?$/, '') || c.refs![0])}>In the Sefer ↗</button>
-                          ) : null}
+                          {/* Nov 30: no "In the Sefer ↗" here (the learner: not needed inside the meforshim) */}
                           {settings.notes !== false && <NoteAdd refText={src.ref} n={Number(k.split(':')[0]) + 1} on={label} quote={stripNikud(c.he?.[0] ?? '').slice(0, 120)} label="✎" />}
                           <button className="comm-x" aria-label={`Close ${label}`} onClick={() => setComm((m) => { const n = { ...m }; delete n[k]; return n; })}>✕</button>
                         </div>
