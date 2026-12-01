@@ -879,7 +879,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           </Group>
 
           {/* Nov 30: the Learning guide (it was under the Continue card on Home) */}
-          {rest && <button className="sg-guide" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))}><SettingIcon id="guide" /> Learning guide<small>How the app works, and the ways to learn</small><span aria-hidden="true" className="sg-guide-go">›</span></button>}
+          {/* Nov 30: the Learning guide row is like every other row (same edge, same type) */}
+          {rest && <div className="sg sg-node sg-1"><button type="button" className="sg-head" onClick={() => window.dispatchEvent(new Event('chavrusa-guide-go'))}>
+            <SettingIcon id="guide" /><span className="sg-text"><span className="sg-title">Learning guide</span></span>
+            <svg className="sg-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+          </button></div>}
           <Group id="about" title="About and log out">
             <p className="muted" style={{ fontSize: 13 }}>This is an AI learning tool. It can make mistakes. Do not rely on it for accuracy in Torah learning, halacha, or hashkafa. For practical questions, ask your rav.</p>
             <p className="muted" style={{ fontSize: 13 }}><a href="/privacy" target="_blank" rel="noreferrer">Privacy</a> · <a href="/terms" target="_blank" rel="noreferrer">Terms of use</a> · <a href="/credits">Credits and licenses</a> · <a href="/contact">Contact us</a> · <a href="#" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event('chavrusa-guide-go')); }}>How to use the app</a></p>

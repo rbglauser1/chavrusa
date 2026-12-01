@@ -2,7 +2,8 @@
 import { SettingIcon } from './SettingsIcons';
 // Settings as pages you step into, the way the iPhone's own Settings works (Nov 17; the learner found groups opening
 // inside groups hard to follow):
-// - The main page lists only the top groups, each a row with a line of what it's set to and a ›.
+// - The main page lists only the top groups, each a row with its symbol, its name and a › (Nov 30: what it's set to
+//   shows once it's opened, at the top of its page).
 // - Tapping one opens it as its own page: a "‹ back" to where you came from and its name at the top. Its own
 //   settings are on that page, and the groups inside it are rows with a › again, one more page down.
 // - Only one level is ever shown. The phone's back gesture and the big ‹ at the top step back one page.
@@ -66,7 +67,7 @@ export function Group({ id, title, hint, flat, children }: { id: string; title: 
       <div className={`sg sg-node sg-${depth === 0 ? 1 : 2}`}>
         <button type="button" className="sg-head" onClick={() => nav.go([...chain, id])}>
           <SettingIcon id={id} />
-          <span className="sg-text"><span className="sg-title">{title}</span>{hint && <span className="sg-hint">{hint}</span>}</span>
+          <span className="sg-text"><span className="sg-title">{title}</span></span>
           <svg className="sg-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       </div>
@@ -76,7 +77,8 @@ export function Group({ id, title, hint, flat, children }: { id: string; title: 
   const inner = { ...nav, chain: [...chain, id] };
   // The page you're on: everything in it.
   if (path.length === depth + 1) {
-    return <NavCtx.Provider value={inner}><div className="sg-node sg-pagecard">{children}</div></NavCtx.Provider>;
+    // Nov 30: the rows show only their symbol and name; what a group is set to shows here, once it's opened
+    return <NavCtx.Provider value={inner}><div className="sg-node sg-pagecard">{hint && <p className="sg-pagehint">{hint}</p>}{children}</div></NavCtx.Provider>;
   }
   // On the way to a deeper page: only the group that leads there shows.
   return <NavCtx.Provider value={inner}><div className="sg-node sg-pass">{children}</div></NavCtx.Provider>;
