@@ -49,6 +49,7 @@ const I: Record<string, string> = {
 
 // Which symbol an option gets, from its name (first match wins).
 const RULES: [RegExp, string][] = [
+  [/welcome back/i, 'star'],
   [/reading window/i, 'window'], [/one line at a time/i, 'oneline'], [/glow/i, 'glow'], [/small wins/i, 'star'], [/where was i/i, 'pin'],
   [/sit with me: check/i, 'clock'], [/sit with me/i, 'people'], [/teaser/i, 'question'], [/days in a row/i, 'flame'], [/reminder/i, 'bell'],
   [/progress/i, 'progress'], [/goal/i, 'target'], [/read along/i, 'speaker'], [/quiet/i, 'moon'], [/ways in|home/i, 'home'],

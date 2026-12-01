@@ -348,6 +348,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Where the Gemara asks a question, and where Tosafos, Rashi or another meforesh asks one in its Steps, a small 🤔 Think first button: try to answer it yourself, have the chavrusa look at your answer if you like, then see the real answer.</div>
             </div>
             <div className="field">
+              <label>✨ Welcome back card</label>
+              <Seg value={s.welcomeBack ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ welcomeBack: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When you come back to an amud you learned before, a card greets you: what&rsquo;s happening right where you are, and a question to think about before you dive in.</div>
+            </div>
+            <div className="field">
               <label>Who explains first</label>
               <Seg value={s.leads} options={[['learner', 'I do'], ['chavrusa', 'Chavrusa does']]} onPick={(v) => onChange({ leads: v })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When you reach a new piece of the text. “I do”: you try to say over what it means first, and the chavrusa listens, then helps and corrects. “Chavrusa does”: the chavrusa explains it first, and then checks that you have it.</div>

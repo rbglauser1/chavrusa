@@ -89,6 +89,9 @@ function windowHole(size: number, dark: number, night: boolean): React.CSSProper
   };
 }
 
+import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
+import { spellName } from '@/lib/hebrew';
+
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
   const [goto, setGoto] = useState('');
   const showHe = heShower(settings); // vowels on/off; trop only when the chosen Hebrew font can draw it
@@ -619,7 +622,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         const d = el.dataset.line ?? '';
         const s2 = d.startsWith('p') ? prevSrc : d.startsWith('n') ? nextSrc : src;
         const n = Number(d.replace(/^[pn]/, ''));
-        if (s2 && n && !/ on /i.test(s2.ref) && !/:\d+(-\d+)?$/.test(s2.ref)) onSeen(s2.ref, s2.heRef, n);
+        if (s2 && n && !/ on /i.test(s2.ref) && !/:\d+(-\d+)?$/.test(s2.ref)) { onSeen(s2.ref, s2.heRef, n); markBeen(s2.ref, n); }
         // Nov 18: the exact spot, kept on this device: the line at the top, how far into it, and which AI boxes are
         // open under the lines (Explain, the line's chat, Sources, Ideas…), so reopening the app comes back right here.
         if (s2 === src && n) {
@@ -632,6 +635,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const seenTimer = useRef<number | null>(null);
   const latest = useRef({ sid: sessionId, ref: src?.ref });
   latest.current = { sid: sessionId, ref: src?.ref };
+  // Dec 1: ✨ Welcome back: opening an amud he learned before (half an hour ago or more), a card greets him.
+  const [wb, setWb] = useState<{ ref: string; line: number; place: string } | null>(null);
+  useEffect(() => {
+    if (!src || / on /i.test(src.ref) || /:\d+(-\d+)?$/.test(src.ref) || embedded) return;
+    const at = cameBack(src.ref, src.focus);
+    if (at && settings.welcomeBack) setWb({ ref: src.ref, line: at, place: spellName(src.ref) });
+  }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nov 29: opening a text counts as being there, even before any scrolling (Home's "Return to your learning").
   useEffect(() => {
     if (!onSeen || !src || / on /i.test(src.ref) || /:\d+(-\d+)?$/.test(src.ref)) return;
@@ -1195,6 +1205,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               : <>Couldn&apos;t make the steps of this {w}. <button className="linklike" onClick={outline.retry}>Try again</button></>}
           </div>, document.body);
       })()}
+      {wb && <WelcomeBack refText={wb.ref} line={wb.line} place={wb.place} name={settings.learnerName} onClose={() => setWb(null)} />}
       <div className="sefer-body" ref={bodyRef} onClick={dbl ? () => tap(() => {}) : undefined} onScroll={onBodyScroll} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onWheel={onWheel} style={showLib ? { display: 'none' } : undefined}>
         {/* The text and its page texture scroll as one (the texture is painted on this, not on the scrolling box). */}
         <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}`}>
