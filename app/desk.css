@@ -682,3 +682,23 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .step-x-ask button { padding: 8px 14px; border-radius: 999px; border: 0; background: #2F5F9E; color: #fff; font: 600 13px var(--f-ui); }
 .step-x-ask button:disabled { opacity: .45; }
 [data-paper='night'] :is(.step-x-btn, .step-x-q) { color: #a9c4ea; }
+
+/* Dec 1: ⚖ Who says what (the other meforshim on this point), Compare and contrast, Ask */
+.step-x-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.step-x-btn.who { color: #8E3B46; border-color: color-mix(in srgb, #8E3B46 30%, var(--rule)); }
+.step-x-btn.who.on { background: color-mix(in srgb, #8E3B46 10%, var(--surface, #fff)); }
+.who-box { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #8E3B46 5%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #8E3B46 18%, var(--rule)); font: 400 15px/1.5 var(--f-body); color: var(--ink); }
+.who-item { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--rule); border-inline-start: 4px solid var(--who, #8A6A2F); background: var(--surface, #fff); color: var(--ink); font: inherit; cursor: pointer; }
+.who-item.argues { --who: #8E3B46; } .who-item.agrees { --who: #3E6B4A; } .who-item.adds { --who: #8A6A2F; }
+.who-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.who-head b { font: 700 15px var(--f-ui); }
+.who-stance { font: 700 11px var(--f-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--who); }
+.who-says { font-size: 14.5px; }
+.who-quote { font: 500 16px/1.5 var(--f-he); color: var(--who); }
+.who-else { font: 12.5px var(--f-ui); color: var(--soft); }
+.who-cmp { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #8E3B46 35%, var(--rule)); background: var(--surface, #fff); color: #8E3B46; font: 600 13px var(--f-ui); cursor: pointer; }
+.who-cmp-text { display: flex; flex-direction: column; gap: 8px; }
+.who-p { display: block; }
+.who-box .step-x-qa { display: flex; flex-direction: column; gap: 4px; }
+[data-paper='night'] :is(.step-x-btn.who, .who-cmp) { color: #d98c96; }
+.step-x-row > .who-box { flex: 1 0 100%; }

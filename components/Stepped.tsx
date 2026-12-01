@@ -3,7 +3,7 @@
 // are shown cut into steps, each with a label, punctuation, and one line of English; tapped again, the piece as it is.
 // Shown on Tosafos always (Settings → Extras → Tosafos steps), and on any other long meforesh when Steps is on.
 import Thinking from './Thinking';
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Bullets } from './Bullets';
 
 type Step = { label: string; he: string; en: string };
@@ -141,7 +141,10 @@ export function StepExplain({ refText, steps, k }: { refText: string; steps: Ste
   };
   return (
     <>
-      <button type="button" className={`step-x-btn${open ? ' on' : ''}`} onClick={go}><span aria-hidden="true">✦</span> {open ? 'Explain ▴' : 'Explain'}</button>
+      <span className="step-x-row">
+        <button type="button" className={`step-x-btn${open ? ' on' : ''}`} onClick={go}><span aria-hidden="true">✦</span> {open ? 'Explain ▴' : 'Explain'}</button>
+        <WhoSays refText={refText} step={steps[k]} k={k} />
+      </span>
       {open && (
         <div className="step-x" onClick={(e) => e.stopPropagation()}>
           {text ? text.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)
@@ -161,6 +164,80 @@ export function StepExplain({ refText, steps, k }: { refText: string; steps: Ste
           )}
           <div className="ai-note left">Explained by AI · AI makes mistakes · check it inside</div>
         </div>
+      )}
+    </>
+  );
+}
+
+// Dec 1: ⚖ Who says what: do the other meforshim on this line agree, argue, or add something on this point? Sefaria
+// knows who is on the line (the count, free); the AI reads them only when tapped, once per step, kept for everyone
+// (app/api/whosays). Then ⚖ Compare and contrast, and his own questions about them.
+const counts = new Map<string, Promise<number>>();
+const countOf = (ref: string) => {
+  if (!counts.has(ref)) { const p = fetch(`/api/whosays?ref=${encodeURIComponent(ref)}`).then((r) => r.json()).then((d) => Number(d.count) || 0).catch(() => 0); counts.set(ref, p); }
+  return counts.get(ref)!;
+};
+type Who = { who: string; ref: string; stance: 'argues' | 'agrees' | 'adds'; says: string; quote: string };
+const STANCE: Record<string, string> = { argues: '⚔ Argues', agrees: '✓ Agrees', adds: '+ Adds' };
+
+function WhoSays({ refText, step, k }: { refText: string; step: Step; k: number }) {
+  const [n, setN] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [d, setD] = useState<{ items: Who[]; elsewhere: string[] } | null>(null);
+  const [err, setErr] = useState('');
+  const [cmp, setCmp] = useState<string | null | 'wait'>(null);
+  const [thread, setThread] = useState<{ q: string; a: string | null; bad?: boolean }[]>([]);
+  const [q, setQ] = useState('');
+  useEffect(() => { let on = true; void countOf(refText).then((c) => { if (on) setN(c); }); return () => { on = false; }; }, [refText]);
+  if (!n) return null;
+  const post = (body: object) => fetch('/api/whosays', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, step, k, ...body }) }).then((r) => r.json());
+  const go = (e: MouseEvent) => {
+    e.stopPropagation();
+    const next = !open; setOpen(next);
+    if (!next || d) return;
+    setErr('');
+    post({ mode: 'who' }).then((x) => { if (x.error) setErr(x.error); else setD({ items: x.items ?? [], elsewhere: x.elsewhere ?? [] }); }).catch(() => setErr('Couldn’t compare them just now.'));
+  };
+  const compare = () => { setCmp('wait'); post({ mode: 'compare' }).then((x) => setCmp(x.text || x.error || 'Couldn’t compare them just now.')).catch(() => setCmp('Couldn’t compare them just now.')); };
+  const askNow = () => {
+    const question = q.trim(); if (!question) return;
+    setQ('');
+    const history = thread.filter((x) => x.a && !x.bad).map((x) => ({ q: x.q, a: x.a! }));
+    setThread((t) => [...t, { q: question, a: null }]);
+    post({ mode: 'ask', q: question, history })
+      .then((x) => setThread((t) => t.map((y, i) => (i === t.length - 1 ? { ...y, a: x.text || x.error || 'Couldn’t answer just now.', bad: !x.text } : y))))
+      .catch(() => setThread((t) => t.map((y, i) => (i === t.length - 1 ? { ...y, a: 'Couldn’t answer just now.', bad: true } : y))));
+  };
+  return (
+    <>
+      <button type="button" className={`step-x-btn who${open ? ' on' : ''}`} onClick={go}><span aria-hidden="true">⚖</span> Who says what · {n}</button>
+      {open && (
+        <span className="who-box" onClick={(e) => e.stopPropagation()}>
+          {err ? <span className="step-x-err">{err}</span>
+            : !d ? <span className="step-x-wait"><span className="wait-dots"><span /><span /><span /></span> Reading the other meforshim on this line…</span>
+            : <>
+              {!d.items.length && <span className="step-x-wait">None of the other meforshim on this line speaks to this point.</span>}
+              {d.items.map((x, i) => (
+                <button type="button" key={i} className={`who-item ${x.stance}`} onClick={() => x.ref && window.dispatchEvent(new CustomEvent('chavrusa-open-at', { detail: { ref: x.ref.replace(/:\d+(-\d+)?$/, '') || x.ref, line: Number(x.ref.match(/:(\d+)(?:-\d+)?$/)?.[1]) || 1 } }))}>
+                  <span className="who-head"><b>{x.who}</b><span className="who-stance">{STANCE[x.stance]}</span></span>
+                  <span className="who-says">{x.says}</span>
+                  {x.quote && <span className="who-quote" dir="rtl">{x.quote}</span>}
+                </button>
+              ))}
+              {d.elsewhere.length > 0 && <span className="who-else">On other points here: {d.elsewhere.join(', ')}</span>}
+              {cmp === null ? <button type="button" className="who-cmp" onClick={compare}>⚖ Compare and contrast</button>
+                : cmp === 'wait' ? <span className="step-x-wait"><span className="wait-dots"><span /><span /><span /></span> Comparing them…</span>
+                : <span className="who-cmp-text">{cmp.split(/\n{2,}/).map((p, i) => <span key={i} className="who-p">{p}</span>)}</span>}
+              {thread.map((x, i) => (
+                <span key={i} className="step-x-qa"><span className="step-x-q who-p" dir="auto">{x.q}</span><span className={`step-x-a who-p${x.bad ? ' bad' : ''}`} dir="auto">{x.a ?? <span className="wait-dots"><span /><span /><span /></span>}</span></span>
+              ))}
+              <form className="step-x-ask" onSubmit={(e) => { e.preventDefault(); askNow(); }}>
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask: how do they differ…" dir="auto" />
+                <button type="submit" disabled={!q.trim()}>Ask</button>
+              </form>
+              <span className="ai-note left">Compared by AI from the texts · AI makes mistakes · check them inside</span>
+            </>}
+        </span>
       )}
     </>
   );
