@@ -753,3 +753,7 @@ html[data-thinkfirst='off'] .tf-btn { display: none !important; }
 .tface-view[data-mouth='A'] .ill-m-A, .tface-view[data-mouth='E'] .ill-m-E, .tface-view[data-mouth='O'] .ill-m-O, .tface-view[data-mouth='U'] .ill-m-U,
 .tface-view[data-mouth='M'] .ill-m-M, .tface-view[data-mouth='F'] .ill-m-F, .tface-view[data-mouth='L'] .ill-m-L { opacity: 1; }
 .tface-view[data-blink='1'] .ill-blink { opacity: 1; }
+.ill-brows { opacity: 0; transition: opacity 170ms ease; }
+.tface-view[data-brow='1'] .ill-brows { opacity: 1; }
+.tface-view[data-half='1'] .ill-has-h .ill-m { opacity: 0; }
+.tface-view[data-half='1'] .ill-has-h .ill-m-H { opacity: 1; }
