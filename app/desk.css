@@ -570,3 +570,6 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .ascroll-speed span { font: 600 13px/22px var(--f-ui); color: #2F5F9E; }
 [data-paper='night'] .ascroll-speed button { background: #1c2738; color: #a9c4ea; }
 [data-paper='night'] .ascroll-speed span { color: #a9c4ea; }
+/* Nov 30: each sefer's small symbol (a Gemara page, the Mishnah, a Sefer Torah, a scroll, or a plain sefer) */
+.lib-ic.lib-ic-sm { width: 28px; height: 28px; border-radius: 8px; }
+.lib-grid .lib-ic, .parsha-list .lib-ic { display: none; }

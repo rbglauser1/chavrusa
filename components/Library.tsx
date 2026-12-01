@@ -1,5 +1,5 @@
 'use client';
-import { LibIcon, libIconFor } from './LibIcons';
+import { LibIcon, libBookIconFor, libIconFor } from './LibIcons';
 import { shnayimPlace } from './ShnayimMikra';
 import { spellName } from '@/lib/hebrew';
 import { useMineTitles } from './useMineTitles';
@@ -252,7 +252,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
               </div>
               {recent.slice(0, 8).map((r) => (
                 <button key={r.ref} className="lib-item book" disabled={busy} onClick={() => open(r.ref)}>
-                  <span className="en">{nice(r.ref)}</span>
+                  <LibIcon small id={libBookIconFor(r.trail ?? [])} /><span className="en">{nice(r.ref)}</span>
                   <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{r.trail.slice(0, -1).join(' › ')}</span>
                 </button>
               ))}
@@ -265,7 +265,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           {!items && !msg && <div className="muted">Opening the library…</div>}
           {items?.map((it) => (
             <button key={`${it.kind}-${it.name}`} className={`lib-item ${it.kind}`} onClick={() => (it.kind === 'category' ? setPath([...path, it.name]) : setBook({ title: it.name }))}>
-              {it.kind === 'category' && <LibIcon id={libIconFor(it.name)} />}
+              {it.kind === 'category' ? <LibIcon id={libIconFor(it.name)} /> : <LibIcon small id={libBookIconFor(path)} />}
               <span className="en">{spellName(it.name)}</span>
               {it.he && <span className="he" dir="rtl">{it.he}</span>}
               <span className="chev" aria-hidden="true">{it.kind === 'category' ? '›' : ''}</span>

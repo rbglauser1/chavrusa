@@ -43,6 +43,7 @@ const P: Record<string, ReactElement> = {
   cup: <><path d="M7 4h10v4a5 5 0 0 1-10 0z" /><path d="M12 13v5M8 20.5h8" /></>,
   music: <><path d="M9 18V6l10-2v12" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="16" r="2" /></>,
   zohar: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>,
+  sefer: <><path d="M6.5 3.5H17a1 1 0 0 1 1 1V20H7.5a2.5 2.5 0 0 1-2.5-2.5V5a1.5 1.5 0 0 1 1.5-1.5z" /><path d="M5 17.5A2.5 2.5 0 0 1 7.5 15H18" /><path d="M9 7.5h6" /></>,
   shelf: <><path d="M3.5 20.5h17" /><path d="M6 20.5V6h3v14.5M9 20.5V4h3v16.5M12.5 20.5L15 7.5l3 .6-2.5 12.4" /></>,
 };
 
@@ -64,11 +65,23 @@ export function libIconFor(name: string): string {
   return 'shelf';
 }
 
-export function LibIcon({ id }: { id: string }) {
+/** Nov 30: a sefer's own small symbol, from the shelf it's on: a Gemara page for a masechta, the Mishnah's six boxes
+ *  for a masechta of Mishnayos, a Sefer Torah for the books of the Chumash, a scroll for the rest of Tanach, and a
+ *  plain sefer for everything else. */
+export function libBookIconFor(trail: string[]): string {
+  const [a, b] = trail;
+  if (a === 'Talmud' && /bavli|yerushalmi|minor/i.test(b ?? '')) return 'talmud';
+  if (a === 'Mishnah' && /^seder/i.test(b ?? '')) return 'mishnah';
+  if (a === 'Tanakh' && b === 'Torah') return 'torah';
+  if (a === 'Tanakh' && /prophets|writings/i.test(b ?? '')) return 'tanakh';
+  return 'sefer';
+}
+
+export function LibIcon({ id, small }: { id: string; small?: boolean }) {
   const p = P[id] ?? P.shelf;
   return (
-    <span className="lib-ic" aria-hidden="true">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{p}</svg>
+    <span className={`lib-ic${small ? ' lib-ic-sm' : ''}`} aria-hidden="true">
+      <svg width={small ? 16 : 19} height={small ? 16 : 19} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{p}</svg>
     </span>
   );
 }
