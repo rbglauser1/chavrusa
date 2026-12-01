@@ -290,7 +290,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
                   return (
                     <div key={p.name} className={`parsha ${openParsha === i ? 'on' : ''}`}>
                       <button className="lib-item book" onClick={() => setOpenParsha((v) => (v === i ? null : i))} aria-expanded={openParsha === i}>
-                        <span className="en">{spellName(p.name)}</span>
+                        <LibIcon small id="sefer" /><span className="en">{spellName(p.name)}</span>
                         {p.he && <span className="he" dir="rtl">{p.he}</span>}
                         <span className="chev" aria-hidden="true">{openParsha === i ? '▴' : '▾'}</span>
                       </button>

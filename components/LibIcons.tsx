@@ -28,7 +28,7 @@ const P: Record<string, ReactElement> = {
   writings: <><path d="M4 20l4.5-4.5" /><path d="M8.5 15.5C8.5 9 13 4.5 20 4c-.5 7-5 11.5-11.5 11.5z" /><path d="M8.5 15.5L15 9" /></>,
   zeraim: <><path d="M12 20.5v-9" /><path d="M12 11.5c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3 2.5-5 6.5-5 0 3.5-2.5 5-6.5 5z" /><path d="M8 20.5h8" /></>,
   moed: <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" />,
-  nashim: <><circle cx="9" cy="14" r="5" /><circle cx="15" cy="14" r="5" /><path d="M10 6.5l2-2.5 2 2.5" /></>,
+  nashim: <><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" /><path d="M12 7.5v2" /></>, // Nov 30: a home (bayis), the learner's choice
   nezikin: <><path d="M13 3.5l7.5 7.5M10 6.5l7.5 7.5M11.5 5l-3 3 7.5 7.5 3-3" /><path d="M10 9.5l-7 7 2.5 2.5 7-7" /></>,
   kodashim: <><path d="M4 20.5h16M6.5 20.5v-6h11v6" /><path d="M12 3.5c.7 2 3 3.2 3 5.8a3 3 0 0 1-6 0c0-1.3.8-2.1 1.5-2.7.2 1 .7 1.7 1.5 2-.3-1.7 0-3.5 0-5.1z" /></>,
   tahorot: <path d="M12 3c3 4.5 6 7.8 6 11.2a6 6 0 0 1-12 0C6 10.8 9 7.5 12 3z" />,

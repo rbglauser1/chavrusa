@@ -565,7 +565,9 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 
 /* Nov 30: each sefer's small symbol (a Gemara page, the Mishnah, a Sefer Torah, a scroll, or a plain sefer) */
 .lib-ic.lib-ic-sm { width: 28px; height: 28px; border-radius: 8px; }
-.lib-grid .lib-ic, .parsha-list .lib-ic { display: none; }
+.lib-grid .lib-ic { display: none; }
+.parsha-list .lib-ic.lib-ic-sm { width: 24px; height: 24px; border-radius: 7px; margin-right: 2px; }
+.parsha-list .lib-ic.lib-ic-sm svg { width: 14px; height: 14px; }
 
 /* Nov 30: inside each Settings page every option is its own card with its own symbol (components/OptionCards): the
    name at the top beside the symbol, the choices under it; tap the name (ⓘ) to show the line explaining it. The page
