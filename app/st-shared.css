@@ -367,7 +367,7 @@ body:has(.launch-home) .five-pill { display:none; }
 /* Nov 27: the bottom row moved over to the right (the old ✦ corner button is gone), a little smaller, and the mic in the
    Learn with me blue instead of black. The title sits a little to the right, centred on the screen. */
 :is([data-look='clay'],[data-look='chatgpt']) .st-study-header>div:not(.st-tools-menu) { padding-left:36px; }
-:is([data-look='clay'],[data-look='chatgpt']) :is(.st-study-footer, .st-full-ctl) .st-mic:not(.st-live) { --mb:#2F5F9E; background:var(--mb); color:#fff; border-color:var(--mb); }
+:is([data-look='clay'],[data-look='chatgpt']) :is(.st-study-footer, .st-full-ctl) .st-mic:not(.st-live) { --mb:var(--fun-a, #2F5F9E); background:var(--mb); color:#fff; border-color:var(--mb); }
 :is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] :is(.st-study-footer, .st-full-ctl) .st-mic:not(.st-live) { --mb:#7fa6dc; color:#0f1622; }
 :is([data-look='clay'],[data-look='chatgpt']) :is(.st-study-footer, .st-full-ctl) .ascroll-btn { width:42px; height:42px; }
 :is([data-look='clay'],[data-look='chatgpt']) .st-full-ctl { right:16px; }

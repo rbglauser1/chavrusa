@@ -1,0 +1,52 @@
+/* Dec 1: Playful colors (Settings → The page → Background color → Playful), the four palettes of the Guided Learning
+   look in the Lab, laid over the app as it is: every screen and menu the same, only the colors and a few fun touches. */
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='iris'] { --bg:#F8F6FE; --surface:#FFFFFF; --surface-2:#EEE9FC; --rule:#E1DAF5; --src-bg:#FFFFFF; --src-rule:#E1DAF5;
+  --accent:#6246C9; --accent-ink:#ffffff; --accent-soft:#EEE9FC; --pc:#FFFFFF; --pcb:#DDD3F7; --pn:#EEE9FC; --pnb:#DDD3F7; --pb:#FFFFFF; --pbb:#DDD3F7;
+  --tc:#6246C9; --tc-ink:#5236B5; --tc-night:#9C88F0;
+  --fun-a:#6246C9; --fun-soft:#EEE9FC; --fun-soft2:#F4F1FD; --fun-line:#DDD3F7; --fun-deep:#3D2A8F; --fun-1:#C9F0D9; --fun-2:#FFE5A0; --fun-3:#F5D4E8; accent-color:#6246C9; }
+.paper-iris .paper-dot { background: conic-gradient(#6246C9 0 150deg, #C9F0D9 0 255deg, #FFE5A0 0); border-color:#6246C955; }
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='lagoon'] { --bg:#F1F8F6; --surface:#FFFFFF; --surface-2:#E0EFEB; --rule:#CDE1DB; --src-bg:#FFFFFF; --src-rule:#CDE1DB;
+  --accent:#086D68; --accent-ink:#ffffff; --accent-soft:#DCEEE9; --pc:#FFFFFF; --pcb:#C4DFD8; --pn:#DCEEE9; --pnb:#C4DFD8; --pb:#FFFFFF; --pbb:#C4DFD8;
+  --tc:#086D68; --tc-ink:#065C58; --tc-night:#5FB8B2;
+  --fun-a:#086D68; --fun-soft:#DCEEE9; --fun-soft2:#EAF5F2; --fun-line:#C4DFD8; --fun-deep:#03504C; --fun-1:#C6E5FF; --fun-2:#FFE39B; --fun-3:#CCEBD9; accent-color:#086D68; }
+.paper-lagoon .paper-dot { background: conic-gradient(#086D68 0 150deg, #C6E5FF 0 255deg, #FFE39B 0); border-color:#086D6855; }
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='sunset'] { --bg:#FFF6F3; --surface:#FFFFFF; --surface-2:#FCE6E6; --rule:#EFD8D8; --src-bg:#FFFFFF; --src-rule:#EFD8D8;
+  --accent:#B03E57; --accent-ink:#ffffff; --accent-soft:#FAE5E8; --pc:#FFFFFF; --pcb:#F2CDD3; --pn:#FAE5E8; --pnb:#F2CDD3; --pb:#FFFFFF; --pbb:#F2CDD3;
+  --tc:#B03E57; --tc-ink:#9A3049; --tc-night:#E08A9D;
+  --fun-a:#B03E57; --fun-soft:#FAE5E8; --fun-soft2:#FDF0F1; --fun-line:#F2CDD3; --fun-deep:#7E2338; --fun-1:#E7D9FF; --fun-2:#FFE3AD; --fun-3:#F9CCD2; accent-color:#B03E57; }
+.paper-sunset .paper-dot { background: conic-gradient(#B03E57 0 150deg, #E7D9FF 0 255deg, #FFE3AD 0); border-color:#B03E5755; }
+:is([data-look='clay'],[data-look='chatgpt'])[data-paper='sky'] { --bg:#F3F7FF; --surface:#FFFFFF; --surface-2:#E3EBFC; --rule:#D3DEF3; --src-bg:#FFFFFF; --src-rule:#D3DEF3;
+  --accent:#245BB9; --accent-ink:#ffffff; --accent-soft:#E1EAFA; --pc:#FFFFFF; --pcb:#C9D8F3; --pn:#E1EAFA; --pnb:#C9D8F3; --pb:#FFFFFF; --pbb:#C9D8F3;
+  --tc:#245BB9; --tc-ink:#1D4FA3; --tc-night:#7FA6E8;
+  --fun-a:#245BB9; --fun-soft:#E1EAFA; --fun-soft2:#EEF3FD; --fun-line:#C9D8F3; --fun-deep:#163E85; --fun-1:#D7EDAF; --fun-2:#FFE6A8; --fun-3:#FBD6DF; accent-color:#245BB9; }
+.paper-sky .paper-dot { background: conic-gradient(#245BB9 0 150deg, #D7EDAF 0 255deg, #FFE6A8 0); border-color:#245BB955; }
+
+/* Rounder, friendlier type for the headings (Fredoka, which has Hebrew too) */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) :is(.home-shell, .drawer-head, .hpage-head, .st-study-header, .wb-card) :is(h1, h2) { font-family: 'Fredoka', var(--f-ui), sans-serif; font-weight: 600; letter-spacing: -.01em; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .wb-title { color: var(--fun-deep); }
+/* Main buttons you can press: a colored ledge under them that sinks when tapped */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) :is(.launch-primary, .st-primary, .btn.primary, .wb-go) { box-shadow: 0 4px 0 var(--fun-deep); transition: transform 90ms ease, box-shadow 90ms ease; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) :is(.launch-primary, .st-primary, .btn.primary, .wb-go):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fun-deep); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .st-mic { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 0 var(--fun-deep); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .st-mic:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fun-deep); }
+/* The bottom bar: the chosen place sits in a colored pill that pops in */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .launch-dock button[aria-current] { color: var(--accent); font-weight: 600; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .launch-dock button[aria-current] > :first-child { background: var(--accent-soft); border-radius: 14px; padding: 4px 16px; margin: -4px -16px; animation: fun-pop 420ms cubic-bezier(.3, 1.6, .5, 1) both; }
+/* Settings and the Library: each icon in its own bright tile (mint, sunshine, blush, in turn) */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .sg-node:nth-of-type(3n+1) > .sg-head .sg-ic, :is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .lib-item:nth-child(3n+1) .lib-ic { background: var(--fun-1); color: var(--fun-deep); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .sg-node:nth-of-type(3n+2) > .sg-head .sg-ic, :is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .lib-item:nth-child(3n+2) .lib-ic { background: var(--fun-2); color: var(--fun-deep); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .sg-node:nth-of-type(3n) > .sg-head .sg-ic, :is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .lib-item:nth-child(3n) .lib-ic { background: var(--fun-3); color: var(--fun-deep); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) :is(.sg-head, .lib-item):active :is(.sg-ic, .lib-ic) { transform: scale(.9) rotate(-6deg); transition: transform 120ms ease; }
+/* Home: a light polka-dot paper, rounder cards, and the first card tilted a hair like a sticker */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .home-shell:not(.inner) { background-image: radial-gradient(color-mix(in srgb, var(--accent) 13%, transparent) 1.3px, transparent 1.5px); background-size: 22px 22px; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .split-panel { border-radius: 22px; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .split-panel .launch-eyebrow { display: inline-block; width: fit-content; align-self: flex-start; background: var(--fun-2); color: var(--fun-deep); padding: 2px 9px; border-radius: 999px; }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .split-panels > .split-panel:nth-child(2) .launch-eyebrow { background: var(--fun-1); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .split-panels > .split-panel:nth-child(3) .launch-eyebrow { background: var(--fun-3); }
+/* Little things: the chosen text color, and the ✦ that twinkles now and then */
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) ::selection { background: color-mix(in srgb, var(--fun-2) 80%, transparent); }
+:is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) .ai-dot { display: inline-block; animation: fun-twinkle 4s ease-in-out infinite; }
+@keyframes fun-pop { 0% { transform: scale(.6); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@keyframes fun-twinkle { 0%, 86%, 100% { transform: none; } 92% { transform: scale(1.3) rotate(18deg); } }
+@media (prefers-reduced-motion: reduce) { :is([data-look='clay'],[data-look='chatgpt']):is([data-paper='iris'],[data-paper='lagoon'],[data-paper='sunset'],[data-paper='sky']) * { animation: none !important; } }
+

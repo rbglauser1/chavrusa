@@ -109,6 +109,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                     </button>
                   ))}
                 </div>
+                {/* Dec 1: the four palettes of Guided Learning (the Lab), over the app as it is, with a few fun touches */}
+                <label style={{ marginTop: 14 }}>Playful colors</label>
+                <div className="paper-pick" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }} role="radiogroup" aria-label="Playful colors">
+                  {([['iris', 'Purple'], ['lagoon', 'Lagoon'], ['sunset', 'Sunset'], ['sky', 'Blue sky']] as const).map(([id, name]) => (
+                    <button key={id} role="radio" aria-checked={s.paper === id} className={`paper-sw paper-${id}`} onClick={() => onChange({ paper: id })}>
+                      <span className="paper-dot" aria-hidden="true" /><span>{name}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Bright and youthful: everything works the same, in brighter colors, with rounder headings, buttons you can press, colorful icons and a polka-dot Home.</div>
                 <label style={{ marginTop: 14 }}>Paper texture</label>
                 <Seg value={s.paperTex === 'ink' ? 'stone' : s.paperTex ?? 'off'} options={[['off', 'Smooth'], ['light', 'Paper'], ['stone', 'Stone']]} onPick={(v) => onChange({ paperTex: v as 'off' | 'light' | 'stone' | 'ink' })} />
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Paper is fine fibers over the color you chose. Stone is the white quartz of the Ink and stone look: very light white-grey with soft grey veins (it brings its own color).</div>

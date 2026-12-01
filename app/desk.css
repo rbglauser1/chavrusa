@@ -163,7 +163,7 @@
 /* Nov 29: 💡 Explain in the Learn with me blue: a white card with a thin blue edge (under the line), the same in the
    sheet from the bottom, and on a computer at the top of the chavrusa panel, with the line softly lit in the text. */
 :is(.sayit-explain, .sx-panel, .sx-sheet) {
-  --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #e8eef7; --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
+  --accent: var(--fun-a, #2F5F9E); --accent-ink: #ffffff; --accent-soft: var(--fun-soft, #e8eef7); --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
 }
 [data-paper='night'] :is(.sayit-explain, .sx-panel, .sx-sheet) {
   --accent: #7fa6dc; --accent-ink: #0f1622; --accent-soft: #1c2738; --ink: #e8ecf3; --soft: #a3acbb; --rule: #2c3442; --surface: #151b24;
@@ -183,7 +183,7 @@
 .sx-head button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
 .sx-panel .sayit-box.sayit-explain { margin: 8px 0 10px; }
 /* The line being explained (in the panel or from the bottom), softly lit. */
-.line.sx-lit, [data-line].sx-lit { background: color-mix(in srgb, #2F5F9E 9%, transparent); border-radius: 12px; }
+.line.sx-lit, [data-line].sx-lit { background: color-mix(in srgb, var(--fun-a, #2F5F9E) 9%, transparent); border-radius: 12px; }
 [data-paper='night'] :is(.line.sx-lit, [data-line].sx-lit) { background: color-mix(in srgb, #7fa6dc 14%, transparent); }
 @keyframes sx-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sayit-box.sayit-explain { animation: none; } }
@@ -217,7 +217,7 @@
 /* Nov 29: no more terracotta in the Claude and ChatGPT looks: what was terracotta (Continue, Home's small heading, the
    ✦ by Chavrusa, the Focus box, the goal chip, the progress line, the step notes, the chosen pills) is the Learn with me
    blue. The Light blue and Light green backgrounds keep their own blue and green. */
-:is([data-look='clay'],[data-look='chatgpt']) { --tc: #2F5F9E; --tc-ink: #2F5F9E; --tc-night: #7fa6dc; }
+:is([data-look='clay'],[data-look='chatgpt']) { --tc: var(--fun-a, #2F5F9E); --tc-ink: var(--fun-a, #2F5F9E); --tc-night: #7fa6dc; }
 :is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] { --tc: #7fa6dc; --tc-ink: #7fa6dc; }
 [data-look='clay'] .split-home .launch-eyebrow { color: var(--tc-ink); }
 [data-look='clay'][data-paper='night'] .split-home .launch-eyebrow { color: var(--tc-night); }
@@ -234,11 +234,11 @@
 /* Nov 29: a calmer Continue: a pale blue button with blue words and a thin blue edge (not a solid block of color),
    a little shorter, and on the phone no longer the full width of the card. */
 html[data-look='clay'] .split-home .split-panel .launch-primary {
-  background: #E8EEF7; color: #2F5F9E; border: 1px solid #C9D6EA; box-shadow: none;
+  background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); border: 1px solid var(--fun-line, #C9D6EA); box-shadow: none;
   min-height: 44px; padding: 10px 22px; font-weight: 600;
 }
-html[data-look='clay'] .split-home .split-panel .launch-primary:hover { background: #DCE6F3; }
-html[data-look='clay'] .split-home .split-panel .launch-primary:active { background: #CFDCEF; }
+html[data-look='clay'] .split-home .split-panel .launch-primary:hover { background: var(--fun-line, #DCE6F3); }
+html[data-look='clay'] .split-home .split-panel .launch-primary:active { background: var(--fun-line, #CFDCEF); }
 html[data-look='clay'][data-paper='night'] .split-home .split-panel .launch-primary { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
 html[data-look='clay']:is([data-paper='blue'],[data-paper='green']) .split-home .split-panel .launch-primary { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, var(--rule)); }
 @media (max-width: 699px) {
@@ -269,7 +269,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 
 /* Nov 30: everything that opens from the ✦ in the same Learn with me blue as Explain: the menu's chosen chip pale blue
    with blue words, every box a white card with a thin blue edge, the dividers inside it plain hairlines. */
-.sayit { --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #e8eef7; }
+.sayit { --accent: var(--fun-a, #2F5F9E); --accent-ink: #ffffff; --accent-soft: var(--fun-soft, #e8eef7); }
 [data-paper='night'] .sayit { --accent: #7fa6dc; --accent-ink: #0f1622; --accent-soft: #1c2738; }
 .sayit-box.sayit-more {
   --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
@@ -285,7 +285,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 }
 /* …and the boxes the ✦ opens on the line itself (Where it goes, By heart, Elsewhere, the Halacha trail…). */
 .comm.line-x {
-  --accent: #2F5F9E; --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
+  --accent: var(--fun-a, #2F5F9E); --ink: #1d2433; --soft: #5a6274; --rule: #e1e4ea; --surface: #ffffff;
   background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
   border-radius: 14px; box-shadow: 0 6px 18px -12px rgba(20, 30, 50, .35); animation: sx-in .2s ease-out both;
 }
@@ -305,14 +305,14 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 /* Nov 30: a step he named himself: his name first (blue, a little larger), the AI's heading small and grey under it,
    and a quiet ✎ Name it / Rename. */
 .move.mv-named { position: relative; }
-.mv-mine { font: 600 1.02em var(--f-body); color: #2F5F9E; margin-bottom: 3px; }
+.mv-mine { font: 600 1.02em var(--f-body); color: var(--fun-a, #2F5F9E); margin-bottom: 3px; }
 [data-paper='night'] .mv-mine { color: #a9c4ea; }
 .move.mine .mv-ai { font-size: .82em; opacity: .7; }
-.mv-name-btn { display: inline-block; margin-top: 6px; padding: 3px 10px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, transparent); border-radius: 999px; background: transparent; color: #2F5F9E; font: 500 12.5px var(--f-ui); cursor: pointer; }
+.mv-name-btn { display: inline-block; margin-top: 6px; padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 30%, transparent); border-radius: 999px; background: transparent; color: var(--fun-a, #2F5F9E); font: 500 12.5px var(--f-ui); cursor: pointer; }
 [data-paper='night'] .mv-name-btn { color: #a9c4ea; border-color: #34465f; }
 .mv-name-edit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.mv-name-edit input { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, #2F5F9E 40%, #e1e4ea); border-radius: 12px; background: var(--surface, #fff); color: var(--ink); font: 15px var(--f-body); }
-.mv-name-edit button { padding: 7px 14px; border: 0; border-radius: 999px; background: #E8EEF7; color: #2F5F9E; font: 600 13px var(--f-ui); cursor: pointer; }
+.mv-name-edit input { flex: 1 1 200px; min-width: 0; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 40%, #e1e4ea); border-radius: 12px; background: var(--surface, #fff); color: var(--ink); font: 15px var(--f-body); }
+.mv-name-edit button { padding: 7px 14px; border: 0; border-radius: 999px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); font: 600 13px var(--f-ui); cursor: pointer; }
 .mv-name-edit button.ghost { background: transparent; color: var(--soft); }
 
 /* Nov 30: 🔁 Catch me up, from the bottom in the Learn with me blue. */
@@ -326,7 +326,7 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 .cu-body .cu-ask { padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .cu-mine { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
 .cu-mine li span { display: inline-block; min-width: 52px; color: var(--soft); font: 12px var(--f-ui); }
-.cu-go { display: block; width: 100%; margin: 18px 0 8px; padding: 12px 18px; border: 1px solid #C9D6EA; border-radius: 14px; background: #E8EEF7; color: #2F5F9E; font: 600 15px var(--f-ui); cursor: pointer; }
+.cu-go { display: block; width: 100%; margin: 18px 0 8px; padding: 12px 18px; border: 1px solid var(--fun-line, #C9D6EA); border-radius: 14px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); font: 600 15px var(--f-ui); cursor: pointer; }
 [data-paper='night'] .cu-go { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
 .cu-wait, .cu-err { margin: 18px 0; color: var(--soft); font: 15px var(--f-ui); }
 .cu-err { color: #b3261e; }
@@ -335,14 +335,14 @@ html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg butto
 .cu-easy { font-family: var(--f-ui); }
 .cue-one { margin: 12px 0 4px; font: 600 18px/1.45 var(--f-body); color: var(--ink); }
 .cue-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: cue; }
-.cue-card { --k: #2F5F9E; --kb: #EEF3FA; position: relative; display: grid; gap: 4px; padding: 12px 14px 12px 46px; border-radius: 16px; background: var(--kb); border: 1px solid color-mix(in srgb, var(--k) 22%, transparent); counter-increment: cue; }
+.cue-card { --k: var(--fun-a, #2F5F9E); --kb: var(--fun-soft2, #EEF3FA); position: relative; display: grid; gap: 4px; padding: 12px 14px 12px 46px; border-radius: 16px; background: var(--kb); border: 1px solid color-mix(in srgb, var(--k) 22%, transparent); counter-increment: cue; }
 .cue-card::before { content: counter(cue); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--k); color: #fff; font: 700 13px var(--f-ui); }
 .cue-tag { font: 600 12px var(--f-ui); letter-spacing: .02em; color: var(--k); }
 .cue-tag b { font-weight: 700; }
 .cue-text { font: 16.5px/1.45 var(--f-body); color: #1d2433; }
 .cue-card.k-teaches { --k: #6b5bd6; --kb: #F2F0FD; }
 .cue-card.k-question { --k: #d9822b; --kb: #FFF4E8; }
-.cue-card.k-answer { --k: #2F5F9E; --kb: #EEF3FA; }
+.cue-card.k-answer { --k: var(--fun-a, #2F5F9E); --kb: var(--fun-soft2, #EEF3FA); }
 .cue-card.k-proof { --k: #2e8b57; --kb: #ECF7F0; }
 .cue-card.k-pushback { --k: #c0453a; --kb: #FCEEEC; }
 .cue-card.k-rule { --k: #8a6d1f; --kb: #FBF5E4; }
@@ -375,8 +375,8 @@ html[data-fh-one] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on { o
    not the whole line. */
 html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] { background: none; box-shadow: none; animation: none; }
 html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on {
-  border-radius: 14px; background: color-mix(in srgb, var(--tc, #2F5F9E) 9%, transparent);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tc, #2F5F9E) 9%, transparent); animation: fh-glow 3.6s ease-in-out infinite;
+  border-radius: 14px; background: color-mix(in srgb, var(--tc, var(--fun-a, #2F5F9E)) 9%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tc, var(--fun-a, #2F5F9E)) 9%, transparent); animation: fh-glow 3.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { html[data-fh-glow] .sefer-flow .line.fh-cur[data-fh-pieces] .il-pair.fh-pc-on { animation: none; } }
 
@@ -487,8 +487,8 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
    at the top of Settings and in the ⋯ menu, Your learning folded at the top of Recents. */
 .launch-header .launch-call { margin-left: auto; margin-right: 6px; }
 .launch-header .launch-call + .launch-icon { margin-left: 0; }
-.launch-header .launch-call.on { color: #2F5F9E; }
-.sg-guide { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 1px solid color-mix(in srgb, #2F5F9E 25%, var(--rule)); border-radius: 16px; background: var(--surface, #fff); color: var(--ink); font: 600 16px var(--f-ui); text-align: left; cursor: pointer; }
+.launch-header .launch-call.on { color: var(--fun-a, #2F5F9E); }
+.sg-guide { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 25%, var(--rule)); border-radius: 16px; background: var(--surface, #fff); color: var(--ink); font: 600 16px var(--f-ui); text-align: left; cursor: pointer; }
 .sg-guide > span:first-child { grid-row: 1 / span 2; font-size: 22px; }
 .sg-guide small { grid-column: 2; font: 400 13px var(--f-ui); color: var(--soft); }
 .sg-guide .sg-guide-go { grid-column: 3; grid-row: 1 / span 2; color: var(--soft); font-size: 22px; }
@@ -504,7 +504,7 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 
 /* Nov 30: a symbol beside each section of Settings: a thin blue line icon on a pale blue tile, like the iPhone's own
    Settings. */
-.sg-head .sg-ic, .sg-guide .sg-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 12px; border-radius: 10px; background: #E8EEF7; color: #2F5F9E; }
+.sg-head .sg-ic, .sg-guide .sg-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 12px; border-radius: 10px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); }
 [data-paper='night'] :is(.sg-head, .sg-guide) .sg-ic { background: #1c2738; color: #a9c4ea; }
 .sg-node > .sg-head { display: flex; align-items: center; }
 .sg-2 > .sg-head .sg-ic { width: 30px; height: 30px; border-radius: 9px; }
@@ -558,7 +558,7 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 :is([data-look='clay'], [data-look='chatgpt']) .sg-root .sg-1:not(.open) > .sg-head { min-height: 62px; height: 62px; }
 
 /* Nov 30: the Library's shelves each have a symbol on a pale-blue tile (components/LibIcons), like Settings */
-.lib-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #E8EEF7; color: #2F5F9E; }
+.lib-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); }
 [data-paper='night'] .lib-ic { background: #1c2738; color: #a9c4ea; }
 .lib-item:has(> .lib-ic) { gap: 12px; }
 :is([data-look='clay'], [data-look='chatgpt']) .lib-item:has(> .lib-ic) { padding-left: 14px; }
@@ -578,27 +578,27 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sg-pagecard > .field:not([data-oc]):not([data-ocwrap]) { border: 1px solid var(--rule); border-radius: 16px; background: var(--surface, #fff); padding: 14px; margin: 0 0 10px; }
 .sg-pagecard > .field[data-ocwrap] { margin: 0; padding: 0; border: 0; background: none; }
 .sg-pagecard [data-oc] { position: relative; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface, #fff); padding: 12px 14px 14px; margin: 0 0 10px !important; }
-.sg-pagecard [data-oc]::before { content: ''; position: absolute; left: 14px; top: 12px; width: 34px; height: 34px; border-radius: 10px; background: #E8EEF7; }
-.sg-pagecard [data-oc]::after { content: ''; position: absolute; left: 21px; top: 19px; width: 20px; height: 20px; background: #2F5F9E; -webkit-mask: var(--oi) center / contain no-repeat; mask: var(--oi) center / contain no-repeat; pointer-events: none; }
+.sg-pagecard [data-oc]::before { content: ''; position: absolute; left: 14px; top: 12px; width: 34px; height: 34px; border-radius: 10px; background: var(--fun-soft, #E8EEF7); }
+.sg-pagecard [data-oc]::after { content: ''; position: absolute; left: 21px; top: 19px; width: 20px; height: 20px; background: var(--fun-a, #2F5F9E); -webkit-mask: var(--oi) center / contain no-repeat; mask: var(--oi) center / contain no-repeat; pointer-events: none; }
 [data-paper='night'] .sg-pagecard [data-oc]::before { background: #1c2738; }
 [data-paper='night'] .sg-pagecard [data-oc]::after { background: #a9c4ea; }
 .sg-pagecard [data-oc] > label:first-child { display: flex; align-items: center; min-height: 34px; margin: 0 0 10px; padding: 0 28px 0 46px; color: var(--ink); font: 500 15.5px/1.3 var(--f-ui); }
 .sg-pagecard [data-oc][data-ochas] > label:first-child { cursor: pointer; }
-.sg-pagecard [data-oc][data-ochas] > label:first-child::after { content: 'i'; position: absolute; right: 14px; top: 19px; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid color-mix(in srgb, #2F5F9E 55%, transparent); color: #2F5F9E; font: italic 600 11px/16px Georgia, serif; text-align: center; }
-.sg-pagecard [data-oc][data-open] > label:first-child::after { background: #2F5F9E; color: #fff; }
+.sg-pagecard [data-oc][data-ochas] > label:first-child::after { content: 'i'; position: absolute; right: 14px; top: 19px; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 55%, transparent); color: var(--fun-a, #2F5F9E); font: italic 600 11px/16px Georgia, serif; text-align: center; }
+.sg-pagecard [data-oc][data-open] > label:first-child::after { background: var(--fun-a, #2F5F9E); color: #fff; }
 .sg-pagecard [data-oc]:not([data-open]) > .muted { display: none !important; }
 .sg-pagecard [data-oc][data-open] > .muted { margin-top: 8px !important; }
 
 /* Nov 30: the cream, warm cream and white backgrounds no longer bring their own accent (brown, or black): the back
    arrow, Aa, ⋯, the amud heading and its line, the eyebrows and the rest stay the app's blue on every one of them */
 :is([data-look='clay'], [data-look='chatgpt']):is([data-paper='cream'], [data-paper='creamy'], [data-paper='white']) {
-  --accent: #2F5F9E; --accent-ink: #ffffff; --accent-soft: #E8EEF7; --pe: #2F5F9E;
+  --accent: var(--fun-a, #2F5F9E); --accent-ink: #ffffff; --accent-soft: var(--fun-soft, #E8EEF7); --pe: var(--fun-a, #2F5F9E);
 }
 
 /* Nov 30: 🔊 Read it to me (Sugya chart, Sugya map, Catch me up) */
 .readout { margin: 4px 0 12px; }
-.readout-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 35%, var(--rule)); background: #E8EEF7; color: #2F5F9E; font: 600 14px var(--f-ui); cursor: pointer; }
-.readout-btn.on { background: #2F5F9E; color: #fff; border-color: #2F5F9E; }
+.readout-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 35%, var(--rule)); background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); font: 600 14px var(--f-ui); cursor: pointer; }
+.readout-btn.on { background: var(--fun-a, #2F5F9E); color: #fff; border-color: var(--fun-a, #2F5F9E); }
 .readout-err { margin: 6px 2px 0; font: 13px/1.4 var(--f-ui); color: #b3261e; }
 [data-paper='night'] .readout-btn:not(.on) { background: #1c2738; color: #a9c4ea; }
 /* the steps on the page before, at the top of a chart */
@@ -608,15 +608,15 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 /* Nov 30: every ✦ result box (Meforshim, Halacha, Where it goes…) has its own × to close it (what it said is kept: tap
    the same button in the ✦ menu and it's back at once) */
 .sayit-ex { position: relative; }
-.sayit-ex-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface, #fff); color: #2F5F9E; font: 400 20px/1 var(--f-ui); cursor: pointer; z-index: 1; }
+.sayit-ex-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface, #fff); color: var(--fun-a, #2F5F9E); font: 400 20px/1 var(--f-ui); cursor: pointer; z-index: 1; }
 .sayit-ex > .sayit-ex-label { padding-right: 38px; }
 
 /* Nov 30: Rashi, Tosafos and every meforesh, more inviting: each has its own color (Rashi blue, Tosafos maroon, the
    others bronze). The buttons carry the Hebrew name beside the English; open, the meforesh is a card with its Hebrew
    name large on a tinted band, the dibbur hamaschil set off in its color, and each piece on its own. */
-:is([data-look='clay'], [data-look='chatgpt']) { --mf-rashi: #2F5F9E; --mf-tosafos: #8E3B46; --mf-other: #8A6A2F; }
+:is([data-look='clay'], [data-look='chatgpt']) { --mf-rashi: var(--fun-a, #2F5F9E); --mf-tosafos: #8E3B46; --mf-other: #8A6A2F; }
 [data-paper='night'] { --mf-rashi: #7fa6dc; --mf-tosafos: #d98c96; --mf-other: #d2b57a; }
-:is(.comm-btn, .comm)[data-who='rashi'] { --mf: var(--mf-rashi, #2F5F9E); }
+:is(.comm-btn, .comm)[data-who='rashi'] { --mf: var(--mf-rashi, var(--fun-a, #2F5F9E)); }
 :is(.comm-btn, .comm)[data-who='tosafos'] { --mf: var(--mf-tosafos, #8E3B46); }
 :is(.comm-btn, .comm)[data-who='other'] { --mf: var(--mf-other, #8A6A2F); }
 
@@ -648,38 +648,38 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .tt-flow { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 10px 2px 6px; }
 .tt-flow-row { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 16px; animation: tt-flow-in .35s ease both; }
 .tt-flow-he { flex: 0 1 auto; max-width: 58%; font: 600 clamp(24px, 6.4vw, 32px)/1.35 var(--f-he); color: var(--ink); text-align: right; }
-.tt-flow-tr { flex: 1 1 0; min-width: 0; font: 400 clamp(17px, 4.6vw, 21px)/1.35 var(--f-body); color: #2F5F9E; text-align: left; opacity: 0; transform: translateX(-6px); transition: opacity .35s ease, transform .35s ease; }
+.tt-flow-tr { flex: 1 1 0; min-width: 0; font: 400 clamp(17px, 4.6vw, 21px)/1.35 var(--f-body); color: var(--fun-a, #2F5F9E); text-align: left; opacity: 0; transform: translateX(-6px); transition: opacity .35s ease, transform .35s ease; }
 .tt-flow-tr.on { opacity: 1; transform: none; }
-.tt-flow-row:last-child .tt-flow-he { color: #2F5F9E; }
+.tt-flow-row:last-child .tt-flow-he { color: var(--fun-a, #2F5F9E); }
 [data-paper='night'] .tt-flow-tr, [data-paper='night'] .tt-flow-row:last-child .tt-flow-he { color: #a9c4ea; }
 @keyframes tt-flow-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* Nov 30: the "getting the steps / pshat ready" notice: one small solid pill at the bottom, above the buttons */
 .move-toast { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 78px) + env(safe-area-inset-bottom, 0px) + 74px); display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 40px); padding: 8px 14px; border-radius: 999px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .3); font: 500 13px/1.3 var(--f-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: move-toast-in .25s ease both; }
 .move-toast.bad { white-space: normal; }
-.move-toast-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #E8EEF7; border-top-color: #2F5F9E; animation: move-toast-spin .8s linear infinite; }
+.move-toast-spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--fun-soft, #E8EEF7); border-top-color: var(--fun-a, #2F5F9E); animation: move-toast-spin .8s linear infinite; }
 @keyframes move-toast-spin { to { transform: rotate(360deg); } }
 @keyframes move-toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (min-width: 1050px) { .move-toast { bottom: 28px; left: calc(50% + var(--rail, 0px) / 2); } }
 
 /* Nov 30: Steps and Pshat on "Tap to show": nothing is made until asked; two small buttons at the top of the amud */
 .ai-ask-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; padding: 0 2px; }
-.ai-ask-bar button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, var(--rule)); background: var(--surface, #fff); color: #2F5F9E; font: 600 12.5px var(--f-ui); cursor: pointer; }
+.ai-ask-bar button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 30%, var(--rule)); background: var(--surface, #fff); color: var(--fun-a, #2F5F9E); font: 600 12.5px var(--f-ui); cursor: pointer; }
 .ai-ask-bar button span { font-size: 12px; }
 [data-paper='night'] .ai-ask-bar button { color: #a9c4ea; }
 
 /* Nov 30: ✦ Explain on each step of a meforesh (Tosafos…), and asking about it after */
-.step-x-btn { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, #2F5F9E 30%, var(--rule)); background: var(--surface, #fff); color: #2F5F9E; font: 600 12px var(--f-ui); cursor: pointer; }
-.step-x-btn.on { background: #E8EEF7; }
-.step-x { margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #2F5F9E 6%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #2F5F9E 18%, var(--rule)); font: 400 15px/1.55 var(--f-body); color: var(--ink); }
+.step-x-btn { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 30%, var(--rule)); background: var(--surface, #fff); color: var(--fun-a, #2F5F9E); font: 600 12px var(--f-ui); cursor: pointer; }
+.step-x-btn.on { background: var(--fun-soft, #E8EEF7); }
+.step-x { margin: 8px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--fun-a, #2F5F9E) 6%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 18%, var(--rule)); font: 400 15px/1.55 var(--f-body); color: var(--ink); }
 .step-x p { margin: 0 0 8px; }
 .step-x-wait, .step-x-err { color: var(--soft); font: 13px var(--f-ui); }
-.step-x-qa { margin: 8px 0; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, #2F5F9E 20%, transparent); }
-.step-x-q { font-weight: 600; color: #2F5F9E; margin-bottom: 4px !important; }
+.step-x-qa { margin: 8px 0; padding-top: 8px; border-top: 1px dashed color-mix(in srgb, var(--fun-a, #2F5F9E) 20%, transparent); }
+.step-x-q { font-weight: 600; color: var(--fun-a, #2F5F9E); margin-bottom: 4px !important; }
 .step-x-a.bad { color: var(--soft); }
 .step-x-ask { display: flex; gap: 6px; margin: 6px 0 8px; }
 .step-x-ask input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface, #fff); font: 15px var(--f-ui); color: var(--ink); }
-.step-x-ask button { padding: 8px 14px; border-radius: 999px; border: 0; background: #2F5F9E; color: #fff; font: 600 13px var(--f-ui); }
+.step-x-ask button { padding: 8px 14px; border-radius: 999px; border: 0; background: var(--fun-a, #2F5F9E); color: #fff; font: 600 13px var(--f-ui); }
 .step-x-ask button:disabled { opacity: .45; }
 [data-paper='night'] :is(.step-x-btn, .step-x-q) { color: #a9c4ea; }
 
@@ -766,18 +766,18 @@ html[data-thinkfirst='off'] .tf-btn { display: none !important; }
 .wb-overlay.wb-leaving { animation: wb-fade-out 220ms ease both; }
 .wb-card { position: relative; width: 100%; max-width: 380px; background: #fff; border-radius: 24px; padding: 0 0 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(18, 34, 60, 0.28); animation: wb-in 360ms cubic-bezier(.2, .9, .3, 1.15) both; color: #1F2937; }
 .wb-leaving .wb-card { animation: wb-out 220ms ease both; }
-.wb-top { display: flex; align-items: center; gap: 8px; padding: 16px 48px 14px 20px; background: #2F5F9E; color: #fff; font-size: 15px; font-weight: 600; }
+.wb-top { display: flex; align-items: center; gap: 8px; padding: 16px 48px 14px 20px; background: var(--fun-a, #2F5F9E); color: #fff; font-size: 15px; font-weight: 600; }
 .wb-place { margin-left: auto; font-weight: 500; font-size: 13px; background: rgba(255, 255, 255, 0.18); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
 .wb-spark { display: inline-block; font-size: 17px; animation: wb-twinkle 2.4s ease-in-out infinite; }
 .wb-x { position: absolute; top: 9px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
-.wb-title { margin: 18px 20px 6px; font-family: 'Source Serif 4', Georgia, serif; font-size: 25px; line-height: 1.22; font-weight: 600; color: #1E3F6E; }
+.wb-title { margin: 18px 20px 6px; font-family: 'Source Serif 4', Georgia, serif; font-size: 25px; line-height: 1.22; font-weight: 600; color: var(--fun-deep, #1E3F6E); }
 .wb-where { margin: 0 20px 14px; font-size: 15.5px; line-height: 1.5; color: #4B5563; }
-.wb-q { margin: 0 16px 16px; padding: 14px 16px; border-radius: 16px; background: #EEF3FA; border: 1px solid #D5E1F1; }
-.wb-q-head { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #2F5F9E; margin-bottom: 6px; }
+.wb-q { margin: 0 16px 16px; padding: 14px 16px; border-radius: 16px; background: var(--fun-soft2, #EEF3FA); border: 1px solid var(--fun-line, #D5E1F1); }
+.wb-q-head { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--fun-a, #2F5F9E); margin-bottom: 6px; }
 .wb-q-text { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 600; color: #1F2937; }
-.wb-hint-btn { margin-top: 10px; border: 0; background: none; padding: 0; color: #2F5F9E; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wb-hint-btn { margin-top: 10px; border: 0; background: none; padding: 0; color: var(--fun-a, #2F5F9E); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wb-hint { margin: 10px 0 0; font-size: 14.5px; line-height: 1.45; color: #4B5563; font-style: italic; animation: wb-fade 260ms ease both; }
-.wb-go { display: block; width: calc(100% - 32px); margin: 0 16px; padding: 13px; border: 0; border-radius: 14px; background: #2F5F9E; color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; }
+.wb-go { display: block; width: calc(100% - 32px); margin: 0 16px; padding: 13px; border: 0; border-radius: 14px; background: var(--fun-a, #2F5F9E); color: #fff; font-size: 16.5px; font-weight: 600; cursor: pointer; }
 .wb-go:active { transform: scale(.98); }
 @keyframes wb-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wb-fade-out { from { opacity: 1; } to { opacity: 0; } }
