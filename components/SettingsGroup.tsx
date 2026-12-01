@@ -1,5 +1,6 @@
 'use client';
 import { SettingIcon } from './SettingsIcons';
+import { useOptionCards } from './OptionCards';
 // Settings as pages you step into, the way the iPhone's own Settings works (Nov 17; the learner found groups opening
 // inside groups hard to follow):
 // - The main page lists only the top groups, each a row with its symbol, its name and a › (Nov 30: what it's set to
@@ -78,8 +79,15 @@ export function Group({ id, title, hint, flat, children }: { id: string; title: 
   // The page you're on: everything in it.
   if (path.length === depth + 1) {
     // Nov 30: the rows show only their symbol and name; what a group is set to shows here, once it's opened
-    return <NavCtx.Provider value={inner}><div className="sg-node sg-pagecard">{hint && <p className="sg-pagehint">{hint}</p>}{children}</div></NavCtx.Provider>;
+    return <NavCtx.Provider value={inner}><PageCard hint={hint} body={children} /></NavCtx.Provider>;
   }
   // On the way to a deeper page: only the group that leads there shows.
   return <NavCtx.Provider value={inner}><div className="sg-node sg-pass">{children}</div></NavCtx.Provider>;
+}
+
+// Nov 30: the page you're on; each option in it shows as its own card with a symbol (components/OptionCards)
+function PageCard({ hint, body }: { hint?: string; body?: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useOptionCards(ref);
+  return <div ref={ref} className="sg-node sg-pagecard">{hint && <p className="sg-pagehint">{hint}</p>}{body}</div>;
 }
