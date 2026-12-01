@@ -604,3 +604,9 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 /* the steps on the page before, at the top of a chart */
 .sch-began .sch-line { white-space: nowrap; }
 .smap-began { margin: 0 0 12px; }
+
+/* Nov 30: every ✦ result box (Meforshim, Halacha, Where it goes…) has its own × to close it (what it said is kept: tap
+   the same button in the ✦ menu and it's back at once) */
+.sayit-ex { position: relative; }
+.sayit-ex-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface, #fff); color: #2F5F9E; font: 400 20px/1 var(--f-ui); cursor: pointer; z-index: 1; }
+.sayit-ex > .sayit-ex-label { padding-right: 38px; }

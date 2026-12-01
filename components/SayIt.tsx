@@ -304,7 +304,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           {exOrder.map((k) => {
             const e = ex[k] ?? {};
             if (k === 'compare' && !e.text && !e.err) return (
-              <span key={k} className="sayit-ex">
+              <span key={k} className="sayit-ex"><button type="button" className="sayit-ex-x" onClick={() => setExOrder((o) => o.filter((x) => x !== k))} aria-label="Close">×</button>
                 <span className="sayit-ex-label">My reading vs Rashi</span>
                 <form className="sayit-ask sayit-mine" onSubmit={(ev) => { ev.preventDefault(); compareNow(); }}>
                   <textarea value={e.draft ?? ''} onChange={(ev) => setEx((x) => ({ ...x, compare: { ...x.compare, draft: ev.target.value } }))} placeholder="How do you read this line? Work it out yourself, then compare with Rashi." rows={3} dir="auto" disabled={e.wait} />
@@ -318,7 +318,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
             const kq = cut >= 0 ? e.text!.slice(0, cut).trim() : null;
             const ka = cut >= 0 ? e.text!.slice(cut).replace(/^\s*ANSWER:\s*/i, '').trim() : null;
             if (kq) return (
-              <span key={k} className="sayit-ex">
+              <span key={k} className="sayit-ex"><button type="button" className="sayit-ex-x" onClick={() => setExOrder((o) => o.filter((x) => x !== k))} aria-label="Close">×</button>
                 <span className="sayit-ex-label">Sharp kashya</span>
                 <span className={`sayit-ex-text ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{kq}</span>
                 {e.shown
@@ -327,7 +327,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
               </span>
             );
             return (
-              <span key={k} className="sayit-ex">
+              <span key={k} className="sayit-ex"><button type="button" className="sayit-ex-x" onClick={() => setExOrder((o) => o.filter((x) => x !== k))} aria-label="Close">×</button>
                 <span className="sayit-ex-label">{DEEPER.find((d) => d[0] === k)?.[1]}</span>
                 <span className={`sayit-ex-text ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{e.text
                   ? (k === 'rashitos' ? e.text.split('\n').filter((l) => l.trim()).map((l, i) => { const mm = l.match(/^([^:]{2,30}):\s*(.*)$/); return <span key={i} className="sayit-rt">{mm ? <><b>{mm[1]}</b>{mm[2]}</> : l}</span>; }) : e.text)
