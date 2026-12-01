@@ -364,12 +364,12 @@ export const FONTS_EN: { id: string; name: string; stack: string; italic?: boole
 ];
 export const FONTS_HE: { id: string; name: string; stack: string; heavy?: boolean }[] = [
   { id: '', name: "The look's own", stack: '' },
-  { id: 'frank', name: 'Frank Ruhl (classic sefer)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif" },
+  { id: 'frank', name: 'Frank Ruhl (classic)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif" },
   { id: 'david', name: 'David', stack: "'David Libre', 'Frank Ruhl Libre', serif" },
-  { id: 'frankblack', name: 'Frank Ruhl Black (heavy, like a siddur app)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif", heavy: true }, // Nov 26
-  { id: 'taamey', name: 'Taamey Frank (like a siddur)', stack: "'Taamey Frank CLM', 'Frank Ruhl Libre', serif" },
-  { id: 'times', name: 'Times New Roman (as Explain first showed)', stack: "'Times New Roman', Times, serif" },
-  { id: 'notoserif', name: 'Noto Serif Hebrew (square, matches Source Serif)', stack: "'Noto Serif Hebrew', 'Frank Ruhl Libre', serif" },
+  { id: 'frankblack', name: 'Frank Ruhl Black (heavy)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif", heavy: true }, // Nov 26
+  { id: 'taamey', name: 'Taamey Frank (siddur style)', stack: "'Taamey Frank CLM', 'Frank Ruhl Libre', serif" },
+  { id: 'times', name: 'Times New Roman', stack: "'Times New Roman', Times, serif" },
+  { id: 'notoserif', name: 'Noto Serif Hebrew (square)', stack: "'Noto Serif Hebrew', 'Frank Ruhl Libre', serif" },
   { id: 'bellefair', name: 'Bellefair (elegant)', stack: "'Bellefair', 'Frank Ruhl Libre', serif" },
   { id: 'heebo', name: 'Heebo (modern sans)', stack: "'Heebo', 'Assistant', sans-serif" },
   { id: 'assistant', name: 'Assistant (soft sans)', stack: "'Assistant', sans-serif" },
