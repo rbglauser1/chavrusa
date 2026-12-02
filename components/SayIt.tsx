@@ -359,7 +359,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
                 {!!e.sources?.length && <span className="sayit-ex-src">From: {e.sources.join(' · ')}</span>}
                 {talkBtn(DEEPER.find((d) => d[0] === k)?.[1] ?? 'This', e.text)}
                 {/* Dec 2: clearer wording, and only once the kashya is in (not under the loading dots) */}
-                {k === 'kashya' && !!e.text && !exOrder.includes('challenge') && <button type="button" className="sayit-inner" onClick={() => deeper('challenge')}>＋ Give me a harder one</button>}
+                {k === 'kashya' && !!e.text && !exOrder.includes('challenge') && <button type="button" className="sayit-inner" onClick={() => deeper('challenge')}>＋ A sharper kashya of my own</button>}
                 {k === 'meforshim' && !exOrder.includes('rashitos') && <button type="button" className="sayit-inner" onClick={() => deeper('rashitos')}>＋ Rashi and Tosafos side by side</button>}
               </span>
             );
