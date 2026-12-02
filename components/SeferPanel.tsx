@@ -560,6 +560,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return true;
   };
   function onBodyScroll() {
+    lastScrollAt.current = Date.now(); // Dec 2: a touch while the page is still moving only stops it (see toggleLine)
     const el = sc();
     if (!el) return;
     const goingUp = el.scrollTop < lastTop.current - 1;
@@ -692,6 +693,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return () => window.removeEventListener('scroll', f);
   }, [docScroll]);
   function onTouchStart(e: React.TouchEvent) {
+    stopTouch.current = Date.now() - lastScrollAt.current < 150 ? Date.now() : 0; // the page was gliding: this touch stops it
     const el = sc();
     if (!el) return;
     touch.current = { y: e.touches[0].clientY, top: atTop(el), bottom: atBottom(el) };
@@ -1013,7 +1015,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Nov 30: in a line shown sentence by sentence, a tap on another sentence of the open line moves to it (and the glow
   // with it) instead of closing the line's buttons; a tap on the same sentence closes them, as before.
   const lastPiece = useRef<{ i: number; k: number } | null>(null);
+  const lastScrollAt = useRef(0), stopTouch = useRef(0);
   function toggleLine(i: number, k?: number, at?: HTMLElement | null) {
+    // Dec 2: a touch that only stops the page gliding isn't a tap on a line (it opened that line's buttons, folded the
+    // last ones away and held the page: a blank flash and a small jump, a few times an amud).
+    if (stopTouch.current && Date.now() - stopTouch.current < 1500) { stopTouch.current = 0; return; }
     if (at !== undefined) holdTap(i, k ?? -1, at);
     if (k != null && k >= 0) {
       const lp = lastPiece.current;
