@@ -48,10 +48,11 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
     <div ref={box} className="ql" role="dialog" aria-label="Reading options">
       <button className={`ql-sefaria ${isSefariaLook(s) ? 'on' : ''}`} onClick={() => onSet(sefariaLook(s))}>{isSefariaLook(s) ? '✓ Sefaria look' : 'Make it look like Sefaria'}<small>Taamey Frank · Garamond 18 · bold translation</small></button>
       <Row label="Show" value={en ? 'both' : 'he'} options={[['both', 'Hebrew + English'], ['he', 'Hebrew only']]} onPick={(v) => onSet({ seferEnglish: v === 'both' })} />
-      {/* Dec 1: one choice for both: the meforshim and the ✦ AI buttons under every line, or only on the line he taps
+      {/* Dec 1: one choice for both: the meforshim and the ✦ AI help (its four headings, Understand, Challenge, Sources,
+          Practice, shown without the ✦) under every line, or only on the line he taps, behind the ✦
           (Off for the AI buttons stays in All settings → Learning style) */}
-      <Row label="Meforshim and ✦ AI buttons" value={s.autoComms && (s.lineAi ?? 'all') === 'all' ? 'all' : !s.autoComms && s.lineAi === 'tap' ? 'tap' : ('' as 'all')}
-        options={[['all', 'Always shown'], ['tap', 'When I tap a line']]} onPick={(v) => onSet(v === 'all' ? { autoComms: true, lineAi: 'all' } : { autoComms: false, lineAi: 'tap' })} />
+      <Row label="Meforshim and ✦ AI buttons" value={s.autoComms && (s.lineAi ?? 'all') === 'all' && s.sayMenu === 'open' ? 'all' : !s.autoComms && s.lineAi === 'tap' && s.sayMenu !== 'open' ? 'tap' : ('' as 'all')}
+        options={[['all', 'Always shown'], ['tap', 'When I tap a line']]} onPick={(v) => onSet(v === 'all' ? { autoComms: true, lineAi: 'all', sayMenu: 'open' } : { autoComms: false, lineAi: 'tap', sayMenu: 'tap' })} />
       {en && (
         <>
           <Row label="English" value={layout} options={[['line', 'Under the line'], ['sentence', 'By sentence'], ['phrase', 'By phrase']]}
@@ -65,7 +66,6 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
         </>
       )}
       {(s.lineAi ?? 'all') !== 'off' && <Row label="✦ button at the end of each line (In my words, Pshat, chart, Go deeper)" value={s.sayIt === false ? 'off' : 'on'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ sayIt: v === 'on' })} />}
-      {(s.lineAi ?? 'all') !== 'off' && s.sayIt !== false && <Row label="✦ choices (In my words, Pshat, Kashya…)" value={s.sayMenu ?? 'tap'} options={[['tap', 'When I tap ✦'], ['open', 'Always shown']]} onPick={(v) => onSet({ sayMenu: v as 'tap' | 'open' })} />}
       <Row label="Color the give and take ✦ AI" value={s.flowColors ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ flowColors: v === 'on' })} />
       <Row label="Nikud" value={s.nikud ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ nikud: v === 'on' })} />
       <Size label="Hebrew size" value={s.heSize} min={SIZE_RANGE.he[0]} max={SIZE_RANGE.he[1]} onSet={(v) => onSet({ heSize: v })} sample="אבג" he />

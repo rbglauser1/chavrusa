@@ -289,9 +289,10 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   ) : null;
   return (
     <span ref={root} className="sayit" onClick={(e) => e.stopPropagation()}>
-      <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>
+      {/* Dec 1: with the choices always shown (Aa → Always shown), the four headings are simply there: no ✦ to open them */}
+      {!shown && <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>}
       {exMode === 'inline' && expBox}
-      {menu && menuBody()}
+      {(menu || shown) && menuBody()}
       {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
       {exp && exMode === 'panel' && deskSlot && createPortal(
         <div className="sx-panel" role="region" aria-label="Explain">
