@@ -791,3 +791,11 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sayit-ask-top { display: flex; margin: 6px 0 8px; }
 .sayit-ask { align-items: center; gap: 6px; }
 .sayit-ask-x { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--soft, #6b7280); font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* Dec 1: the Ask box: the question gets the whole width and grows with it; 🎙, × and Ask on the row under it */
+.sayit-ask { flex-wrap: wrap; justify-content: flex-end; }
+.sayit-ask textarea { flex: 1 0 100%; min-width: 0; box-sizing: border-box; padding: 9px 14px; border: 1px solid var(--rule); border-radius: 18px; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--f-body); resize: none; overflow: hidden; max-height: 9em; }
+.sayit-explain .sayit-ask textarea { background: var(--surface); }
+.sayit-ask .mic-dict { width: 36px; height: 36px; padding: 0; border: 1px solid var(--rule); background: var(--surface, #fff); color: inherit; font-size: 16px; }
+.sayit-ask .mic-dict.on { background: #C8463C; border-color: #C8463C; }
+.sayit-ask .sayit-ask-x { width: 36px; height: 36px; padding: 0; border: 1px solid var(--rule); background: transparent; color: var(--soft, #6b7280); font: 400 19px/1 var(--f-ui); }

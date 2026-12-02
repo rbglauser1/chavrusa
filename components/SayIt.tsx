@@ -109,7 +109,10 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const expText = (): string => (lvl === 'simple' ? (simple && simple !== 'wait' && simple !== 'err' ? simple : '') : lvl === 'plain' ? (wholeOpen && typeof whole === 'string' && whole !== 'wait' && whole !== 'err' ? whole : text ?? '') : (pshat ?? []).join('\n'));
   const [thread, setThread] = useKept<QA[]>(`${K}:thread`, []);
   const [q, setQ] = useState('');
-  const inp = useRef<HTMLInputElement | null>(null);
+  const inp = useRef<HTMLTextAreaElement | null>(null);
+  // Dec 1: the Ask box is a field that grows with the question (the words were cut off in a one-line box); Enter asks.
+  const grow = (el: HTMLTextAreaElement | null) => { if (!el) return; el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; };
+  useEffect(() => { grow(inp.current); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
   const [ex, setEx] = useKept<Record<string, Ex>>(`${K}:ex`, {});
   const [exOrder, setExOrder] = useKept<string[]>(`${K}:exOrder`, []);
   const deeper = (k: string) => {
@@ -292,7 +295,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
             );
           })}
           <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-            <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about it, in your own words…'} enterKeyHint="send" dir="auto" />
+            <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about it…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
             <MicDictate value={q} onText={setQ} />
             <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setQ(''); setExp(false); }} aria-label="Close">×</button>
           </form>
@@ -305,7 +308,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {exMode === 'inline' && expBox}
       {shown && !exp && !askX && (
         <form className="sayit-ask sayit-ask-top" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-          <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about this line, in your own words…'} enterKeyHint="send" dir="auto" />
+          <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about this line…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
           <MicDictate value={q} onText={setQ} />
           <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setAskX(true); setAskOpen(false); setQ(''); }} aria-label="Close Ask">×</button>
         </form>
@@ -372,7 +375,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           {!exp && !shown && askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
           {!exp && !shown && !askX && (anyText || askOpen) && (
             <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-              <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : anyText ? 'Ask a follow-up…' : 'Ask about this line, in your own words…'} enterKeyHint="send" dir="auto" />
+              <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : anyText ? 'Ask a follow-up…' : 'Ask about this line…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
               <MicDictate value={q} onText={setQ} />
               <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setAskX(true); setAskOpen(false); setQ(''); }} aria-label="Close Ask">×</button>
             </form>
