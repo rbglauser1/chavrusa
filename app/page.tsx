@@ -734,9 +734,10 @@ export default function Home() {
   // Nov 22: Big picture → "🎙 Talk about it": the live voice is put on that line and told what the big picture said,
   // so the conversation picks up from there. No call yet: one starts, and the voice is told once it is listening.
   const bpNote = useRef<string | null>(null);
-  function talkAbout(src: SourceData, n: number, text: string) {
+  function talkAbout(src: SourceData, n: number, text: string, what = 'Big picture') {
+    // Dec 1: also from any ✦ result (Simple, Explain, Kashya, Halacha…): "what" names it.
     const note = text
-      ? `The learner just heard or read the app's "Big picture" of ${src.ref}, line ${n}: "${text.slice(0, 1500)}". He tapped "Talk about it": pick up the conversation from that big picture. Don't repeat it; build on it: ask what he'd like to go into, or tie it to the line in front of him.`
+      ? `The learner just heard or read the app's "${what}" of ${src.ref}, line ${n}: "${text.slice(0, 1500)}". He tapped "Talk it over": pick up the conversation from that. Don't repeat it; build on it: ask what he'd like to go into, or tie it to the line in front of him.`
       : `The learner asked for the big picture of ${src.ref}, line ${n}: in about half a minute, where this line stands in the sugya and what it is doing; then ask what he'd like to go into.`;
     if (live.active && live.state !== 'connecting') live.note(note); else bpNote.current = note;
     pointAt(src, n);

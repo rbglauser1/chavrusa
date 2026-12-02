@@ -769,3 +769,10 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 @keyframes wb-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.97); } }
 @keyframes wb-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(1.25) rotate(20deg); opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .wb-overlay, .wb-card, .wb-spark, .wb-hint { animation: none; } }
+
+/* Dec 1: 🎙 Talk it over, on every ✦ result and in the Simple bubble */
+.sayit-talk { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; margin-top: 8px; padding: 6px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 35%, transparent); background: color-mix(in srgb, var(--fun-a, #2F5F9E) 8%, transparent); color: var(--fun-a, #2F5F9E); font: 600 13.5px var(--f-ui); cursor: pointer; }
+.sayit-talk:active { transform: scale(.97); }
+.smp-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.smp-talk { padding: 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 40%, transparent); background: #fff; color: var(--fun-a, #2F5F9E); font: 600 15px var(--f-ui); cursor: pointer; }
+[data-paper='night'] .sayit-talk, [data-paper='night'] .smp-talk { color: #9fc0ec; border-color: rgba(159, 192, 236, .4); background: transparent; }

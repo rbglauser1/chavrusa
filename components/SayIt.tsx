@@ -89,7 +89,8 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   // words and Pshat were three buttons; Big picture moved into the Sugya chart.)
   type Lvl = 'simple' | 'plain' | 'move';
   const [exp, setExp] = useKept(`${K}:exp`, false);
-  const [lvl, setLvl] = useKept<Lvl>(`${K}:lvl`, (() => { try { return (localStorage.getItem('chavrusa-explain-lvl') as Lvl) || 'simple'; } catch { return 'simple'; } })());
+  const [lvl, setLvl] = useKept<Lvl>(`${K}:lvl`, (() => { try { const v = localStorage.getItem('chavrusa-explain-lvl') as Lvl; return v === 'move' ? 'move' : 'plain'; } catch { return 'plain'; } })());
+  useEffect(() => { if (lvl === 'simple') setLvl('plain'); }, [lvl]); // eslint-disable-line react-hooks/exhaustive-deps -- Dec 1: Simple is its own bubble now
   const loadLvl = (l: Lvl) => {
     if (l === 'simple' && (!simple || simple === 'err')) { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }
     if (l === 'plain' && !text) { setErr(''); post({ say: true, piece: piece ?? '', si: si ?? 0 }).then((d) => (d.text ? setText(d.text) : setErr(d.error || 'It couldn’t explain just now.'))).catch(() => setErr('It couldn’t explain just now.')); }
@@ -151,6 +152,9 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     if (ex.compare?.wait) setEx((x) => ({ ...x, compare: { ...x.compare, wait: false } }));
     if (thread.some((x) => x.a === null)) setThread((t) => t.map((x) => (x.a === null ? { ...x, a: 'This was cut off when you left. Ask it again.', bad: true } : x)));
   }, [K]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 1: 🎙 Talk it over, on every ✦ result: the live voice picks up from what was just shown (SeferPanel → page).
+  const talkOver = (what: string, said: string) => window.dispatchEvent(new CustomEvent('chavrusa-talk-about', { detail: { lineRef, what, text: said } }));
+  const talkBtn = (what: string, said?: string | null) => said ? <button type="button" className="sayit-talk" onClick={(ev) => { ev.stopPropagation(); talkOver(what, said); }}>🎙 Talk it over</button> : null;
   const simpleFrom = useRef<{ left: number; top: number; right: number; bottom: number } | null>(null); // Nov 27: the bubble grows out of the button tapped
   useBackLayer(simpleOpen, () => setSimpleOpen(false));
   const goSimple = (ev?: { currentTarget: HTMLElement }) => {
@@ -250,13 +254,13 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       </span>
     );
   };
-  const segEl = (
-          <span className="sf-seg sayit-seg" role="radiogroup" aria-label="How deep">
-            <button type="button" role="radio" aria-checked={lvl === 'simple'} className={lvl === 'simple' ? 'on' : ''} onClick={() => pickLvl('simple')}>Simple</button>
-            <button type="button" role="radio" aria-checked={lvl === 'plain'} className={lvl === 'plain' ? 'on' : ''} onClick={() => pickLvl('plain')}>Plain</button>
-            {!!pshat?.length && <button type="button" role="radio" aria-checked={lvl === 'move'} className={lvl === 'move' ? 'on' : ''} onClick={() => pickLvl('move')}>Whole move</button>}
+  // Dec 1: Explain has no levels to name now (Simple is its own bubble): only "This line" or "Whole move", when there is one
+  const segEl = pshat?.length ? (
+          <span className="sf-seg sayit-seg" role="radiogroup" aria-label="Explain">
+            <button type="button" role="radio" aria-checked={lvl !== 'move'} className={lvl !== 'move' ? 'on' : ''} onClick={() => pickLvl('plain')}>This line</button>
+            <button type="button" role="radio" aria-checked={lvl === 'move'} className={lvl === 'move' ? 'on' : ''} onClick={() => pickLvl('move')}>Whole move</button>
           </span>
-  );
+  ) : null;
   const expBox = exp ? (
         <span className="sayit-box sayit-explain" role="region" aria-label="Explain">
           {exMode === 'inline' && <button type="button" className="sx-x" onClick={() => setExp(false)} aria-label="Close Explain">×</button>}
@@ -274,6 +278,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
             : <span className={`sayit-text ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>{text ?? (err || <span className="wait-dots"><span /><span /><span /></span>)}</span>}
           </>}
           {lvl === 'move' && (pshat ?? []).map((t, k) => { const h = isHebText(t); return <span key={k} className={`pshat ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t}</span>; })}
+          {talkBtn(lvl === 'move' ? 'Whole move' : 'Explain', expText())}
           {thread.map((x, i) => {
             const h = !!x.a && isHebText(x.a);
             return (
@@ -295,7 +300,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {!shown && <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>}
       {exMode === 'inline' && expBox}
       {(menu || shown) && menuBody()}
-      {simpleOpen && <SimplePop text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
+      {simpleOpen && <SimplePop onTalk={(t) => talkOver('Simple', t)} text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
       {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
       {exp && exMode === 'panel' && deskSlot && createPortal(
         <div className="sx-panel" role="region" aria-label="Explain">
@@ -328,6 +333,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
                 {e.shown
                   ? <span className="sayit-ex-ans"><b>A possible answer: </b>{ka}</span>
                   : <button type="button" className="sayit-reveal" onClick={() => setEx((x) => ({ ...x, [k]: { ...x[k], shown: true } }))}>Think it over, then tap for an answer</button>}
+                {talkBtn('Sharp kashya', kq)}
               </span>
             );
             return (
@@ -337,6 +343,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
                   ? (k === 'rashitos' ? e.text.split('\n').filter((l) => l.trim()).map((l, i) => { const mm = l.match(/^([^:]{2,30}):\s*(.*)$/); return <span key={i} className="sayit-rt">{mm ? <><b>{mm[1]}</b>{mm[2]}</> : l}</span>; }) : e.text)
                   : e.err ?? <span className="wait-dots"><span /><span /><span /></span>}</span>
                 {!!e.sources?.length && <span className="sayit-ex-src">From: {e.sources.join(' · ')}</span>}
+                {talkBtn(DEEPER.find((d) => d[0] === k)?.[1] ?? 'This', e.text)}
                 {k === 'kashya' && !exOrder.includes('challenge') && <button type="button" className="sayit-inner" onClick={() => deeper('challenge')}>＋ A sharp kashya of its own</button>}
                 {k === 'meforshim' && !exOrder.includes('rashitos') && <button type="button" className="sayit-inner" onClick={() => deeper('rashitos')}>＋ Rashi and Tosafos side by side</button>}
               </span>

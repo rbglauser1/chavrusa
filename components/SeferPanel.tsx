@@ -58,7 +58,7 @@ interface Props {
   onLibraryOpened?: () => void; // acknowledge the pending request across screen mounts
   talk?: { on: boolean; toggle: () => void; status: string }; // start or end a voice call from here
   onPoint?: (src: SourceData, n: number) => void; // the learner tapped a line: learn from here
-  onTalkAbout?: (src: SourceData, n: number, bigPicture: string) => void; // Nov 22: Big picture → "Talk about it" with the live voice
+  onTalkAbout?: (src: SourceData, n: number, bigPicture: string, what?: string) => void; // Nov 22: Big picture → "Talk about it" with the live voice
   inlineComm?: { main: string; line: number; title: string; ref: string; he: string[]; en: string[]; key: number } | null; // a commentary the Chavrusa opened: show it under its line
   home?: { onMenu: () => void; onSettings: () => void } | null; // Sefer only: the Sefer is the whole app (sessions and settings in its header, no close)
   onDoubleTap?: () => void;
@@ -1123,6 +1123,18 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const lineBp = (i: number) => (aiX && (settings.bigPicture !== false || settings.bigPictureText !== false) && src
     ? () => <BigPictureBox lineRef={`${src.ref}:${i + 1}`} liveOn={!!talk?.on} onTalk={onTalkAbout && talk ? (t) => onTalkAbout(src, i + 1, t) : undefined} />
     : undefined);
+  // Dec 1: 🎙 Talk it over from any ✦ result (Simple, Explain, Kashya…): the voice takes it up on that line.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const d = (e as CustomEvent<{ lineRef: string; what: string; text: string }>).detail;
+      if (!d || !onTalkAbout || !talk) return;
+      const m = d.lineRef.match(/^(.*?):(\d+)(?:-\d+)?$/); if (!m) return;
+      const s2 = [src, nextSrc, prevSrc].find((x) => x?.ref === m[1]); if (!s2) return;
+      onTalkAbout(s2, Number(m[2]), d.text, d.what);
+    };
+    window.addEventListener('chavrusa-talk-about', go);
+    return () => window.removeEventListener('chavrusa-talk-about', go);
+  }, [src, nextSrc, prevSrc, onTalkAbout, talk]);
   const starWrap = (x: HubAction): HubAction => ({ label: x.label, run: () => {
     fromStar.current = true; if (/Learn with me/.test(x.label)) lwmStill.current = true;
     x.run(); window.setTimeout(() => { fromStar.current = false; }, 500);

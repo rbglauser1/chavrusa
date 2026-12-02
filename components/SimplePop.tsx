@@ -8,8 +8,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isHebText } from './AiNote';
 
-export default function SimplePop({ text, line, from, onClose, onRetry }: {
-  text: string | null | 'wait' | 'err'; line?: string; from?: { left: number; top: number; right: number; bottom: number } | null; onClose: () => void; onRetry: () => void;
+export default function SimplePop({ text, line, from, onClose, onRetry, onTalk }: {
+  text: string | null | 'wait' | 'err'; line?: string; from?: { left: number; top: number; right: number; bottom: number } | null; onClose: () => void; onRetry: () => void; onTalk?: (text: string) => void;
 }) {
   const [going, setGoing] = useState(false);
   const close = () => { if (going) return; setGoing(true); window.setTimeout(onClose, 170); };
@@ -67,7 +67,10 @@ export default function SimplePop({ text, line, from, onClose, onRetry }: {
             {parts.map((p, i) => <span key={i} style={{ animationDelay: `${120 + i * 260}ms` }}>{p} </span>)}
           </div>
         )}
-        <button type="button" className="smp-got" onClick={close}>Got it ✓</button>
+        <div className="smp-btns">
+          {onTalk && typeof text === 'string' && text !== 'wait' && text !== 'err' && <button type="button" className="smp-talk" onClick={() => { onTalk(text); close(); }}>🎙 Talk it over</button>}
+          <button type="button" className="smp-got" onClick={close}>Got it ✓</button>
+        </div>
         <div className="ai-note smp-ai">Written by AI · AI makes mistakes · ask your rav</div>
       </div>
     </div>,
