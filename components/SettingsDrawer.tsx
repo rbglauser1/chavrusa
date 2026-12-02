@@ -119,6 +119,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                   ))}
                 </div>
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Bright and youthful: everything works the same, in brighter colors, with rounder headings, buttons you can press, colorful icons and a polka-dot Home.</div>
+                <label style={{ marginTop: 14 }}>Playful icons</label>
+                {['iris', 'lagoon', 'sunset', 'sky'].includes(s.paper ?? '')
+                  ? <div className="muted" style={{ fontSize: 12 }}>Already on with the Playful colors.</div>
+                  : <Seg value={s.playfulIcons ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ playfulIcons: v === 'on' })} />}
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The icons in colorful tiles (mint, sunshine, blush) that press down when tapped, in the bottom bar, on the reading screen, in Settings and the Library, with your usual colors. Not at Night.</div>
                 <label style={{ marginTop: 14 }}>Paper texture</label>
                 <Seg value={s.paperTex === 'ink' ? 'stone' : s.paperTex ?? 'off'} options={[['off', 'Smooth'], ['light', 'Paper'], ['stone', 'Stone']]} onPick={(v) => onChange({ paperTex: v as 'off' | 'light' | 'stone' | 'ink' })} />
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Paper is fine fibers over the color you chose. Stone is the white quartz of the Ink and stone look: very light white-grey with soft grey veins (it brings its own color).</div>
