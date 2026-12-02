@@ -103,8 +103,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="field">
                 <label>Background color</label>
                 <div className="paper-pick" role="radiogroup" aria-label="Background color">
-                  {([['white', 'White'], ['look', 'Off-white'], ['cream', 'Light cream'], ['creamy', 'Cream'], ['blue', 'Light blue'], ['green', 'Light green'], ['night', 'Night']] as const).map(([id, name]) => (
-                    <button key={id} role="radio" aria-checked={(s.paper ?? 'look') === id} className={`paper-sw paper-${id}`} onClick={() => onChange({ paper: id })}>
+                  {([['white', 'White'], ['look', 'Off-white'], ['cream', 'Light cream'], ['creamy', 'Cream'], ['blue', 'Light blue'], ['green', 'Light green'], ['oak', 'Shtender wood'], ['night', 'Night']] as const).map(([id, name]) => (
+                    <button key={id} role="radio" aria-checked={(s.paper ?? 'look') === id} className={`paper-sw paper-${id}`} onClick={() => onChange(id === 'oak' ? { paper: id, paperTex: 'wood' } : { paper: id, ...(s.paperTex === 'wood' ? { paperTex: 'off' as const } : {}) })}>
                       <span className="paper-dot" aria-hidden="true" /><span>{name}</span>
                     </button>
                   ))}
@@ -125,8 +125,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                   : <Seg value={s.playfulIcons ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ playfulIcons: v === 'on' })} />}
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The icons in colorful tiles (mint, sunshine, blush) that press down when tapped, in the bottom bar, on the reading screen, in Settings and the Library, with your usual colors. Not at Night.</div>
                 <label style={{ marginTop: 14 }}>Paper texture</label>
-                <Seg value={s.paperTex === 'ink' ? 'stone' : s.paperTex ?? 'off'} options={[['off', 'Smooth'], ['light', 'Paper'], ['stone', 'Stone']]} onPick={(v) => onChange({ paperTex: v as 'off' | 'light' | 'stone' | 'ink' })} />
-                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Paper is fine fibers over the color you chose. Stone is the white quartz of the Ink and stone look: very light white-grey with soft grey veins (it brings its own color).</div>
+                <Seg value={s.paperTex === 'ink' ? 'stone' : s.paperTex ?? 'off'} options={[['off', 'Smooth'], ['light', 'Paper'], ['stone', 'Stone'], ['wood', 'Wood']]} onPick={(v) => onChange({ paperTex: v as 'off' | 'light' | 'stone' | 'ink' | 'wood' })} />
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Paper is fine fibers over the color you chose. Stone is the white quartz of the Ink and stone look: very light white-grey with soft grey veins (it brings its own color). Wood is the light oak grain of a shtender; Shtender wood above turns it on with its own oak colors.</div>
                 <label style={{ marginTop: 14 }}>Home screen picture</label>
                 <div className="seg-grid"><Seg value={s.homeBg ?? 'none'} options={[['none', 'None'], ['kotel', 'Kosel'], ['bm', 'Beis Medrash'], ['shelves', 'Shelves'], ['candle', 'Candlelight'], ['yerushalayim', 'Yerushalayim'], ['kbm', 'Kosel & Beis Medrash'], ['chavrusas', 'Chavrusas'], ['own', 'My photo']]} onPick={(v) => onChange({ homeBg: v as NonNullable<Settings['homeBg']> })} /></div>
                 {s.homeBg === 'own' && <HomePhotoPicker />}

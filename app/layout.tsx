@@ -15,6 +15,7 @@ import './chatgpt.css';
 import './st-shared.css';
 import './desk.css';
 import './fun.css';
+import './wood.css';
 import { guidedPalette } from '@/lib/guided';
 import { EXPERIENCES, isExperience } from '@/lib/experiences';
 import { PullRefresh } from '@/components/PullRefresh';
@@ -41,10 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const jar = await cookies();
   const [look, he, en, rashi, comm, fEn, fHe, cols, bolds, fComm, palette] = (jar.get('ui')?.value ?? '').split('|');
   const paperC = jar.get('paper')?.value ?? '';
-  const paper = ['white', 'cream', 'creamy', 'blue', 'green', 'night', 'iris', 'lagoon', 'sunset', 'sky'].includes(paperC) ? paperC : 'look'; // the background color, Nov 16
+  const paper = ['white', 'cream', 'creamy', 'blue', 'green', 'night', 'iris', 'lagoon', 'sunset', 'sky', 'oak'].includes(paperC) ? paperC : 'look'; // the background color, Nov 16
   const funIcons = jar.get('funicons')?.value === 'on' ? 'on' : 'off'; // Dec 1: Playful icons
   const texC = jar.get('tex')?.value ?? '';
-  const tex = ['light', 'stone', 'ink'].includes(texC) ? texC : 'off'; // the paper texture, Nov 17
+  const tex = ['light', 'stone', 'ink', 'wood'].includes(texC) ? texC : 'off'; // the paper texture, Nov 17
   // Colors of the Hebrew, English, meforshim and intro (Settings → Look → Colors).
   const [cHe, cEn, cComm, cIntro] = (cols ?? '').split('.').map((c) => (/^[a-z]{2,8}$/.test(c) ? c : ''));
   const enFont = fontStack(FONTS_EN, fEn), heFont = fontStack(FONTS_HE, fHe);

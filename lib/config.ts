@@ -533,7 +533,7 @@ export interface Settings {
   goal?: 'off' | '3' | '5' | '10' | 'step'; // Nov 16, Focus help: today's small goal (lines, or one Step)
   readAlong?: boolean;  // Nov 16, Focus help: in a call, the line the voice is on is lit and kept in view
   quietMode?: boolean;  // Nov 16, Focus help: only the text and Next / Back (no bottom buttons, tabs, or line buttons)
-  paperTex?: 'off' | 'light' | 'stone' | 'ink'; // 'stone' is now the Stone look's Yerushalayim stone, 'ink' the Ink look's quartz // Nov 17: a paper texture over the background color (Claude / ChatGPT looks)
+  paperTex?: 'off' | 'light' | 'stone' | 'ink' | 'wood'; // 'stone' is now the Stone look's Yerushalayim stone, 'ink' the Ink look's quartz // Nov 17: a paper texture over the background color (Claude / ChatGPT looks)
   teasers?: boolean;    // Nov 17, Focus help: pop-ups that draw you into the text while learning (on unless off)
   homeBg?: 'none' | 'kotel' | 'bm' | 'shelves' | 'candle' | 'yerushalayim' | 'kbm' | 'chavrusas' | 'own'; // Nov 30: kbm: the Kosel and the beis medrash (a painting) // Nov 18: a picture behind the Home screen (the Kosel)
   lwTone?: 'awake' | 'calm' | 'custom';
@@ -569,7 +569,7 @@ export interface Settings {
   showSteinsaltz?: boolean; // Nov 16: Steinsaltz among the commentaries on a Gemara line (off: the English already is his)
   mussarAngle?: boolean;   // Nov 16: add a mussar / Chassidus angle to any style (was the Mussar and Chassidic styles)
   followLead?: boolean;    // Nov 16: the learner decides each time how we go (was the Follow My Lead style)
-  paper?: 'look' | 'white' | 'cream' | 'creamy' | 'blue' | 'green' | 'night' | 'iris' | 'lagoon' | 'sunset' | 'sky'; // Dec 1: the last four are the Playful colors // the app's background color (Claude and ChatGPT looks), Nov 16
+  paper?: 'look' | 'white' | 'cream' | 'creamy' | 'blue' | 'green' | 'night' | 'iris' | 'lagoon' | 'sunset' | 'sky' | 'oak'; // Dec 1: the four Playful colors, and Shtender wood (oak) // the app's background color (Claude and ChatGPT looks), Nov 16
   enBold?: boolean;         // Sefaria's word-for-word translation in bold, as on Sefaria (default on)
   ilEn?: 'full' | 'only';   // phrase by phrase: under each phrase Sefaria's full English, or only its word-for-word translation (unset: as the English setting)
   sbs?: boolean; // Nov 29: side by side, as on Sefaria: the Hebrew on the right, the English on the left (by line, sentence or phrase)
