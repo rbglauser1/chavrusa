@@ -488,6 +488,13 @@ export default function Home() {
   }, [ready, view, settings.theme, settings.homeBg]);
 
   // Apply theme and text sizes.
+  // Dec 1: typing in the reader (Ask, a note…), the bottom buttons (the amud pill, auto-scroll, the mic, the bar) step
+  // aside, so they don't ride up over the page with the keyboard.
+  useEffect(() => {
+    const upd = () => { const a = document.activeElement; const on = !!a && a.matches('input, textarea') && !!a.closest('.sefer, .st-study, .st-source'); document.documentElement.toggleAttribute('data-typing', on); };
+    document.addEventListener('focusin', upd); document.addEventListener('focusout', () => window.setTimeout(upd, 0));
+    return () => { document.removeEventListener('focusin', upd); document.documentElement.removeAttribute('data-typing'); };
+  }, []);
   // Dec 1: Playful icons take effect at once (it sat in an effect that didn't rerun for it, so it waited for a refresh).
   useEffect(() => {
     document.documentElement.dataset.funicons = settings.playfulIcons ? 'on' : 'off';

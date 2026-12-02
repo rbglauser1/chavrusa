@@ -799,3 +799,6 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .sayit-ask .mic-dict { width: 36px; height: 36px; padding: 0; border: 1px solid var(--rule); background: var(--surface, #fff); color: inherit; font-size: 16px; }
 .sayit-ask .mic-dict.on { background: #C8463C; border-color: #C8463C; }
 .sayit-ask .sayit-ask-x { width: 36px; height: 36px; padding: 0; border: 1px solid var(--rule); background: transparent; color: var(--soft, #6b7280); font: 400 19px/1 var(--f-ui); }
+
+/* Dec 1: while typing in the reader, the bottom buttons step aside (they rode up over the page with the keyboard) */
+html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) { display: none !important; }
