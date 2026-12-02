@@ -22,6 +22,9 @@ function forSpeech(text: string): string {
   return text.replace(/\[\[\/?say\]\]/gi, '').replace(/\*\*|__|`/g, '').replace(/^\s*[-•]\s+/gm, '').replace(/^\s*>\s?/gm, '').replace(/\[(\d+)\]/g, '').replace(/\n{2,}/g, '\n').trim();
 }
 // Captures the microphone in small blocks, for sending to Gemini.
+// Dec 1: the player also softens the very loudest moments (above 60% they are eased in, so nothing hits the ceiling
+// and clips: a likely cause of the slight crackle left, since the log showed no gaps), and logs how often the voice
+// reached full loudness in a turn.
 // The microphone tap (Cap) and the player (Play). The player fixes the crackle (Nov 6): Gemini's sound arrives in
 // small pieces at 24 kHz; each used to be played as its own clip, resampled on its own (a click at every seam) and
 // started 20 ms ahead (any network hiccup left a gap: crackling). Now the pieces go into one steady stream, resampled
@@ -39,11 +42,11 @@ class Play extends AudioWorkletProcessor {
     if (!this.on && this.w - this.r > 0 && (this.w - this.r >= 24000 * (this.gaps ? 0.35 : 0.25) || this.flush)) this.on = true;
     for (let k = 0; k < o.length; k++) {
       if (this.on && this.w - this.r >= 2) { const i = Math.floor(this.r), f = this.r - i; const a = this.b[i % this.N], c = this.b[(i + 1) % this.N];
-        if (this.g < 1) this.g = Math.min(1, this.g + 0.004); this.last = a + (c - a) * f; o[k] = this.last * this.g * 0.85; this.r += this.step; }
+        if (this.g < 1) this.g = Math.min(1, this.g + 0.004); this.last = a + (c - a) * f; if (this.last > 0.97 || this.last < -0.97) this.clips = (this.clips || 0) + 1; let y = this.last * 0.85; const m = y < 0 ? -y : y; if (m > 0.6) { const e = m - 0.6; y = (y < 0 ? -1 : 1) * (0.6 + e / (1 + e / 0.35)); } o[k] = y * this.g; this.r += this.step; }
       else { if (this.on) { this.on = false; if (!this.flush) { this.gaps = (this.gaps || 0) + 1; this.port.postMessage('gap'); } } this.g = Math.max(0, this.g - 0.004); this.last *= 0.995; o[k] = this.last * this.g; }
     }
     for (let ch = 1; ch < outputs[0].length; ch++) outputs[0][ch].set(o);
-    if (this.busy && !this.on && this.flush && this.w - this.r < 2) { this.busy = false; this.flush = false; this.w = 0; this.r = 0; this.port.postMessage('idle'); }
+    if (this.busy && !this.on && this.flush && this.w - this.r < 2) { this.busy = false; this.flush = false; this.w = 0; this.r = 0; if (this.clips) { this.port.postMessage({ clips: this.clips }); this.clips = 0; } this.port.postMessage('idle'); }
     return true; } }
 registerProcessor('chavrusa-play', Play);`;
 
@@ -446,7 +449,7 @@ export function useGeminiLive(opts: Opts) {
       pl.connect(ac.destination);
       logLine('AUDIO', `the voice plays straight from the page (sound system: ${ac.state}, ${ac.sampleRate} Hz)`);
       if (gone()) { teardown(); return; }
-      pl.port.onmessage = (e) => { if (e.data === 'gap') { gaps.current++; return; } if (e.data === 'idle') { if (gaps.current) { logLine('AUDIO', `the voice's sound ran short ${gaps.current} time${gaps.current > 1 ? 's' : ''} this turn (the network was slower than the voice)`); gaps.current = 0; } audioBusy.current = false; afterTurn(); } else if (e.data === 'busy') audioBusy.current = true; };
+      pl.port.onmessage = (e) => { if (e.data === 'gap') { gaps.current++; return; } if (e.data && typeof e.data === 'object' && 'clips' in e.data) { logLine('AUDIO', `the voice's sound reached full loudness ${e.data.clips} times this turn (softened before it plays, so it doesn't crackle)`); return; } if (e.data === 'idle') { if (gaps.current) { logLine('AUDIO', `the voice's sound ran short ${gaps.current} time${gaps.current > 1 ? 's' : ''} this turn (the network was slower than the voice)`); gaps.current = 0; } audioBusy.current = false; afterTurn(); } else if (e.data === 'busy') audioBusy.current = true; };
       player.current = pl;
       const node = new AudioWorkletNode(ac, 'chavrusa-cap');
       capNode.current = node;
