@@ -157,7 +157,7 @@ export async function POST(req: NextRequest) {
       outputAudioTranscription: {},
       contextWindowCompression: { slidingWindow: {} },
     },
-    opening: resume ? resumeNote : guide ? `Begin with ${hi}. Then: ${guide.opening}` : hello, // the phone applies Gemini's spelling and list to it
+    opening: resume ? resumeNote : guide ? (guide.noHello ? guide.opening : `Begin with ${hi}. Then: ${guide.opening}`) : hello, // the phone applies Gemini's spelling and list to it
     speech: { spell, myWay, house, nusach: s.nusach },
   });
 }

@@ -231,7 +231,7 @@ export async function POST(req: NextRequest) {
   }
   // How much text OpenAI got at the start of this call (for the call recorder: some calls never start, and it may be
   // the size or content of what a particular learning session sends).
-  const opening = preview ? '' : fv(resume ? resumeNote : guide ? `Begin with ${greet}. Then: ${guide.opening}` : hello);
+  const opening = preview ? '' : fv(resume ? resumeNote : guide ? (guide.noHello ? guide.opening : `Begin with ${greet}. Then: ${guide.opening}`) : hello);
   const heCount = (t: string) => (t.match(/[\u05D0-\u05EA]/g) ?? []).length;
   const instr = build(rulesFinal);
   const sizes = `instructions ${instr.length} chars (${heCount(instr)} Hebrew letters) · context ${context.length} · opening ${opening.length} (${heCount(opening)} Hebrew) · recap ${recap.length} · tapped line ${pointed ? 'yes' : 'no'}`;

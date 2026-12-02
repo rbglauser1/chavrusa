@@ -5,20 +5,25 @@
 // ——— on the phone ———
 import { setSitting } from './focus';
 
-let pending: { mode: 'ask' | 'learn' | 'sit'; at: string } | null = null;
-export function setVoiceGuide(g: { mode: 'ask' | 'learn' | 'sit'; at: string } | null) { pending = g; }
+// Dec 2: 'pickup': 🎙 Talk it over on a ✦ answer starts the call right at that point (not with a fresh hello).
+type Pending = { mode: 'ask' | 'learn' | 'sit' | 'pickup'; at: string; what?: string; text?: string };
+let pending: Pending | null = null;
+export function setVoiceGuide(g: Pending | null) { pending = g; }
 /** Added to the call's setup address; used once (a later call is an ordinary one). */
 export function takeVoiceGuide(q: URLSearchParams) {
   if (!pending) { setSitting(false); return; }
   q.set('guide', pending.mode); q.set('at', pending.at);
+  if (pending.what) q.set('what', pending.what.slice(0, 60));
+  if (pending.text) q.set('txt', pending.text.slice(0, 1400));
   setSitting(pending.mode === 'sit'); // Sit with me: the call isn't paused when quiet (lib/focus; app/page.tsx)
   pending = null;
 }
 
 // ——— on the server ———
-export function voiceGuide(params: URLSearchParams): { block: string; opening: string } | null {
+export function voiceGuide(params: URLSearchParams): { block: string; opening: string; noHello?: boolean } | null {
   const mode = params.get('guide');
   const at = String(params.get('at') ?? '').slice(0, 200);
+  if (mode === 'pickup' && /:\d+$/.test(at)) return pickUp(at, String(params.get('what') ?? 'answer').slice(0, 60), String(params.get('txt') ?? '').slice(0, 1400));
   if (mode === 'sit') return sitWithMe(at.replace(/:\d+$/, '') || 'the sefer');
   if ((mode !== 'ask' && mode !== 'learn') || !/:\d+$/.test(at)) return null;
   const [, base, n] = at.match(/^(.*):(\d+)$/)!;
@@ -53,4 +58,17 @@ The learner is learning ${base} BY HIMSELF, and asked you to keep him company wh
 - If he says he's done, tell him in one sentence that it was good learning together.`;
   const opening = `Speak first, in one or two short, warm sentences: you're here with him while he learns ${base} on his own; if he needs anything, just say so. Then be quiet.`;
   return { block, opening };
+}
+
+// Dec 2: 🎙 Talk it over: the call begins exactly where the learner is: on the ✦ answer he was just reading (a kashya,
+// an explanation, the Simple bubble…), not with a fresh hello or "what are we learning today?".
+function pickUp(at: string, what: string, text: string): { block: string; opening: string; noHello: boolean } {
+  const [, base, n] = at.match(/^(.*):(\d+)$/)!;
+  const said = text ? `: «${text.replace(/\s+/g, ' ')}»` : '';
+  const block = `
+
+# PICK UP RIGHT HERE (this call)
+The learner was reading the app's "${what}" on ${base}, line ${n}${said}. He opened this call from that answer to talk it over: this conversation continues exactly from there. You are the one who said it: own it, defend it or refine it, and if he pushes back, take him seriously, the way a chavrusa does.`;
+  const opening = `Speak first, and pick up right where he is (no general hello, don't ask what we're learning): we're on ${base}, line ${n}, the "${what}" he just read. In one or two sentences, put its point back on the table in fresh words (don't repeat it), then ask him straight out what he thinks: does it hold, or does he want to push back? Then stop and listen.`;
+  return { block, opening, noHello: true };
 }

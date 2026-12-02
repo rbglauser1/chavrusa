@@ -27,6 +27,7 @@ import { getOfflineText, putText } from '@/lib/offlineStore';
 import { Disclaimer, Help } from '@/components/Modals';
 import { stripNikud } from '@/lib/hebrew';
 import { splitSentences, useVoice } from '@/components/useVoice';
+import { setVoiceGuide } from '@/lib/voiceGuide';
 import { useLive } from '@/components/useLive';
 import { useGeminiLive } from '@/components/useGeminiLive';
 import Notebook from '@/components/Notebook';
@@ -746,6 +747,8 @@ export default function Home() {
     const note = text
       ? `The learner just heard or read the app's "${what}" of ${src.ref}, line ${n}: "${text.slice(0, 1500)}". He tapped "Talk it over": pick up the conversation from that. Don't repeat it; build on it: ask what he'd like to go into, or tie it to the line in front of him.`
       : `The learner asked for the big picture of ${src.ref}, line ${n}: in about half a minute, where this line stands in the sugya and what it is doing; then ask what he'd like to go into.`;
+    // Dec 2: a ✦ answer starting the call: the call opens right on it (lib/voiceGuide 'pickup'), not with a fresh hello
+    if (!live.active && text && what !== 'Big picture') { setVoiceGuide({ mode: 'pickup', at: `${src.ref}:${n}`, what, text }); pointAt(src, n); toggleTalk(); return; }
     if (live.active && live.state !== 'connecting') live.note(note); else bpNote.current = note;
     pointAt(src, n);
     if (!live.active) toggleTalk();

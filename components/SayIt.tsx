@@ -73,7 +73,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   useEffect(() => { if (menu) usedAt.current = lastUsed(); }, [menu]);
   const [open, setOpen] = useKept(`${K}:open`, false);
   const [askOpen, setAskOpen] = useKept(`${K}:ask`, false);
-  const [askX, setAskX] = useState(false); // Dec 1: × closed the Ask box (Ask brings it back) // Nov 26: ✦ Ask: his own question on the line, in his own words
+  // Nov 26: ✦ Ask: his own question on the line, in his own words
   const [chart, setChart] = useKept(`${K}:chart`, false); // Nov 25: ✦ Sugya chart, beside In my words
   // Nov 27: the Sugya chart always comes up from the bottom (the road, design F), as in Learn with me, on the line he's on.
   useBackLayer(chart, () => setChart(false));
@@ -221,7 +221,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       core('catchup', false, () => window.dispatchEvent(new CustomEvent('chavrusa-catchup', { detail: { ref: lineRef } }))), // Nov 30
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
-      ...(shown && !askX ? [] : [core('ask', askOpen && !askX, () => { setAskX(false); if (shown) { setAskOpen(true); window.setTimeout(() => inp.current?.focus(), 60); return; } if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); })]), // Dec 1: always shown: the Ask box sits on top instead
+      ...(shown ? [] : [core('ask', askOpen, () => { if (shown) { setAskOpen(true); window.setTimeout(() => inp.current?.focus(), 60); return; } if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); })]), // Dec 1: always shown: the Ask box sits on top instead
       core('bechina', false, () => window.dispatchEvent(new Event('chavrusa-bechina'))), // Nov 28: test yourself (was in the ⋯ menu)
     ];
     const m = acts?.();
@@ -297,7 +297,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
             <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about it…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
             <MicDictate value={q} onText={setQ} />
-            <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setQ(''); setExp(false); }} aria-label="Close">×</button>
+            <button type="submit" disabled={!q.trim()}>Ask</button>
           </form>
         </span>
   ) : null;
@@ -306,11 +306,11 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {/* Dec 1: with the choices always shown (Aa → Always shown), the four headings are simply there: no ✦ to open them */}
       {!shown && <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>}
       {exMode === 'inline' && expBox}
-      {shown && !exp && !askX && (
+      {shown && !exp && !anyText && !askOpen && (
         <form className="sayit-ask sayit-ask-top" onSubmit={(e) => { e.preventDefault(); ask(); }}>
           <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about this line…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
           <MicDictate value={q} onText={setQ} />
-          <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setAskX(true); setAskOpen(false); setQ(''); }} aria-label="Close Ask">×</button>
+          <button type="submit" disabled={!q.trim()}>Ask</button>
         </form>
       )}
       {(menu || shown) && menuBody()}
@@ -363,7 +363,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
               </span>
             );
           })}
-          {!exp && !askX && (askOpen || anyText) && thread.map((x, i) => { // Nov 26: tapping Ask again folds the questions away (kept for next time)
+          {!exp && (askOpen || anyText) && thread.map((x, i) => { // Nov 26: tapping Ask again folds the questions away (kept for next time)
             const h = !!x.a && isHebText(x.a);
             return (
               <span key={i} className="sayit-qa">
@@ -373,11 +373,11 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
             );
           })}
           {!exp && !shown && askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
-          {!exp && !shown && !askX && (anyText || askOpen) && (
+          {!exp && (anyText || askOpen) && (
             <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
-              <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : anyText ? 'Ask a follow-up…' : 'Ask about this line…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
+              <textarea ref={inp} rows={1} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Push back or ask again…' : anyText ? 'Push back or ask…' : 'Ask about this line…'} dir="auto" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }} enterKeyHint="send" />
               <MicDictate value={q} onText={setQ} />
-              <button type="submit" disabled={!q.trim()}>Ask</button><button type="button" className="sayit-ask-x" onClick={() => { setAskX(true); setAskOpen(false); setQ(''); }} aria-label="Close Ask">×</button>
+              <button type="submit" disabled={!q.trim()}>Ask</button>
             </form>
           )}
         </span>
