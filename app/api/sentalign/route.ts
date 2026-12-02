@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { costUsd } from '@/lib/config';
+import { approvedList, logCost } from '@/lib/db';
+import { getText } from '@/lib/sefaria';
+import { heSentences } from '@/lib/interlinear';
+import { stripNikud } from '@/lib/hebrew';
+import { parseAiJson } from '@/lib/aiLang';
+import { keep } from '@/lib/keep';
+import { needCredit } from '@/lib/credits';
+import { keptModel, runKept } from '@/lib/keptModel';
+
+export const runtime = 'nodejs';
+export const maxDuration = 120;
+
+// Dec 1: Sentence by sentence, lined up properly where the library's English is a free translation (Chayei Adam,
+// Kitzur, most seforim beyond the Gemara): the English is cut, and where needed set right, so that under each Hebrew
+// sentence stands the English of exactly that sentence. (The Gemara's English marks its literal words, and lines up
+// well by them; there the usual way stays.) Made once per section and kept. GET ?ref= → { lines: { "3": ["…", "…"] } }
+const PROMPT = `You line up a sefer's English translation with its Hebrew, sentence by sentence. For each line you get its Hebrew already cut into numbered sentences, and the library's English for the whole line.
+Give, for each line, the English of EACH Hebrew sentence, in order, so that under every Hebrew sentence stands the English of exactly that sentence and nothing else:
+- Keep the library's own words wherever they fit, and move them to the sentence whose Hebrew they translate.
+- Where the library's English adds an explanation in [brackets], keep it with the sentence it explains.
+- Where the library's English merges, skips or misplaces something, translate that Hebrew sentence yourself, faithfully and closely, in natural English.
+- Every Hebrew sentence gets its English; never leave one empty; add no commentary of your own.
+- Hebrew terms as the library writes them (Shabbos, kaddish, shivah).
+Reply with JSON only: {"lines": {"<line number>": ["English of sentence 1", "English of sentence 2", ...], ...}}, one array per line given, exactly as many entries as that line has Hebrew sentences.`;
+
+export async function GET(req: NextRequest) {
+  const ref = String(req.nextUrl.searchParams.get('ref') ?? '').slice(0, 160);
+  if (!ref) return NextResponse.json({ error: 'No text given.' }, { status: 400 });
+  try {
+    const out = await keep('sentalign-v1', ref, async () => {
+      const approved = await approvedList();
+      const t = await getText(ref, approved);
+      if (!t.verdict.allowed || !t.he.length) return null;
+      const items = t.he.map((h, i) => ({ n: i + 1, hs: heSentences(h), en: (t.en[i] ?? '').replace(/<[^>]+>/g, '').trim() }))
+        .filter((x) => x.hs.length >= 2 && x.en);
+      if (!items.length) return { lines: {} as Record<string, string[]> };
+      await needCredit();
+      const model = await keptModel();
+      const chunks: (typeof items)[] = [];
+      for (let k = 0; k < Math.min(items.length, 80); k += 12) chunks.push(items.slice(k, k + 12));
+      const lines: Record<string, string[]> = {};
+      await Promise.all(chunks.map(async (ch) => {
+        const body = ch.map((x) => `LINE ${x.n}\n${x.hs.map((h, k) => `  [${k + 1}] ${stripNikud(h)}`).join('\n')}\n  English: ${x.en}`).join('\n\n');
+        const r = await runKept({ model: model.id, system: PROMPT, history: [{ role: 'user', content: `${t.ref}\n\n${body}`.slice(0, 30000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 6000 });
+        await logCost({ sessionId: null, kind: 'sentalign', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
+        const d = parseAiJson(r.text, '{') as { lines?: Record<string, unknown> };
+        for (const x of ch) {
+          const a = d?.lines?.[String(x.n)];
+          if (Array.isArray(a) && a.length === x.hs.length && a.every((e) => typeof e === 'string' && e.trim())) lines[String(x.n)] = (a as string[]).map((e) => e.trim().slice(0, 1200));
+        }
+      }));
+      return { lines };
+    }, (v) => !v || !Object.keys(v.lines).length);
+    return NextResponse.json(out ?? { lines: {} });
+  } catch (e) { return NextResponse.json({ error: (e as Error).message || 'Couldn’t line it up just now.' }, { status: 502 }); }
+}

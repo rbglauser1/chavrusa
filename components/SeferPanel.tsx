@@ -89,6 +89,8 @@ function windowHole(size: number, dark: number, night: boolean): React.CSSProper
 }
 
 import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
+import { useSentAlign } from './useSentAlign';
+import { heSentences } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
 
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
@@ -884,6 +886,16 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   useEffect(() => { if (!nextSrc) return; const r = nextSection(nextSrc.ref); if (r) void fetchAhead(r); }, [nextSrc?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!prevSrc) return; const r = prevSection(prevSrc.ref); if (r) void fetchAhead(r); }, [prevSrc?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   const endRef = useRef<HTMLDivElement | null>(null);
+  // Dec 1: Sentence by sentence, lined up by the AI where the English is a free translation (no marked literal words)
+  const freeEn = (x: SourceData | null | undefined) => !!x && !x.enB?.some(Boolean);
+  const alWant = !!settings.interlinear && settings.ilBy === 'sentence';
+  const alMain = useSentAlign(src?.ref, alWant && freeEn(src));
+  const alNext = useSentAlign(nextSrc?.ref, alWant && freeEn(nextSrc));
+  const alPrev = useSentAlign(prevSrc?.ref, alWant && freeEn(prevSrc));
+  const aligned = (al: Record<string, string[]> | null, line: string, n: number, pairs: { he: string; en: string }[] | null) => {
+    const a = al?.[String(n)]; if (!pairs || !a) return pairs;
+    const hs = heSentences(line); return a.length === hs.length ? hs.map((he, k) => ({ ...pairs[0], he, en: a[k] })) : pairs;
+  };
   const nextOutline = useOutline(nextSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!nextSrc && wantSteps(nextSrc?.ref));
   const prevOutline = useOutline(prevSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!prevSrc && wantSteps(prevSrc?.ref));
   const nextPshat = usePshat(nextSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!nextSrc && wantPshat(nextSrc?.ref));
@@ -1274,7 +1286,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     {prevSrc.he.map((line, i) => {
                       const en = prevSrc.en[i] || (prevSrc.en.length ? undefined : prevSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
-                      const pairs = settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, prevSrc.enB?.[i], en, settings.ilBy) : null;
+                      const pairs = aligned(alPrev, line, i + 1, settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, prevSrc.enB?.[i], en, settings.ilBy) : null);
                       return (
                         <div key={`p${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(prevSrc?.ref, i + 1)}
@@ -1350,7 +1362,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               const isOpen = canTranslate && (showAll || open.has(i));
               const en = src.en[i] || (src.en.length ? undefined : src.altEn?.[i]);
               const key = `${src.ref}#${i}`;
-              const pairs = settings.interlinear && isOpen && en ? pairPhrases(line, src.enB?.[i], en, settings.ilBy) : null;
+              const pairs = aligned(alMain, line, i + 1, settings.interlinear && isOpen && en ? pairPhrases(line, src.enB?.[i], en, settings.ilBy) : null);
               const fl = flow?.(i + 1) ?? null;
               // Sentence by sentence, with the sentences marked: each label and color on its own sentence.
               const marks = fl?.sents && pairs && settings.ilBy === 'sentence' && pairs.length === fl.sents.length
@@ -1600,7 +1612,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     {nextSrc.he.map((line, i) => {
                       const en = nextSrc.en[i] || (nextSrc.en.length ? undefined : nextSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
-                      const pairs = settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, nextSrc.enB?.[i], en, settings.ilBy) : null;
+                      const pairs = aligned(alNext, line, i + 1, settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, nextSrc.enB?.[i], en, settings.ilBy) : null);
                       return (
                         <div key={`n${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(nextSrc?.ref, i + 1)}
