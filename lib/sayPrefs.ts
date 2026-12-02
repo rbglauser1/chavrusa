@@ -21,7 +21,7 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'meforshim', icon: '📚', label: 'Meforshim', group: 'Sources' },
   { id: 'halacha', icon: '📜', label: 'Halacha', group: 'Sources' },
   { id: 'widen', icon: '🌐', label: 'Widen it', group: 'Sources' },
-  { id: 'ask', icon: '💬', label: 'Ask', group: 'Practice' },
+  { id: 'ask', icon: '💬', label: 'Ask', group: 'Understand' }, // Dec 1: under Understand
   { id: 'l:Learn with me', icon: '👥', label: 'Learn with me', group: 'Understand' },
   { id: 'l:Read & translate', icon: '🔤', label: 'Read & translate', group: 'Understand' }, // Nov 29
   { id: 'l:Where it goes', icon: '⇄', label: 'Where it goes', group: 'Sources' },

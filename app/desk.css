@@ -783,3 +783,10 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .smp-dots span:nth-child(3) { animation-delay: .4s; }
 @keyframes smp-dot { 0%, 70%, 100% { opacity: .15; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .smp-dots span { animation-duration: 2.4s; } }
+
+/* Dec 1: 🎙 in the Ask box (speak the question); the Ask box on top when the ✦ choices are always shown */
+.mic-dict { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface, #fff); font-size: 17px; line-height: 1; cursor: pointer; }
+.mic-dict.on { background: #C8463C; border-color: #C8463C; animation: mic-dict 1.2s ease-in-out infinite; }
+@keyframes mic-dict { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 70, 60, .35); } 50% { box-shadow: 0 0 0 7px rgba(200, 70, 60, 0); } }
+.sayit-ask-top { display: flex; margin: 6px 0 8px; }
+.sayit-ask { align-items: center; gap: 6px; }

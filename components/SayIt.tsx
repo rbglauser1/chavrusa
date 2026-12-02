@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import SimplePop from './SimplePop';
+import MicDictate from './MicDictate';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
 import ExplainSheet from './ExplainSheet';
@@ -171,7 +172,8 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     post({ say: true, piece: '', si: 0 }).then((d) => setWhole(d.text || 'err')).catch(() => setWhole('err'));
   };
   const ask = () => {
-    const qq = q.trim(); if (!qq || (!anyText && !askOpen && !exp)) return;
+    const qq = q.trim(); if (!qq || (!anyText && !askOpen && !exp && !shown)) return;
+    if (shown && !askOpen && !exp) setAskOpen(true); // Dec 1: from the Ask box on top (always shown)
     const before = thread.filter((x) => x.a && !x.bad).map((x) => ({ q: x.q, a: x.a as string }));
     setThread((t) => [...t, { q: qq, a: null }]); setQ('');
     const put = (a: string, bad = false) => setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a, bad } : x)));
@@ -215,7 +217,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       core('catchup', false, () => window.dispatchEvent(new CustomEvent('chavrusa-catchup', { detail: { ref: lineRef } }))), // Nov 30
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
-      core('ask', askOpen, () => { if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); }),
+      ...(shown ? [] : [core('ask', askOpen, () => { if (exp) { window.setTimeout(() => inp.current?.focus(), 60); return; } setAskOpen((v) => !v); window.setTimeout(() => inp.current?.focus(), 60); })]), // Dec 1: always shown: the Ask box sits on top instead
       core('bechina', false, () => window.dispatchEvent(new Event('chavrusa-bechina'))), // Nov 28: test yourself (was in the ⋯ menu)
     ];
     const m = acts?.();
@@ -290,6 +292,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           })}
           <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
             <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about it, in your own words…'} enterKeyHint="send" dir="auto" />
+            <MicDictate value={q} onText={setQ} />
             <button type="submit" disabled={!q.trim()}>Ask</button>
           </form>
         </span>
@@ -299,6 +302,13 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {/* Dec 1: with the choices always shown (Aa → Always shown), the four headings are simply there: no ✦ to open them */}
       {!shown && <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>}
       {exMode === 'inline' && expBox}
+      {shown && !exp && (
+        <form className="sayit-ask sayit-ask-top" onSubmit={(e) => { e.preventDefault(); ask(); }}>
+          <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : 'Ask about this line, in your own words…'} enterKeyHint="send" dir="auto" />
+          <MicDictate value={q} onText={setQ} />
+          <button type="submit" disabled={!q.trim()}>Ask</button>
+        </form>
+      )}
       {(menu || shown) && menuBody()}
       {simpleOpen && <SimplePop onTalk={(t) => talkOver('Simple', t)} text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
       {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
@@ -358,10 +368,11 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
               </span>
             );
           })}
-          {!exp && askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
-          {!exp && (anyText || askOpen) && (
+          {!exp && !shown && askOpen && !anyText && !thread.length && <span className="sayit-ex-label">Ask</span>}
+          {!exp && !shown && (anyText || askOpen) && (
             <form className="sayit-ask" onSubmit={(e) => { e.preventDefault(); ask(); }}>
               <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} placeholder={thread.length ? 'Ask another…' : anyText ? 'Ask a follow-up…' : 'Ask about this line, in your own words…'} enterKeyHint="send" dir="auto" />
+              <MicDictate value={q} onText={setQ} />
               <button type="submit" disabled={!q.trim()}>Ask</button>
             </form>
           )}
