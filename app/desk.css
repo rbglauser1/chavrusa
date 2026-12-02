@@ -776,3 +776,10 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .smp-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .smp-talk { padding: 10px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fun-a, #2F5F9E) 40%, transparent); background: #fff; color: var(--fun-a, #2F5F9E); font: 600 15px var(--f-ui); cursor: pointer; }
 [data-paper='night'] .sayit-talk, [data-paper='night'] .smp-talk { color: #9fc0ec; border-color: rgba(159, 192, 236, .4); background: transparent; }
+
+/* Dec 1: the Simple bubble's "Turning on the light" with three dots that keep coming, one after another */
+.smp-dots span { display: inline-block; animation: smp-dot 1.2s ease-in-out infinite; }
+.smp-dots span:nth-child(2) { animation-delay: .2s; }
+.smp-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes smp-dot { 0%, 70%, 100% { opacity: .15; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .smp-dots span { animation-duration: 2.4s; } }

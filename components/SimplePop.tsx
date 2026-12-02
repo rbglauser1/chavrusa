@@ -61,7 +61,7 @@ export default function SimplePop({ text, line, from, onClose, onRetry, onTalk }
         {text === 'err' ? (
           <p className="smp-msg">It couldn’t explain just now. <button type="button" className="linklike" onClick={onRetry}>Try again</button></p>
         ) : !ready ? (
-          <p className="smp-msg muted">Turning on the light…</p>
+          <p className="smp-msg muted">Turning on the light<span className="smp-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></p>
         ) : (
           <div ref={words} className={`smp-text${he ? ' he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>
             {parts.map((p, i) => <span key={i} style={{ animationDelay: `${120 + i * 260}ms` }}>{p} </span>)}
