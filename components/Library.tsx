@@ -158,9 +158,13 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   }
 
   const partPath = book?.part ? book.part.split('|') : [];
-  const crumbs = ['Library', ...path, ...(book ? [book.title, ...partPath] : [])];
+  // Dec 2: Recent, My seforim and Today's learning sit in the one trail at the top ("Library › Recent"), with Library as the
+  // one way back (their own "‹ Recent" links are gone).
+  const sub = !book && !path.length ? (showRecent ? 'Recent' : showMine ? 'My seforim' : showToday ? 'Today’s learning' : null) : null;
+  const crumbs = ['Library', ...(sub ? [sub] : []), ...path, ...(book ? [book.title, ...partPath] : [])];
   function goCrumb(i: number) {
-    if (i === 0) { setBook(null); setPath([]); return; }
+    if (i === 0) { setBook(null); setPath([]); setShowRecent(false); setShowMine(false); setShowToday(false); return; }
+    if (sub) return;
     if (i <= path.length) { setBook(null); setPath(path.slice(0, i)); return; }
     if (book && i === path.length + 1) { setBook({ title: book.title }); return; }
     if (book && i > path.length + 1) setBook({ title: book.title, part: partPath.slice(0, i - path.length - 1).join('|') });
@@ -178,7 +182,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
     <div className="lib">
       <div className="lib-crumbs">
         {crumbs.map((c, i) => (
-          <span key={i}>{i > 0 && <span className="sep">›</span>}<button onClick={() => goCrumb(i)} disabled={i === crumbs.length - 1}>{c}</button></span>
+          <span key={i}>{i > 0 && <span className="sep">›</span>}<button onClick={() => goCrumb(i)} disabled={i === crumbs.length - 1}>{i === 0 && crumbs.length > 1 ? `‹ ${c}` : c}</button></span>
         ))}
         <button className="lib-close" onClick={() => onClose()} aria-label="Close library">✕</button>
       </div>
@@ -196,7 +200,6 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
             </button>
           ) : (
             <>
-              <div className="lib-recent-head"><button className="linklike" onClick={() => setShowMine(false)}>‹ My seforim</button></div>
               <MySeforim busy={busy} onOpen={(ref) => open(ref)} />
             </>
           )}
@@ -212,7 +215,6 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
             </button>
           ) : (
             <>
-              <div className="lib-recent-head"><button className="linklike" onClick={() => setShowToday(false)}>‹ Today’s learning</button></div>
               {today === null ? <div className="muted lib-hint">Looking up today…</div>
                 : !today.length ? <div className="muted lib-hint">Couldn’t look up today’s learning just now.</div>
                 : today.map((x) => (
@@ -247,7 +249,6 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           ) : (
             <>
               <div className="lib-recent-head">
-                <button className="linklike" onClick={() => setShowRecent(false)}>‹ Recent</button>
                 <button className="clear-all" onClick={() => { try { localStorage.removeItem('lib-recent'); } catch { /* optional */ } setRecent([]); setShowRecent(false); }}>Clear</button>
               </div>
               {recent.slice(0, 8).map((r) => (
