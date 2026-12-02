@@ -488,6 +488,11 @@ export default function Home() {
   }, [ready, view, settings.theme, settings.homeBg]);
 
   // Apply theme and text sizes.
+  // Dec 1: Playful icons take effect at once (it sat in an effect that didn't rerun for it, so it waited for a refresh).
+  useEffect(() => {
+    document.documentElement.dataset.funicons = settings.playfulIcons ? 'on' : 'off';
+    try { document.cookie = `funicons=${settings.playfulIcons ? 'on' : 'off'}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
+  }, [settings.playfulIcons]);
   useEffect(() => {
     if (settings === DEFAULT_SETTINGS) return; // not loaded yet: keep the look the page opened with
     const root = document.documentElement;
@@ -497,8 +502,6 @@ export default function Home() {
     try { if (!designPreviewOnly.current) document.cookie = `ui=${settings.theme}|${Math.round(settings.heSize)}|${Math.round(settings.enSize)}|${settings.rashiScript ? 'on' : 'off'}|${Math.round(settings.commSize ?? 20)}|${settings.fonts?.[settings.theme]?.en ?? ''}|${settings.fonts?.[settings.theme]?.he ?? ''}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => colorOf(settings, p)).join('.')}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => (settings.bold?.[p] ? 'b' : '-')).join('')}|${settings.fonts?.[settings.theme]?.comm ?? ''}|${guidedPalette(settings.guidedPalette)}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
     root.dataset.paper = settings.paper ?? 'look';
     root.dataset.tex = settings.paperTex ?? 'off'; // Nov 17: paper texture
-    root.dataset.funicons = settings.playfulIcons ? 'on' : 'off'; // Dec 1: Playful icons
-    try { document.cookie = `funicons=${settings.playfulIcons ? 'on' : 'off'}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
     try { document.cookie = `tex=${settings.paperTex ?? 'off'}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
     requestAnimationFrame(() => baseStatus()); // the clock strip takes the page's color (Nov 16)
     try { document.cookie = `paper=${settings.paper ?? 'look'}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }

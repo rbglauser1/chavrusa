@@ -10,6 +10,7 @@ export type SayGroup = (typeof SAY_GROUPS)[number];
 export type SayItem = { id: string; icon: string; label: string; group: SayGroup };
 // The fixed catalog (what Settings lists). The menu also shows your own buttons, which can be hidden from the menu too.
 export const SAY_ITEMS: SayItem[] = [
+  { id: 'simple', icon: '🫧', label: 'Simple', group: 'Understand' }, // Dec 1: back by request: the bubble with the lit bulb, a few plain words
   { id: 'explain', icon: '💡', label: 'Explain', group: 'Understand' }, // Nov 29: Simple · Plain · Whole move, and Ask, in one
   { id: 'catchup', icon: '🔁', label: 'Catch me up', group: 'Understand' }, // Nov 30: coming back after days away
   { id: 'chart', icon: '🧭', label: 'Sugya chart', group: 'Understand' }, // Nov 29: with the line's big picture inside

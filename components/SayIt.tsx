@@ -7,6 +7,7 @@
 // ask a follow-up (and another, and another), answered right there. Settings → The AI → The ✦ and its tools, and Aa.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import SimplePop from './SimplePop';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
 import ExplainSheet from './ExplainSheet';
@@ -205,6 +206,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const core = (id: string, on: boolean, run: It['run'], label?: string): It => { const c = cat(id)!; return { id, icon: c.icon, label: label ?? c.label, group: c.group, on, run }; };
   const menuBody = () => {
     const items: It[] = [
+      core('simple', simpleOpen, (ev) => { goSimple(ev); if (!shown) setMenu(false); }), // Dec 1: the Simple bubble, back
       core('explain', exp, () => toggleExplain()),
       core('catchup', false, () => window.dispatchEvent(new CustomEvent('chavrusa-catchup', { detail: { ref: lineRef } }))), // Nov 30
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
@@ -293,6 +295,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {!shown && <button type="button" className={`sayit-btn sayit-main ${menu ? 'on' : ''}`} onClick={() => { if (!menu) usedAt.current = lastUsed(); setMenu((v) => !v); }} aria-expanded={menu} aria-label="AI help on this line">✦</button>}
       {exMode === 'inline' && expBox}
       {(menu || shown) && menuBody()}
+      {simpleOpen && <SimplePop text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
       {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
       {exp && exMode === 'panel' && deskSlot && createPortal(
         <div className="sx-panel" role="region" aria-label="Explain">
