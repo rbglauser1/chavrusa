@@ -1,6 +1,5 @@
 'use client';
 import type React from 'react';
-import ThinkFirst, { asksQuestion, revealEl } from './ThinkFirst';
 import MachlokesHint from './MachlokesHint';
 import { meforesh } from '@/lib/meforshim';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -1387,10 +1386,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                         {quick.map((x) => (
                           <button key={x.title} data-who={meforesh(nice(x.title)).who} className={`comm-btn mf ${comm[`${i}:${nice(x.title)}`] ? 'on' : ''}`} onClick={() => openLinked(i, x)}>{meforesh(nice(x.title)).he && <span className="mf-he" dir="rtl">{meforesh(nice(x.title)).he}</span>}{nice(x.title)}</button>
                         ))}
-                        {settings.thinkFirst !== false && (kind === 'gemara' || kind === 'mishnah') && asksQuestion(src.en[i]) && !!src.he[i + 1] && (
-                          <ThinkFirst refText={partRef(i)} question={`${stripNikud(src.he[i])}\n${src.en[i] ?? ''}`} answer={`${stripNikud(src.he[i + 1])}\n${src.en[i + 1] ?? ''}`}
-                            onReveal={() => revealEl(bodyRef.current?.querySelector(`.sefer-flow [data-line="${i + 2}"]`))} />
-                        )}
                         {mkLines.has(i) && all.length >= 2 && settings.lineAi !== 'off' && !/ on /i.test(src.ref) && (
                           <MachlokesHint lineRef={partRef(i)} nice={nice} onOpen={(t) => { const x = lineComms(i).find((y) => y.title === t || nice(y.title) === t); if (x) openLinked(i, x); }} />
                         )}

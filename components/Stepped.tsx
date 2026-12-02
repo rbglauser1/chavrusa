@@ -5,7 +5,6 @@
 import Thinking from './Thinking';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Bullets } from './Bullets';
-import ThinkFirst, { revealEl } from './ThinkFirst';
 
 type Step = { label: string; he: string; en: string };
 const cache = new Map<string, Step[]>();
@@ -89,12 +88,6 @@ export default function Stepped({ refText, children, heClass = 'he rashi' }: { r
                 <div className={heClass} dir="rtl">{s.he}</div>
                 {s.en && <div className="stepped-en">{s.en}</div>}
                 <span><StepExplain refText={refText} steps={steps} k={k} /></span>
-                {/* Dec 1: 🤔 on a question, before its answer (the next step) */}
-                {/question|difficult|kashya|challenge|objection/i.test(s.label) && steps[k + 1] && (
-                  <span className="tf-in-step"><ThinkFirst refText={refText} who={refText.match(/^(.*?) on /)?.[1]?.replace(/^Tosafot$/, 'Tosafos') ?? 'the meforesh'}
-                    question={`${s.he}\n${s.en}`} answer={`${steps[k + 1].he}\n${steps[k + 1].en}`}
-                    onReveal={(from) => revealEl(from.closest('.stepped')?.querySelector(`[data-step="${k + 1}"]`))} /></span>
-                )}
               </div>
             ))}
           </div>

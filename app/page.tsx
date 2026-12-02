@@ -367,7 +367,6 @@ export default function Home() {
   useEffect(() => { const go = () => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }; window.addEventListener('chavrusa-recent', go); return () => window.removeEventListener('chavrusa-recent', go); }); // Nov 16: ⋯ → Recent sessions
   useEffect(() => { const open=()=>setSandReview(true); window.addEventListener('sand-review',open); return()=>window.removeEventListener('sand-review',open); }, []);
   // Focus help's "Stop here" (Nov 17): back to Home; the place is kept.
-  useEffect(() => { document.documentElement.dataset.thinkfirst = settings.thinkFirst === false ? 'off' : 'on'; }, [settings.thinkFirst]); // Dec 1: 🤔 Think first buttons
   useEffect(() => { setNameFix(settings.learnerName, settings.learnerSay); }, [settings.learnerName, settings.learnerSay]); // Nov 30: his name written his way in the voice's words
   // Nov 30: a chart's "Began on 2b" step: open that amud at its line
   useEffect(() => {
