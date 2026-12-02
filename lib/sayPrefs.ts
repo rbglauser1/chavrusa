@@ -14,7 +14,8 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'explain', icon: '💡', label: 'Explain', group: 'Understand' }, // Nov 29: Simple · Plain · Whole move, and Ask, in one
   { id: 'catchup', icon: '🔁', label: 'Catch me up', group: 'Understand' }, // Nov 30: coming back after days away
   { id: 'chart', icon: '🧭', label: 'Sugya chart', group: 'Understand' }, // Nov 29: with the line's big picture inside
-  { id: 'kashya', icon: '❓', label: 'Kashya', group: 'Challenge' },
+  { id: 'kashya', icon: '❓', label: 'Kashya', group: 'Challenge' }, // Dec 1: the AI's own
+  { id: 'kashyamf', icon: '📖', label: 'Meforshim’s kashya', group: 'Challenge' }, // Dec 1: only one a meforesh asks
   { id: 'chakira', icon: '⚖️', label: 'Chakira', group: 'Challenge' },
   { id: 'compare', icon: '🔍', label: 'My reading vs Rashi', group: 'Challenge' },
   { id: 'meforshim', icon: '📚', label: 'Meforshim', group: 'Sources' },

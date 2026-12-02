@@ -268,8 +268,14 @@ async function mine(b: Record<string, unknown>, m: RegExpMatchArray | null, what
 // Nov 23: "✦ In my words?" at the end of a line (or of a sentence, in Sentence by sentence): what it says and does, in
 // the chavrusa's own plain words, a few sentences; he can then ask a follow-up (askOnCard). Made once per line or
 // sentence, in his tone, and kept.
-const SAY = `You are a warm, sharp chavrusa. The learner just read the line marked >>> <<< (or, if one sentence of it is given, just that sentence) and tapped "In my words?": say what it means and what it is doing here, in your own plain words, the way you'd put it to him across the table.
-2 to 4 short sentences, at most 70 words. Not a word-for-word translation: the meaning and its point in the flow (what is being asked, answered, proven, or why it matters). Don't repeat the English he already has. No headings, no lists, no markdown, no questions to him. For learning terms and quoted words, write the Hebrew or Aramaic in Hebrew letters.`;
+// Dec 1: 💡 Explain made fuller, a real step up from 🫧 Simple: the meaning, the reasoning, where it sits in the flow,
+// and what Rashi (or the main meforesh given) adds. Rashi and the meforshim on the line are given now.
+const SAY = `You are a warm, sharp chavrusa. The learner tapped Explain on the line marked >>> <<< (or, if one sentence of it is given, just that sentence). He has already had (or can have) the simplest version; give him the fuller one, the way you'd explain it across the table to someone who knows how to learn:
+- what it means and what it is doing here (asking, answering, proving, pushing back, concluding);
+- the reasoning behind it: why it says this, the sevara or logic that drives it;
+- how it connects to what came just before and where the sugya (or the siman, the pasuk) is heading;
+- what Rashi adds, or the main meforesh given if Rashi says nothing here, named; only from the text given, never invented; skip this if none is given or it adds nothing.
+About 120 to 160 words, in plain flowing prose (two or three short paragraphs at most). Not a word-for-word translation; don't repeat the English he already has. No headings, no lists, no markdown, no questions to him. For learning terms and quoted words, write the Hebrew or Aramaic in Hebrew letters.`;
 
 // Nov 26: ✦ Simple: the most basic, rudimentary explanation of the move, for someone just starting, set in the larger
 // picture of the sugya (the whole amud is given so it can say where this step stands). Made once per line and kept.
@@ -283,19 +289,21 @@ async function sayInMyWords(b: { piece?: unknown; si?: unknown; simple?: unknown
   const si = Math.max(0, Math.round(Number(b.si) || 0));
   const t = await toneNow();
   const simple = b.simple === true;
-  const kind = `${simple ? 'simple1' : 'say1'}-${t.custom ? t.tag : t.awake ? 'awake' : 'calm'}`;
+  const kind = `${simple ? 'simple1' : 'say2'}-${t.custom ? t.tag : t.awake ? 'awake' : 'calm'}`;
   try {
     const out = await keep(kind, `${m[1]}:${n}:${si}`, async () => {
       await needCredit();
       const approved = await approvedList();
       const s = await getText(m[1], approved);
       if (!s.verdict.allowed || !s.he.length) return { text: '' };
+      const lam = simple ? null : await prepareLamdan(m[1], [n], approved, 6000).catch(() => null); // Dec 1: Rashi and the meforshim, for the fuller Explain
+      const mf = lam && !/^\(No commentaries/.test(lam) ? `\n\n---\nThe meforshim on this line:\n${lam.replace(/\n\(Also on these lines[\s\S]*$/, '')}` : '';
       const model = await keptModel();
       const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your explanation')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
       const r = await runKept({
         lang: true, model: model.id, system: `${simple ? SIMPLE : SAY}\n\n${SCOPE}${toneText}`,
-        history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}${simple ? `\n\n---\nThe whole amud, for the larger picture (English):\n${s.en.map((e, i) => `[${i + 1}]${i + 1 === n ? ' >>>' : ''} ${e.replace(/<[^>]+>/g, '').slice(0, 400)}`).join('\n').slice(0, 14000)}` : ''}` }],
-        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: simple ? 900 : 800,
+        history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}${mf}${mf}${simple ? `\n\n---\nThe whole amud, for the larger picture (English):\n${s.en.map((e, i) => `[${i + 1}]${i + 1 === n ? ' >>>' : ''} ${e.replace(/<[^>]+>/g, '').slice(0, 400)}`).join('\n').slice(0, 14000)}` : ''}` }],
+        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: simple ? 900 : 1500,
       });
       await logCost({ sessionId: null, kind: simple ? 'simple' : 'say', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
       const text = unlabel(r.text.replace(/^#+\s*/gm, '').replace(/\*\*|__/g, '')).slice(0, 1500);
@@ -319,7 +327,11 @@ function wholeSentences(t: string) {
 // Rambam, the Shulchan Aruch and Mishnah Berurah, the same sugya elsewhere in Shas, Midrash, mussar). Made once per line
 // or sentence and kind, in his tone, and kept.
 const EXPANDS: Record<string, { label: string; ask: string; cats: string[] }> = {
-  kashya: { label: 'A kashya', cats: ['Commentary', 'Talmud'], ask: `Bring a real kashya on it. If one of the meforshim given asks one (Tosafos above all), bring that: who asks, the kashya sharply in a sentence, and the answer (or answers, and who gives each). If none of them asks one here, bring the natural kashya a sharp learner would ask, say plainly that it is your own question, and show how the sugya or the meforshim given answer it.` },
+  // Dec 1: two buttons. Kashya: the AI's own question (the learner liked it: a real question, said plainly to be its own,
+  // answered from the text, the meforshim given, or a sevara), on any sefer in the Library. Meforshim's kashya: only a
+  // kashya a meforesh actually asks here, or a plain "none of them asks one here".
+  kashya: { label: 'A kashya', cats: ['Commentary', 'Talmud'], ask: `Bring YOUR OWN kashya on it: the natural, real question a sharp learner would ask here (from the logic of the piece, the words, a seeming contradiction, or how it fits life), not a quibble. Say plainly that it is your own question. Then answer it: from the text itself, the meforshim given (named), or your own sevara (said so plainly). If a meforesh given happens to ask the same, you may say he touches on it.` },
+  kashyamf: { label: "Meforshim's kashya", cats: ['Commentary', 'Talmud'], ask: `Bring a kashya that one of the meforshim given actually asks on this piece (Tosafos above all, then the other Rishonim and Acharonim given): who asks it (named exactly, with the דיבור המתחיל when there is one), the kashya sharply in a sentence or two, and the answer or answers, each with who gives it. Only from the texts given: never invent one or put a question in a meforesh's mouth. If none of the meforshim given asks a kashya here, say so plainly in one sentence, and add that "Kashya" gives a question of my own.` },
   // Nov 23: the chavrusa's OWN sharp kashya, as a challenger across the table, whether or not a meforesh asks one.
   challenge: { label: 'Sharp kashya', cats: ['Commentary', 'Talmud'], ask: `Be the sharp challenger across the table: give YOUR OWN sharpest kashya on it, whether or not a meforesh asks one. A real difficulty, not a quibble: from the logic of the piece itself, from a contradiction with another line or sugya, from a pasuk, or from a case where the din seems not to fit. Put it pointedly, in one to three sentences, the way a chavrusa bangs on the table. If one of the meforshim given asks the same, don't just repeat him: sharpen it or take it one step further, and you may say he touches on it. Then, on its own line starting exactly with "ANSWER:", a possible answer in two to four sentences: from the sugya, from a meforesh given (named), or from a sevara, saying plainly when it is your own suggestion.` },
   chakira: { label: 'A chakira', cats: ['Commentary', 'Talmud', 'Halakhah'], ask: `Frame the chakira under it: the two ways to understand the din (in the gavra or the cheftza? one din or tzvei dinim? the cause or the definition? …), each side in a sentence, what in the text or the meforshim given leans to each, and the נפקא מינה between them. Only a real chakira that this piece supports; never force one.` },
@@ -340,7 +352,7 @@ async function expandInyan(b: { expand?: unknown; piece?: unknown; si?: unknown 
   const piece = String(b.piece ?? '').trim().slice(0, 1500);
   const si = Math.max(0, Math.round(Number(b.si) || 0));
   const t = await toneNow();
-  const kind = `expand1-${kindName}-${t.custom ? t.tag : t.awake ? 'awake' : 'calm'}`;
+  const kind = `expand${/^kashya/.test(kindName) ? '2' : '1'}-${kindName}-${t.custom ? t.tag : t.awake ? 'awake' : 'calm'}`; // Dec 1: the kashyas made anew (split in two, and one came back cut off)
   try {
     const out = await keep(kind, `${m[1]}:${n}:${si}`, async () => {
       await needCredit();
@@ -369,10 +381,10 @@ async function expandInyan(b: { expand?: unknown; piece?: unknown; si?: unknown 
       const r = await runKept({
         lang: true, model: model.id, system: `${EXPAND_RULES}\n\n${ex.ask}\n\n${SCOPE}${toneText}`,
         history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}\n\n---\n${sourcesBlock.slice(0, 16000)}` }],
-        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 900,
+        tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 1500, // Dec 1: room enough (a kashya came back cut off mid-word)
       });
       await logCost({ sessionId: null, kind: `expand-${kindName}`, provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
-      const text = unlabel(r.text.replace(/^#+\s*/gm, '').replace(/\*\*|__/g, '')).slice(0, 2500);
+      const text = unlabel(r.text.replace(/^#+\s*/gm, '').replace(/\*\*|__/g, '')).slice(0, 4000);
       if (text.length < 30) throw new Error('It did not come back.');
       return { text, sources: texts.map((x) => x.ref) };
     }, (x) => !x.text);
