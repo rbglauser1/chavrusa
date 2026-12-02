@@ -805,3 +805,4 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) { display: none !important; }
 
 .sayit-ask button[type='submit'] { padding: 7px 12px; margin-bottom: 4px; }
+.lib-recent-head .clear-all:only-child { margin-left: auto; } /* Dec 2: Clear stays on the right now that ‹ Recent is gone */
