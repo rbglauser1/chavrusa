@@ -1,4 +1,5 @@
 'use client';
+// Dec 1: the meforshim and the ✦ AI buttons are now one choice, near the top: always shown, or on the line he taps.
 // Nov 23: the "Aa" button beside ⋯ in the sefer's header: the reading options he reaches for most, one tap away, without
 // going into Settings: Hebrew and English or Hebrew only, how the English is laid out (under the line, sentence by
 // sentence, phrase by phrase), under each piece the full English or only the translation, the translation in bold,
@@ -47,6 +48,10 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
     <div ref={box} className="ql" role="dialog" aria-label="Reading options">
       <button className={`ql-sefaria ${isSefariaLook(s) ? 'on' : ''}`} onClick={() => onSet(sefariaLook(s))}>{isSefariaLook(s) ? '✓ Sefaria look' : 'Make it look like Sefaria'}<small>Taamey Frank · Garamond 18 · bold translation</small></button>
       <Row label="Show" value={en ? 'both' : 'he'} options={[['both', 'Hebrew + English'], ['he', 'Hebrew only']]} onPick={(v) => onSet({ seferEnglish: v === 'both' })} />
+      {/* Dec 1: one choice for both: the meforshim and the ✦ AI buttons under every line, or only on the line he taps
+          (Off for the AI buttons stays in All settings → Learning style) */}
+      <Row label="Meforshim and ✦ AI buttons" value={s.autoComms && (s.lineAi ?? 'all') === 'all' ? 'all' : !s.autoComms && s.lineAi === 'tap' ? 'tap' : ('' as 'all')}
+        options={[['all', 'Always shown'], ['tap', 'When I tap a line']]} onPick={(v) => onSet(v === 'all' ? { autoComms: true, lineAi: 'all' } : { autoComms: false, lineAi: 'tap' })} />
       {en && (
         <>
           <Row label="English" value={layout} options={[['line', 'Under the line'], ['sentence', 'By sentence'], ['phrase', 'By phrase']]}
@@ -59,8 +64,6 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
           <Row label="Translation" value={s.enBold === false ? 'off' : 'on'} options={[['on', 'Bold'], ['off', 'Not bold']]} onPick={(v) => onSet({ enBold: v === 'on' })} />
         </>
       )}
-      <Row label="Meforshim (Rashi, Tosafos…)" value={s.autoComms ? 'all' : 'tap'} options={[['tap', 'When I tap a line'], ['all', 'Under every line']]} onPick={(v) => onSet({ autoComms: v === 'all' })} />
-      <Row label="✦ AI buttons on the lines (Step and the ✦ menu)" value={s.lineAi ?? 'all'} options={[['all', 'Every line'], ['tap', 'Line I tap'], ['off', 'Off']]} onPick={(v) => onSet({ lineAi: v as 'all' | 'tap' | 'off' })} />
       {(s.lineAi ?? 'all') !== 'off' && <Row label="✦ button at the end of each line (In my words, Pshat, chart, Go deeper)" value={s.sayIt === false ? 'off' : 'on'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ sayIt: v === 'on' })} />}
       {(s.lineAi ?? 'all') !== 'off' && s.sayIt !== false && <Row label="✦ choices (In my words, Pshat, Kashya…)" value={s.sayMenu ?? 'tap'} options={[['tap', 'When I tap ✦'], ['open', 'Always shown']]} onPick={(v) => onSet({ sayMenu: v as 'tap' | 'open' })} />}
       <Row label="Color the give and take ✦ AI" value={s.flowColors ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onSet({ flowColors: v === 'on' })} />
