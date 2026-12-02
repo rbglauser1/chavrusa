@@ -121,7 +121,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // (Nov 10: ✕ left a blank page with no way out).
   // Nov 15: after a text was opened from the Library, closing it never means "close the sefer" (the new text hasn't
   // reached `sources` yet on a fresh start, which sent the learner back to Home).
-  const closeLib = (opened?: boolean) => { setShowLib(false); if (!opened && !sources.length) onClose(); };
+  const closeLib = (opened?: boolean) => { setShowLib(false); const back = libReopened.current; libReopened.current = false; if (!opened && (!sources.length || back)) onClose(); }; // Dec 1: reopened by ‹ from a text: ‹ again goes Home
   useBackLayer(showLib, () => closeLib()); // back closes the Library
   // The reading window shades the screen: the phone's top strip (clock, battery) takes the same shade (Nov 16).
   const windowOn = settings.focusMode === 'window' && !!sources[selected] && !showLib;
@@ -759,11 +759,25 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
 
   // Previous / next amud, perek or siman: open it as the page in front of you.
   const [turning, setTurning] = useState(false);
+  const turningRef = useRef(false);
   async function turn(ref: string) {
     if (!onOpenExact) { void onOpenRef(ref); return; }
-    setTurning(true);
-    try { await onOpenExact(ref); } finally { setTurning(false); }
+    setTurning(true); turningRef.current = true;
+    try { await onOpenExact(ref); } finally { setTurning(false); turningRef.current = false; }
   }
+  // Dec 1: a text picked in the Library: the ‹ goes back to the Library, where he was (the perakim of that sefer), not
+  // Home. It stays so while he reads on into the next perek; a text opened any other way goes back Home as before.
+  const libPick = useRef(false), libReopened = useRef(false);
+  const [libBackOn, setLibBackOn] = useState(false);
+  useEffect(() => {
+    if (!src?.ref) return;
+    if (libPick.current) { libPick.current = false; setLibBackOn(true); } else if (!promoteTo.current && !turningRef.current) setLibBackOn(false);
+  }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const go = (e: Event) => { const d = (e as CustomEvent<{ handled: boolean }>).detail; if (!libBackOn || !src || showLib) return; if (d) d.handled = true; libReopened.current = true; setShowLib(true); };
+    window.addEventListener('chavrusa-back-lib', go);
+    return () => window.removeEventListener('chavrusa-back-lib', go);
+  }, [libBackOn, src, showLib]);
   // A new amud opened: start at its top (unless the chavrusa put us on a later line).
   useEffect(() => {
     scrolled.current = false;
@@ -862,9 +876,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Fetch the neighbors quietly (a moment after opening, so the amud itself comes first). Nothing is shown until the pull.
   useEffect(() => {
     if (!src || isComm) return;
-    const t = window.setTimeout(() => { if (nextRef) void fetchAhead(nextRef); if (prevRef) void fetchAhead(prevRef); }, 700);
+    const t = window.setTimeout(() => { if (nextRef) void fetchAhead(nextRef); if (prevRef) void fetchAhead(prevRef); }, 250); // Dec 1: sooner (was 700)
     return () => window.clearTimeout(t);
   }, [src?.ref]);
+  // Dec 1: short sections (a siman of Kitzur) ran out before the one after was fetched, and the page stopped at the
+  // end until it came. Now, once the next (or previous) section is in, the one after it (or before it) is fetched too.
+  useEffect(() => { if (!nextSrc) return; const r = nextSection(nextSrc.ref); if (r) void fetchAhead(r); }, [nextSrc?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!prevSrc) return; const r = prevSection(prevSrc.ref); if (r) void fetchAhead(r); }, [prevSrc?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   const endRef = useRef<HTMLDivElement | null>(null);
   const nextOutline = useOutline(nextSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!nextSrc && wantSteps(nextSrc?.ref));
   const prevOutline = useOutline(prevSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!prevSrc && wantSteps(prevSrc?.ref));
@@ -1157,7 +1175,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       {/* (The "Go to" box was removed: open places from the Library, or just tell the chavrusa.) */}
 
       {/* The library stays where you left it (hidden, not closed), so you can go back up a level later. */}
-      {libUsed && <div style={showLib ? { display: 'contents' } : { display: 'none' }}><Library shown={showLib} mine={!!settings.mySeforim} onOpen={onOpenExact ?? onOpenRef} onClose={closeLib} /></div>}
+      {libUsed && <div style={showLib ? { display: 'contents' } : { display: 'none' }}><Library shown={showLib} mine={!!settings.mySeforim} onOpen={((...a: unknown[]) => { libPick.current = true; libReopened.current = false; return ((onOpenExact ?? onOpenRef) as (...x: unknown[]) => unknown)(...a); }) as typeof onOpenRef} onClose={closeLib} /></div>}
 
       {!showLib && sources.length > 0 && (
         <div className="sefer-tabs">
