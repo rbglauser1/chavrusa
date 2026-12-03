@@ -23,6 +23,7 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   rFont?: 'rashi' | 'noto' | 'tnr' | 'app'; // Dec 2: 'rashi' = the app's own Rashi script (Mekorot Rashi), 'noto' = Noto Rashi
   rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
   onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
+  aiBtn?: boolean; rtBtn?: boolean; // Dec 2: the ✦ and the 🔤 Read & translate on each pasuk, each optional (on unless turned off)
   trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
 };
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
@@ -193,6 +194,8 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           </>}
           <label>Made by</label>
           <span className="tt-seg">{([['quick', 'Quick (Haiku)'], ['full', 'Full (main model)']] as const).map(([k, t]) => <button key={k} className={(p.quick ? 'quick' : 'full') === k ? 'on' : ''} onClick={() => set({ quick: k === 'quick' })}>{t}</button>)}</span>
+          <label>On each pasuk</label>
+          <span className="tt-seg">{([['aiBtn', '✦ AI'], ['rtBtn', '🔤 Read & translate']] as const).map(([k, t]) => <button key={k} className={p[k] !== false ? 'on' : ''} aria-pressed={p[k] !== false} onClick={() => set({ [k]: p[k] === false } as Partial<Prefs>)}>{p[k] !== false ? '✓ ' : ''}{t}</button>)}</span>
           <label>English</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
           <p className="muted tt-help" style={{ margin: '6px 0 0' }}>Each translation underneath follows its text&rsquo;s size, a little smaller.</p>
@@ -222,7 +225,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
             {p.rashi && !p.trRashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
             {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} cls="sm-tr-rashi" size={p.rashiSize} mid={!!p.rashiSonnet} /></>}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
-            <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
+            {(p.aiBtn !== false || p.rtBtn !== false) && <div className="sm-ai">{p.aiBtn !== false && <SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} />}{p.rtBtn !== false && <button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button>}</div>}
           </div>
         ))}
         {loading && perakim.length > 0 && <p className="muted"><span className="wait-dots"><span /><span /><span /></span></p>}
