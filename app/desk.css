@@ -883,3 +883,14 @@ button.sm-where { border: 0; background: none; padding: 0; text-align: start; cu
 .sm-go button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .sm-go button.on small { color: rgba(255,255,255,.85); }
 .sm-next { display: block; margin: 12px auto 0; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--accent); color: #fff; font: 600 15px var(--f-ui); cursor: pointer; }
+
+/* Dec 3: Shnayim Mikra: ✎ Note on each pasuk, and his notes under it */
+.sm-ai .note-add { border: 1px solid var(--rule); background: var(--surface, #fff); border-radius: 999px; padding: 5px 12px; font: 600 13px var(--f-ui); color: var(--accent); cursor: pointer; }
+.sm-ai .note-add-edit { flex-basis: 100%; }
+.sm-notes { margin: 6px 0 2px; display: flex; flex-direction: column; gap: 4px; }
+.sm-note { font: 14.5px/1.45 var(--f-ui); color: var(--ink, inherit); background: color-mix(in srgb, #E8B931 14%, transparent); border-inline-start: 3px solid #E8B931; border-radius: 8px; padding: 5px 10px; white-space: pre-wrap; }
+
+/* Dec 3: Notebook: a heading for each place (Parshas Vayishlach → Perek 32 · Pasuk 4; Daf 6a → Line 4) */
+.nb-sec-head { font-weight: 700; font-size: 14px; margin-top: 10px; }
+.nb-sub-head { font: 600 12px var(--f-ui); color: var(--soft); margin: 8px 0 4px; letter-spacing: .01em; }
+.nb-sub + .nb-sub { margin-top: 2px; }

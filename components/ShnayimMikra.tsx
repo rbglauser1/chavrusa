@@ -13,6 +13,8 @@ import Icon from './Icon';
 import { addHistory } from '@/lib/history';
 import type { Settings } from '@/lib/config';
 import { markLearned, smMark, smMarks, streak, windowHole } from '@/lib/focus';
+import NoteAdd from './NoteAdd';
+import { stripNikud } from '@/lib/hebrew';
 
 type Pos = { book: string; perek: number; pasuk: number };
 type HeEn = { he: string; en: string };
@@ -26,7 +28,8 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
   onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
   doneBox?: boolean; // Dec 3: a box by each pasuk to mark it done (on unless turned off)
-  aiBtn?: boolean; rtBtn?: boolean; // Dec 2: the ✦ and the 🔤 Read & translate on each pasuk, each optional (on unless turned off)
+  aiBtn?: boolean; rtBtn?: boolean;
+  noteBtn?: boolean; // Dec 3: ✎ Note on each pasuk (on unless turned off; Settings → Notes off hides it too) // Dec 2: the ✦ and the 🔤 Read & translate on each pasuk, each optional (on unless turned off)
   trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
 };
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
@@ -135,6 +138,10 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
   const [at, setAt] = useState<Pos>(start);
   const [tt, setTt] = useState<{ perek: number; pasuk: number } | null>(null);
   const [marks, setMarks] = useState<Record<string, number>>(() => smMarks()); // Dec 3: pesukim marked done this week
+  // Dec 3: his notes on these pesukim (from here or from the Sefer), shown under each pasuk; ✎ Note adds one.
+  const notesOn = settings?.notes !== false;
+  const [pnotes, setPnotes] = useState<Record<string, { id: string; text: string; on?: string }[]>>({});
+  const notesKey = useRef('');
   const [cur, setCur] = useState(0); // Dec 3: the pasuk you're on (for one at a time and the glow): at the reading point
   const [win, setWin] = useState<string | null>(null); // Dec 3: a small win
   const cheerUp = (t: string) => { setWin(t); window.setTimeout(() => setWin((w) => (w === t ? null : w)), 3200); };
@@ -170,6 +177,19 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
     window.setTimeout(() => box.current?.querySelector(`[data-p="${start.perek}:${start.pasuk}"]`)?.scrollIntoView({ block: 'start' }), 60);
   }, [perakim]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!notesOn) return;
+    const refs = perakim.map((x) => `${start.book} ${x.perek}`);
+    const get = (force: boolean) => {
+      const k = refs.join('|'); if (!force && k === notesKey.current) return; notesKey.current = k;
+      Promise.all(refs.map((r) => fetch(`/api/notes?ref=${encodeURIComponent(r)}`).then((x) => x.json()).then((d) => ({ r, notes: (d.notes ?? []) as { id: string; n: number; text: string; on?: string; created: string }[] })).catch(() => ({ r, notes: [] }))))
+        .then((xs) => { const m: Record<string, { id: string; text: string; on?: string }[]> = {}; for (const { r, notes } of xs) for (const x of [...notes].sort((a, b) => a.created.localeCompare(b.created))) { const key = `${r.replace(/^.* /, '')}:${x.n}`; (m[key] ??= []).push(x); } setPnotes(m); });
+    };
+    get(false);
+    const on = () => get(true);
+    window.addEventListener('chavrusa-notes', on);
+    return () => window.removeEventListener('chavrusa-notes', on);
+  }, [perakim, notesOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nov 29: opening it counts as the last thing learned (Home's Return to your learning, and Recent), before any scrolling.
   useEffect(() => {
     try {
@@ -290,7 +310,7 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <label>Mark each pasuk done</label>
           <span className="tt-seg">{([['on', 'On'], ['off', 'Off']] as const).map(([k, t]) => <button key={k} className={(p.doneBox !== false ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ doneBox: k === 'on' })}>{t}</button>)}</span>
           <label>On each pasuk</label>
-          <span className="tt-seg">{([['aiBtn', '✦ AI'], ['rtBtn', '🔤 Read & translate']] as const).map(([k, t]) => <button key={k} className={p[k] !== false ? 'on' : ''} aria-pressed={p[k] !== false} onClick={() => set({ [k]: p[k] === false } as Partial<Prefs>)}>{p[k] !== false ? '✓ ' : ''}{t}</button>)}</span>
+          <span className="tt-seg">{([['aiBtn', '✦ AI'], ['rtBtn', '🔤 Read & translate'], ['noteBtn', '✎ Note']] as const).map(([k, t]) => <button key={k} className={p[k] !== false ? 'on' : ''} aria-pressed={p[k] !== false} onClick={() => set({ [k]: p[k] === false } as Partial<Prefs>)}>{p[k] !== false ? '✓ ' : ''}{t}</button>)}</span>
           <label>English</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
           <p className="muted tt-help" style={{ margin: '6px 0 0' }}>Each translation underneath follows its text&rsquo;s size, a little smaller.</p>
@@ -320,7 +340,8 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
             {p.rashi && !p.trRashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
             {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} cls="sm-tr-rashi" size={p.rashiSize} mid={!!p.rashiSonnet} /></>}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
-            {(p.doneBox !== false || p.aiBtn !== false || p.rtBtn !== false) && <div className="sm-ai">{p.doneBox !== false && <button className={`sm-check${marks[keyOf(pos)] ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleMark(pos); }} aria-pressed={!!marks[keyOf(pos)]} aria-label={marks[keyOf(pos)] ? 'Done (tap to undo)' : 'Mark this pasuk done'}>{marks[keyOf(pos)] ? '✓' : ''}</button>}{p.aiBtn !== false && <SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} />}{p.rtBtn !== false && <button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button>}</div>}
+            {notesOn && (pnotes[`${pos.perek}:${pos.pasuk}`] ?? []).length > 0 && <div className="sm-notes">{pnotes[`${pos.perek}:${pos.pasuk}`].map((x) => <div key={x.id} className="sm-note" dir="auto">✎ {x.text}</div>)}</div>}
+            {(p.doneBox !== false || p.aiBtn !== false || p.rtBtn !== false || (notesOn && p.noteBtn !== false)) && <div className="sm-ai">{p.doneBox !== false && <button className={`sm-check${marks[keyOf(pos)] ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleMark(pos); }} aria-pressed={!!marks[keyOf(pos)]} aria-label={marks[keyOf(pos)] ? 'Done (tap to undo)' : 'Mark this pasuk done'}>{marks[keyOf(pos)] ? '✓' : ''}</button>}{p.aiBtn !== false && <SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} />}{p.rtBtn !== false && <button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button>}{notesOn && p.noteBtn !== false && <NoteAdd refText={`${start.book} ${pos.perek}`} n={pos.pasuk} on="Shnayim Mikra" quote={stripNikud(untag(he)).split(' ').slice(0, 7).join(' ')} label="✎ Note" />}</div>}
           </div>
         ))}
         {loading && perakim.length > 0 && <p className="muted"><span className="wait-dots"><span /><span /><span /></span></p>}

@@ -16,9 +16,63 @@ type View = 'sefer' | 'topics' | 'newest';
 const tagsOf = (text: string) => [...new Set((text.match(/#[\p{L}\p{N}_-]+/gu) ?? []).map((t) => t.slice(1).toLowerCase()))];
 // "Yoma 6a" → "Yoma"; "Genesis 24" → "Genesis"; "Mishnah Yoma 1" → "Mishnah Yoma"; "Rashi on Yoma 6a" → "Yoma"
 const bookOf = (ref: string) => (ref ? ref.replace(/^.* on /, '').replace(/ \d+[ab]?(:\d+)?$/, '') : 'Pages of your own');
+
+// Dec 3: where a note sits, as a learner would say it, for the headings: a parsha, then "Perek 32 · Pasuk 4"; a daf,
+// then "Line 4"; a perek of Mishnah, then "Mishnah 3". (Notes are still kept as ref + line, so nothing old changes.)
+const CHUMASH: Record<string, [string, string]> = { Genesis: ['Bereishis', 'בראשית'], Exodus: ['Shemos', 'שמות'], Leviticus: ['Vayikra', 'ויקרא'], Numbers: ['Bamidbar', 'במדבר'], Deuteronomy: ['Devarim', 'דברים'] };
+const TANACH = new Set(['Joshua', 'Judges', 'I Samuel', 'II Samuel', 'I Kings', 'II Kings', 'Isaiah', 'Jeremiah', 'Ezekiel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Psalms', 'Proverbs', 'Job', 'Song of Songs', 'Ruth', 'Lamentations', 'Ecclesiastes', 'Esther', 'Daniel', 'Ezra', 'Nehemiah', 'I Chronicles', 'II Chronicles']);
+type Parsha = { name: string; he: string; start: string };
+type Place = { book: string; bookLabel: string; sec: string; secSort: number; sub: string; subSort: number; short: string };
+function placeOf(x: Note, parshiyos: Record<string, Parsha[]>): Place {
+  if (!x.ref) return { book: 'Pages of your own', bookLabel: 'Pages of your own', sec: '', secSort: 0, sub: '', subSort: 0, short: 'A page of your own' };
+  const base = x.ref.replace(/^.* on /, ''), book = bookOf(x.ref);
+  const ch = base.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+)$/);
+  if (ch) {
+    const perek = +ch[2], pasuk = x.n || 1, [en, he] = CHUMASH[ch[1]];
+    const ps = parshiyos[ch[1]] ?? [];
+    let k = -1;
+    ps.forEach((p, i) => { const m = p.start.match(/(\d+):(\d+)$/); if (m && (+m[1] < perek || (+m[1] === perek && +m[2] <= pasuk))) k = i; });
+    const par = k >= 0 ? ps[k] : null;
+    return { book, bookLabel: `${en} · ${he}`, sec: par ? `Parshas ${par.name} · ${par.he}` : `Perek ${perek}`, secSort: par ? k : perek, sub: par ? `Perek ${perek} · Pasuk ${pasuk}` : `Pasuk ${pasuk}`, subSort: perek * 1000 + pasuk, short: `${en} ${perek}:${pasuk}${par ? ` · ${par.name}` : ''}` };
+  }
+  const daf = base.match(/^(.*) (\d+)([ab])$/);
+  if (daf) { const d = +daf[2], a = daf[3]; return { book, bookLabel: book, sec: `Daf ${d}${a}`, secSort: d * 2 + (a === 'b' ? 1 : 0), sub: x.n ? `Line ${x.n}` : '', subSort: x.n, short: `${book} ${d}${a}${x.n ? `, line ${x.n}` : ''}` }; }
+  const num = base.match(/^(.*) (\d+)$/);
+  if (num) {
+    const pk = +num[2];
+    if (/^Mishnah /.test(num[1])) return { book, bookLabel: book, sec: `Perek ${pk}`, secSort: pk, sub: x.n ? `Mishnah ${x.n}` : '', subSort: x.n, short: `${book} ${pk}:${x.n || 1}` };
+    if (TANACH.has(num[1])) return { book, bookLabel: book, sec: `Perek ${pk}`, secSort: pk, sub: x.n ? `Pasuk ${x.n}` : '', subSort: x.n, short: `${book} ${pk}:${x.n || 1}` };
+    return { book, bookLabel: book, sec: base, secSort: pk, sub: x.n ? `Line ${x.n}` : '', subSort: x.n, short: `${base}${x.n ? `, line ${x.n}` : ''}` };
+  }
+  return { book, bookLabel: book, sec: base, secSort: 0, sub: x.n ? `Line ${x.n}` : '', subSort: x.n, short: `${base}${x.n ? `, line ${x.n}` : ''}` };
+}
+const BOOK_ORDER = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'];
+type Group = { book: string; label: string; secs: { sec: string; subs: { sub: string; notes: Note[] }[] }[]; count: number };
+function grouped(list: Note[], parshiyos: Record<string, Parsha[]>): Group[] {
+  const books = new Map<string, { label: string; secs: Map<string, { sort: number; subs: Map<string, { sort: number; notes: Note[] }> }> }>();
+  for (const x of list) {
+    const pl = placeOf(x, parshiyos);
+    if (!books.has(pl.book)) books.set(pl.book, { label: pl.bookLabel, secs: new Map() });
+    const b = books.get(pl.book)!;
+    if (!b.secs.has(pl.sec)) b.secs.set(pl.sec, { sort: pl.secSort, subs: new Map() });
+    const sc = b.secs.get(pl.sec)!;
+    if (!sc.subs.has(pl.sub)) sc.subs.set(pl.sub, { sort: pl.subSort, notes: [] });
+    sc.subs.get(pl.sub)!.notes.push(x);
+  }
+  const rank = (b: string) => (b === 'Pages of your own' ? 2 : BOOK_ORDER.includes(b) ? 0 : 1);
+  return [...books.entries()]
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || (rank(a[0]) === 0 ? BOOK_ORDER.indexOf(a[0]) - BOOK_ORDER.indexOf(b[0]) : a[0].localeCompare(b[0])))
+    .map(([book, b]) => {
+      const secs = [...b.secs.entries()].sort((p, q) => p[1].sort - q[1].sort || p[0].localeCompare(q[0])).map(([sec, sc]) => ({
+        sec, subs: [...sc.subs.entries()].sort((p, q) => p[1].sort - q[1].sort).map(([sub, v]) => ({ sub, notes: [...v.notes].sort((p, q) => p.created.localeCompare(q.created)) })),
+      }));
+      return { book, label: b.label, secs, count: secs.reduce((k, s) => k + s.subs.reduce((j, u) => j + u.notes.length, 0), 0) };
+    });
+}
 // Notes whose words the AI wrote (What we learned, a saved chat): they say so first.
 const aiNote = (x: Note) => /^what we learned|^a chat with the AI/.test(x.on ?? '');
-const where = (x: Note) => (x.ref ? `${x.ref}${x.n ? `, line ${x.n}` : ''}${x.on ? ` · on ${x.on}` : ''}` : 'A page of your own');
+let PARSHIYOS: Record<string, Parsha[]> = {}; // filled when the Notebook opens (for the parsha names)
+const where = (x: Note) => (x.ref ? `${placeOf(x, PARSHIYOS).short}${x.on ? ` · on ${x.on}` : ''}` : 'A page of your own');
 
 function Text({ text, onTag }: { text: string; onTag: (t: string) => void }) {
   const parts = text.split(/(#[\p{L}\p{N}_-]+)/u);
@@ -36,6 +90,14 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
   const [pageAudio, setPageAudio] = useState<string | null>(null); // a voice note recorded for a new page
   const load = () => fetch('/api/notes').then((r) => r.json()).then((d) => setNotes(d.notes ?? [])).catch(() => setNotes([]));
   useEffect(() => { void load(); }, []);
+  // Dec 3: the parshiyos of each chumash he has notes in, so Chumash notes sit under their parsha.
+  const [parshiyos, setParshiyos] = useState<Record<string, Parsha[]>>({});
+  useEffect(() => {
+    const need = [...new Set((notes ?? []).map((x) => x.ref.replace(/^.* on /, '').match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) \d+$/)?.[1]).filter(Boolean) as string[])].filter((b) => !parshiyos[b]);
+    if (!need.length) return;
+    Promise.all(need.map((b) => fetch(`/api/library?book=${encodeURIComponent(b)}`).then((r) => r.json()).then((d) => [b, (d.parshiyos ?? []) as Parsha[]] as const).catch(() => [b, [] as Parsha[]] as const)))
+      .then((xs) => setParshiyos((o) => { const n = { ...o }; for (const [b, ps] of xs) n[b] = ps; PARSHIYOS = n; return n; }));
+  }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { localStorage.setItem('chavrusa-nb-view', view); } catch { /* optional */ } }, [view]);
 
   const hits = useMemo(() => {
@@ -48,18 +110,7 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
     for (const x of notes ?? []) for (const t of tagsOf(x.text)) m.set(t, (m.get(t) ?? 0) + 1);
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [notes]);
-  const books = useMemo(() => {
-    const m = new Map<string, Map<string, Note[]>>();
-    for (const x of hits) {
-      const b = bookOf(x.ref), sec = x.ref || '';
-      if (!m.has(b)) m.set(b, new Map());
-      const bm = m.get(b)!;
-      if (!bm.has(sec)) bm.set(sec, []);
-      bm.get(sec)!.push(x);
-    }
-    for (const bm of m.values()) for (const list of bm.values()) list.sort((a, b) => a.n - b.n || a.created.localeCompare(b.created));
-    return [...m.entries()].sort((a, b) => (a[0] === 'Pages of your own' ? 1 : b[0] === 'Pages of your own' ? -1 : a[0].localeCompare(b[0])));
-  }, [hits]);
+  const books = useMemo(() => grouped(hits, parshiyos), [hits, parshiyos]);
 
   const save = async (id: string, text: string) => {
     await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, text }) }).catch(() => null);
@@ -88,10 +139,8 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
   // right to left). Notes are kept in the order shown, grouped by sefer with a heading for each.
   const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
   const pageOf = (title: string, list: Note[]) => {
-    const groups = new Map<string, Note[]>();
-    for (const x of list) { const b = x.ref ? bookOf(x.ref) : 'Pages of my own'; groups.set(b, [...(groups.get(b) ?? []), x]); }
-    const body = [...groups].map(([b, xs]) => `<h2>${esc(b)}</h2>${xs.map((x) => `<p class="w">${esc(where(x))} · ${new Date(x.updated ?? x.created).toLocaleDateString()}</p>${aiNote(x) ? '<p class="w">Written by AI · AI makes mistakes</p>' : ''}${x.quote ? `<p class="q" dir="auto">“${esc(x.quote)}”</p>` : ''}<p class="n" dir="auto">${esc(x.text).replace(/\n/g, '<br>')}</p>`).join('')}`).join('');
-    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12pt/1.5 Georgia,serif;max-width:680px;margin:32px auto;padding:0 16px}h1{font-weight:400}h2{font:600 14pt Georgia,serif;margin:24px 0 8px;border-bottom:1px solid #ccc}.w{color:#777;font:10pt Arial,sans-serif;margin:14px 0 2px}.q{font-style:italic;color:#555;margin:0 0 2px}.n{margin:0 0 12px}</style></head><body><h1>${esc(title)}</h1><p class="w">${list.length} notes · ${new Date().toLocaleDateString()}</p>${body}</body></html>`;
+    const body = grouped(list, parshiyos).map((g) => `<h2>${esc(g.label)}</h2>${g.secs.map((sc) => `${sc.sec ? `<h3>${esc(sc.sec)}</h3>` : ''}${sc.subs.map((u) => `${u.sub ? `<h4>${esc(u.sub)}</h4>` : ''}${u.notes.map((x) => `<p class="w">${esc(where(x))} · ${new Date(x.updated ?? x.created).toLocaleDateString()}</p>${aiNote(x) ? '<p class="w">Written by AI · AI makes mistakes</p>' : ''}${x.quote ? `<p class="q" dir="auto">“${esc(x.quote)}”</p>` : ''}<p class="n" dir="auto">${esc(x.text).replace(/\n/g, '<br>')}</p>`).join('')}`).join('')}`).join('')}`).join('');
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:12pt/1.5 Georgia,serif;max-width:680px;margin:32px auto;padding:0 16px}h1{font-weight:400}h2{font:600 14pt Georgia,serif;margin:24px 0 8px;border-bottom:1px solid #ccc}h3{font:600 12pt Georgia,serif;margin:16px 0 4px}h4{font:600 10.5pt Arial,sans-serif;color:#555;margin:10px 0 2px}.w{color:#777;font:10pt Arial,sans-serif;margin:14px 0 2px}.q{font-style:italic;color:#555;margin:0 0 2px}.n{margin:0 0 12px}</style></head><body><h1>${esc(title)}</h1><p class="w">${list.length} notes · ${new Date().toLocaleDateString()}</p>${body}</body></html>`;
   };
   const print = () => printHtml(pageOf(titleOfShown, shown));
   const download = (all: boolean) => {
@@ -104,9 +153,9 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
     window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
 
-  const Card = ({ x }: { x: Note }) => (
+  const Card = ({ x, brief }: { x: Note; brief?: boolean }) => (
     <div className="nb-note">
-      <div className="nb-where">{where(x)}<span>{new Date(x.updated ?? x.created).toLocaleDateString()}</span></div>
+      <div className="nb-where">{brief ? (x.on ? `on ${x.on}` : '') : where(x)}<span>{new Date(x.updated ?? x.created).toLocaleDateString()}</span></div>
       {aiNote(x) && <div className="ai-note left">Written by AI · AI makes mistakes</div>}
       {x.quote && <div className="nb-quote" dir="auto">“{x.quote}”</div>}
       {edit?.id === x.id ? (
@@ -117,7 +166,7 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
       ) : <Clamp text={x.text} lines={6}><Text text={x.text} onTag={(t) => { setTag(t); setView('topics'); }} /></Clamp>}
       {x.audio && <VoicePlay path={x.audio} />}
       <div className="nb-actions">
-        {x.ref && <button className="linklike" onClick={() => onOpen(x.ref, x.n || 1)}>Open ↗</button>}
+        {x.ref && <button className="linklike" onClick={() => { const m = x.on === 'Shnayim Mikra' && x.ref.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+)$/); if (m) { onClose(); window.dispatchEvent(new CustomEvent('chavrusa-shnayim', { detail: { start: { book: m[1], perek: +m[2], pasuk: x.n || 1 } } })); } else onOpen(x.ref, x.n || 1); }}>Open ↗</button>}
         <button className="linklike" onClick={() => setEdit({ id: x.id, text: x.text })}>Edit</button>
         <button className="linklike" onClick={() => void drop(x.id)}>Delete</button>
       </div>
@@ -148,15 +197,20 @@ export default function Notebook({ onClose, onOpen }: { onClose: () => void; onO
       <div className="nb-body">
         {!notes ? <div className="muted">Loading…</div>
           : !notes.length ? <div className="muted nb-empty">No notes yet. Tap a line in the Sefer and “✎ Add a note”, or ✎ on any Rashi, explanation or step of the map. In a call, say “make a note: …”. Put #topic in a note to file it under that topic.</div>
-          : view === 'sefer' ? books.map(([b, secs]) => (
-            <div key={b} className="nb-book">
-              <button className="nb-book-head" onClick={() => setOpenBook(openBook === b ? null : b)}>
-                <b>{b.replace('Berakhot', 'Berachos')}</b><span className="nb-count">{[...secs.values()].reduce((k, l) => k + l.length, 0)}<span className={`nb-chev ${openBook === b ? 'on' : ''}`} aria-hidden="true">›</span></span>
+          : view === 'sefer' ? books.map((g) => (
+            <div key={g.book} className="nb-book">
+              <button className="nb-book-head" onClick={() => setOpenBook(openBook === g.book ? null : g.book)}>
+                <b>{g.label.replace('Berakhot', 'Berachos')}</b><span className="nb-count">{g.count}<span className={`nb-chev ${openBook === g.book ? 'on' : ''}`} aria-hidden="true">›</span></span>
               </button>
-              {(openBook === b || q.trim() || books.length === 1) && [...secs.entries()].map(([sec, list]) => (
-                <div key={sec} className="nb-sec">
-                  {sec && <div className="nb-sec-head">{sec}</div>}
-                  {list.map((x) => <Card key={x.id} x={x} />)}
+              {(openBook === g.book || q.trim() || books.length === 1) && g.secs.map((sc) => (
+                <div key={sc.sec} className="nb-sec">
+                  {sc.sec && <div className="nb-sec-head">{sc.sec}</div>}
+                  {sc.subs.map((u) => (
+                    <div key={u.sub} className="nb-sub">
+                      {u.sub && <div className="nb-sub-head">{u.sub}</div>}
+                      {u.notes.map((x) => <Card key={x.id} x={x} brief />)}
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
