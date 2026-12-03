@@ -842,3 +842,24 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 .sm-range input { min-width: 0; }
 .sm-range > span { min-width: 0; max-width: 42%; overflow: hidden; white-space: nowrap; text-overflow: clip; }
 .sm-opts .tt-seg { flex-wrap: wrap; max-width: 100%; }
+
+/* Dec 3: Shnayim Mikra: a box by each pasuk to mark it done; Focus help (one pasuk at a time, the glow, small wins,
+   Where was I?, the reading window) */
+.sm-pasuk { position: relative; transition: opacity .35s ease, background-color .5s ease; border-radius: 12px; }
+.sm-check { position: absolute; top: 12px; left: 0; width: 28px; height: 28px; border-radius: 8px; border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--rule)); background: var(--surface, #fff); color: #fff; font: 700 17px/1 var(--f-ui); display: grid; place-items: center; cursor: pointer; z-index: 1; }
+.sm-check.on { background: #2E8B57; border-color: #2E8B57; animation: sm-check-pop .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes sm-check-pop { from { transform: scale(.6); } to { transform: none; } }
+.sm-pasuk.sm-done .sm-mikra, .sm-pasuk.sm-done .sm-tr { opacity: .78; }
+.sm-pasuk.sm-boxed { padding-left: 38px; }
+.sm-pasuk.sm-done .sm-onk, .sm-pasuk.sm-done .sm-rashi { opacity: .78; }
+.sm-count { font-weight: 600; color: #2E8B57; }
+.sm-pasuk.sm-on { background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 6%, transparent); }
+.sm-pasuk.sm-faint { opacity: .22; }
+.sm-one { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 86px); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 999px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.sm-one button { border: 0; border-radius: 999px; padding: 9px 16px; background: var(--accent); color: #fff; font: 600 15px var(--f-ui); }
+.sm-one button:disabled { opacity: .35; }
+.sm-one span { font: 600 13px var(--f-ui); color: var(--soft); min-width: 3.2em; text-align: center; }
+.sm-win { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 74px); transform: translateX(-50%); z-index: 4; padding: 9px 16px; border-radius: 999px; background: #2E8B57; color: #fff; font: 600 14.5px var(--f-ui); box-shadow: 0 6px 18px rgba(0,0,0,.15); animation: wb-fade 220ms ease both; white-space: nowrap; }
+.sm-where-card { position: absolute; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 74px); z-index: 4; padding: 14px 16px; border-radius: 18px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.sm-where-card p { margin: 6px 0; font-size: 15px; line-height: 1.45; }
+.read-window.sm-rw { z-index: 89; }

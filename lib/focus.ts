@@ -42,3 +42,25 @@ export function setSitting(on: boolean) { sitting = on; }
 // ——— Small wins ———
 const CHEERS = ['Nice work', 'Well done', 'Keep it up', 'Good going', 'That’s real learning', 'Step by step', 'You’re in it now', 'Shkoyach'];
 export const cheer = () => CHEERS[Math.floor(Math.random() * CHEERS.length)];
+
+// Dec 3: the reading window's clear oval (Settings → Focus help → Reading window), shared by the reader and Shnayim Mikra.
+export function windowHole(size: number, dark: number, night: boolean): Record<string, string | number> {
+  const h = 19 + size * 2.4;               // half-height, % of the screen (5 → 31%)
+  const a = Math.min(0.92, (0.16 + dark * 0.072) * (night ? 1.35 : 1)); // the shade (5 → 0.52)
+  const c = night ? '0, 0, 0' : '20, 20, 18';
+  return {
+    position: 'absolute', left: '-2%', right: '-2%', top: `${47 - h * 0.62}%`, height: `${h * 1.24}%`, borderRadius: '44px / 56px',
+    boxShadow: `0 0 26px 14px rgba(${c}, ${(a * 0.55).toFixed(2)}), 0 0 0 300vmax rgba(${c}, ${a.toFixed(2)})`,
+  };
+}
+
+// Dec 3: Shnayim Mikra: each pasuk marked done (a box by each pasuk), kept on this phone for the week it was marked.
+const SM_DONE = 'chavrusa-shnayim-done';
+export function smMarks(): Record<string, number> {
+  try { const all = JSON.parse(localStorage.getItem(SM_DONE) ?? '{}') as Record<string, number>; const cut = Date.now() - 10 * 86400_000; return Object.fromEntries(Object.entries(all).filter(([, t]) => t > cut)); } catch { return {}; }
+}
+export function smMark(key: string, on: boolean): Record<string, number> {
+  const m = smMarks(); if (on) m[key] = Date.now(); else delete m[key];
+  try { localStorage.setItem(SM_DONE, JSON.stringify(m)); } catch { /* optional */ }
+  return m;
+}

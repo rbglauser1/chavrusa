@@ -11,6 +11,8 @@ import SayIt from './SayIt';
 import Taitch from './Taitch';
 import Icon from './Icon';
 import { addHistory } from '@/lib/history';
+import type { Settings } from '@/lib/config';
+import { markLearned, smMark, smMarks, streak, windowHole } from '@/lib/focus';
 
 type Pos = { book: string; perek: number; pasuk: number };
 type HeEn = { he: string; en: string };
@@ -23,6 +25,7 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   rFont?: 'rashi' | 'noto' | 'tnr' | 'app'; // Dec 2: 'rashi' = the app's own Rashi script (Mekorot Rashi), 'noto' = Noto Rashi
   rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
   onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
+  doneBox?: boolean; // Dec 3: a box by each pasuk to mark it done (on unless turned off)
   aiBtn?: boolean; rtBtn?: boolean; // Dec 2: the ✦ and the 🔤 Read & translate on each pasuk, each optional (on unless turned off)
   trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
 };
@@ -71,7 +74,7 @@ function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls }:
   );
 }
 
-export default function ShnayimMikra({ start, end, title, onClose }: { start: Pos; end?: Pos; title?: string; onClose: () => void }) {
+export default function ShnayimMikra({ start, end, title, onClose, settings }: { start: Pos; end?: Pos; title?: string; onClose: () => void; settings?: Settings }) {
   useBackLayer(true, onClose);
   const [p, setP] = useState<Prefs>(() => {
     const d: Prefs = { third: 'onkelos', english: false, speed: 4, size: 26, tr: 'off', trLang: 'en', quick: true };
@@ -88,7 +91,18 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
   const [opts, setOpts] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [at, setAt] = useState<Pos>(start);
-  const [tt, setTt] = useState<{ perek: number; pasuk: number } | null>(null); // Nov 29: Read & translate player on a pasuk
+  const [tt, setTt] = useState<{ perek: number; pasuk: number } | null>(null);
+  const [marks, setMarks] = useState<Record<string, number>>(() => smMarks()); // Dec 3: pesukim marked done this week
+  const [cur, setCur] = useState(0); // Dec 3: the pasuk you're on (for one at a time and the glow): at the reading point
+  const [win, setWin] = useState<string | null>(null); // Dec 3: a small win
+  const cheerUp = (t: string) => { setWin(t); window.setTimeout(() => setWin((w) => (w === t ? null : w)), 3200); };
+  const [whereCard, setWhereCard] = useState(false); // Dec 3: "Where was I?" after a few minutes away
+  useEffect(() => {
+    let away = 0;
+    const vis = () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 3 * 60_000 && settings?.whereWasI !== false) setWhereCard(true); };
+    document.addEventListener('visibilitychange', vis);
+    return () => document.removeEventListener('visibilitychange', vis);
+  }, [settings?.whereWasI]); // Nov 29: Read & translate player on a pasuk
   const box = useRef<HTMLDivElement>(null);
   const lastPerek = Math.min(end?.perek ?? LEN[start.book] ?? start.perek, LEN[start.book] ?? 999);
 
@@ -141,9 +155,10 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
     if (el.scrollTop + el.clientHeight > el.scrollHeight - 900) { const last = perakim[perakim.length - 1]?.perek; if (last && last < lastPerek) void load(last + 1); }
     const top = el.getBoundingClientRect().top + 60;
     const items = Array.from(el.querySelectorAll('[data-p]')) as HTMLElement[];
-    const cur = items.find((x) => x.getBoundingClientRect().bottom > top);
-    if (cur) {
-      const [pe, pa] = (cur.dataset.p ?? '').split(':').map(Number);
+    { const r = el.getBoundingClientRect(), mid = r.top + r.height * 0.42; const k = items.findIndex((x) => x.getBoundingClientRect().bottom > mid); if (k >= 0 && k !== cur) setCur(k); }
+    const topEl = items.find((x) => x.getBoundingClientRect().bottom > top);
+    if (topEl) {
+      const [pe, pa] = (topEl.dataset.p ?? '').split(':').map(Number);
       if (pe && pa && (pe !== at.perek || pa !== at.pasuk)) {
         const pos = { book: start.book, perek: pe, pasuk: pa }; setAt(pos);
         try {
@@ -161,10 +176,31 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
     .filter((x) => !(x.pos.perek === start.perek && x.pos.pasuk < start.pasuk && !!end)) // the parsha begins mid-perek
     .filter((x) => !end || !after(x.pos, end));
   const done = !!end && perakim.some((x) => x.perek === end.perek);
+  // Dec 3: Focus help (Settings → Focus help) here too: the reading window, one pasuk at a time, a soft glow on the
+  // pasuk you're on, small wins, and "Where was I?" on coming back after a few minutes away. And a box by each pasuk
+  // to mark it done, with the count in the header (the sense of getting somewhere).
+  const fh = { window: settings?.focusMode === 'window', one: !!settings?.oneLine, glow: !!settings?.glowLine, wins: settings?.wins !== false, where: settings?.whereWasI !== false };
+  const keyOf = (x: Pos) => `${x.book} ${x.perek}:${x.pasuk}`;
+  const total = done ? shown.length : 0;
+  const nDone = shown.filter((x) => marks[keyOf(x.pos)]).length;
+  const toggleMark = (x: Pos) => {
+    const k = keyOf(x), on = !marks[k];
+    setMarks(smMark(k, on));
+    if (!on) return;
+    markLearned();
+    const n = nDone + 1;
+    if (fh.wins && total && n === total) cheerUp(`✓ The whole parsha! Yasher koach${streak() > 1 ? ` · 🔥 ${streak()} days in a row` : ''}`);
+    else if (fh.wins && n % 5 === 0) cheerUp(`✓ ${n} pesukim${streak() > 1 ? ` · 🔥 ${streak()} days in a row` : ''}`);
+  };
+  const goOne = (d: number) => {
+    const k = Math.max(0, Math.min(shown.length - 1, cur + d));
+    setCur(k);
+    box.current?.querySelector<HTMLElement>(`[data-p="${shown[k]?.pos.perek}:${shown[k]?.pos.pasuk}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
   return createPortal(
     <div className="sm" role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px`, ['--sm-onk' as string]: `${p.onkSize ?? 20}px`, ['--sm-rashi' as string]: `${p.rashiSize ?? 17}px` }}>
       <div className="sm-head">
-        <div className="sm-where"><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}</span></div>
+        <div className="sm-where"><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}{p.doneBox !== false && nDone > 0 ? <b className="sm-count"> · ✓ {nDone}{total ? ` of ${total}` : ''}</b> : null}</span></div>
         <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-label="Choices">{opts ? 'Done' : <Icon name="sliders" />}</button>
         <button className="tt-x" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
       </div>
@@ -194,6 +230,8 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           </>}
           <label>Made by</label>
           <span className="tt-seg">{([['quick', 'Quick (Haiku)'], ['full', 'Full (main model)']] as const).map(([k, t]) => <button key={k} className={(p.quick ? 'quick' : 'full') === k ? 'on' : ''} onClick={() => set({ quick: k === 'quick' })}>{t}</button>)}</span>
+          <label>Mark each pasuk done</label>
+          <span className="tt-seg">{([['on', 'On'], ['off', 'Off']] as const).map(([k, t]) => <button key={k} className={(p.doneBox !== false ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ doneBox: k === 'on' })}>{t}</button>)}</span>
           <label>On each pasuk</label>
           <span className="tt-seg">{([['aiBtn', '✦ AI'], ['rtBtn', '🔤 Read & translate']] as const).map(([k, t]) => <button key={k} className={p[k] !== false ? 'on' : ''} aria-pressed={p[k] !== false} onClick={() => set({ [k]: p[k] === false } as Partial<Prefs>)}>{p[k] !== false ? '✓ ' : ''}{t}</button>)}</span>
           <label>English</label>
@@ -212,8 +250,9 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
       <div className="sm-body" data-rfont={p.rFont ?? 'rashi'} ref={box} onScroll={onScroll} onPointerDown={() => rolling && setRolling(false)}>
         {err && <p className="muted">{err}</p>}
         {!perakim.length && !err && <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Opening the parsha…</p>}
-        {shown.map(({ pk, i, pos, he }) => (
-          <div key={`${pos.perek}:${pos.pasuk}`} className="sm-pasuk" data-p={`${pos.perek}:${pos.pasuk}`}>
+        {shown.map(({ pk, i, pos, he }, idx) => (
+          <div key={`${pos.perek}:${pos.pasuk}`} className={`sm-pasuk${p.doneBox !== false ? ' sm-boxed' : ''}${marks[keyOf(pos)] ? ' sm-done' : ''}${(fh.glow || fh.one) && idx === cur ? ' sm-on' : ''}${fh.one && idx !== cur ? ' sm-faint' : ''}`} data-p={`${pos.perek}:${pos.pasuk}`} onClick={fh.one && idx !== cur ? () => goOne(idx - cur) : undefined}>
+            {p.doneBox !== false && <button className={`sm-check${marks[keyOf(pos)] ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleMark(pos); }} aria-pressed={!!marks[keyOf(pos)]} aria-label={marks[keyOf(pos)] ? 'Done (tap to undo)' : 'Mark this pasuk done'}>{marks[keyOf(pos)] ? '✓' : ''}</button>}
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
             {p.trPasuk && p.trPasukIn
               ? <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={p.size} lead={<span className="sm-n">{pos.pasuk}</span>} />
@@ -237,6 +276,18 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
         <button className={`tt-play${rolling ? ' on' : ''}`} onClick={() => setRolling((v) => !v)}>{rolling ? <><Icon name="pause" size={16} /> Pause</> : <><Icon name="play" size={16} /> Auto-scroll</>}<small className="sm-speed">{p.speed + 1}</small></button>
         <button className="tt-nav" onClick={() => set({ speed: Math.min(SPEEDS.length - 1, p.speed + 1) })} aria-label="Faster">+</button>
       </div>
+      {fh.one && shown.length > 0 && <div className="sm-one"><button onClick={() => goOne(-1)} disabled={cur <= 0}>‹ Back</button><span>{shown[cur] ? `${shown[cur].pos.perek}:${shown[cur].pos.pasuk}` : ''}</span><button onClick={() => goOne(1)} disabled={cur >= shown.length - 1}>Next ›</button></div>}
+      {win && <div className="sm-win" role="status">{win}</div>}
+      {whereCard && shown[cur] && (
+        <div className="sm-where-card" role="dialog" aria-label="Where was I?">
+          <b>↩ Where was I?</b>
+          <p className="muted">{BOOKS[start.book] ?? start.book} {shown[cur].pos.perek}:{shown[cur].pos.pasuk}{title ? ` · ${title}` : ''}</p>
+          {cur > 0 && shown[cur - 1].pk.en[shown[cur - 1].i] && <p><span className="muted">Just before: </span>{untag(shown[cur - 1].pk.en[shown[cur - 1].i])}</p>}
+          {shown[cur].pk.en[shown[cur].i] && <p><span className="muted">Now: </span>{untag(shown[cur].pk.en[shown[cur].i])}</p>}
+          <button className="tt-done" onClick={() => setWhereCard(false)}>Got it</button>
+        </div>
+      )}
+      {fh.window && <div className="read-window sm-rw" aria-hidden="true"><div style={windowHole(settings?.windowSize ?? 5, settings?.windowDark ?? 5, settings?.theme === 'midnight')} /></div>}
     </div>,
     document.body,
   );

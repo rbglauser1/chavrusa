@@ -1127,7 +1127,7 @@ export default function Home() {
           </div>
         )}
         {experienceNav}
-        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} onClose={() => setShnayim(null)} />}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onClose={() => setShnayim(null)} />}
         {quickTalkCard}
       <UpdateBar busy={live.active} />
         <UpdateBar busy={live.active} />
@@ -1208,7 +1208,7 @@ export default function Home() {
   return (
     <div className={`app ${minimal ? 'is-min' : ''} ${seferHome ? 'is-sefer-home' : ''}`}>
       {experienceNav}
-        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} onClose={() => setShnayim(null)} />}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onClose={() => setShnayim(null)} />}
       {quickTalkCard}
       {settings.driveMode && view === 'learn' && !driving && <button className="drive-fab" onClick={() => setDriving(true)} aria-label="Driving mode">🚗</button>}
       {driving && <DriveMode live={live} place={sources[selected]?.ref ?? ''} onExit={() => setDriving(false)} />}
