@@ -20,7 +20,7 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   // or off (no longer one in place of the other), and the translation under any of the pasuk, the Targum, Rashi.
   twice?: boolean; onk?: boolean; rashi?: boolean; trPasuk?: boolean; trTargum?: boolean; trRashi?: boolean;
   // Dec 2: Rashi's letters here: Rashi script, plain Times New Roman, or the app's own choice (Settings → Fonts)
-  rFont?: 'rashi' | 'tnr' | 'app';
+  rFont?: 'rashi' | 'noto' | 'tnr' | 'app'; // Dec 2: 'rashi' = the app's own Rashi script (Mekorot Rashi), 'noto' = Noto Rashi
   rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
   onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
   trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
@@ -179,7 +179,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On'], ['tr', 'With translation']] as const).map(([k, t]) => <button key={k} className={(!p.rashi ? 'off' : p.trRashi ? 'tr' : 'on') === k ? 'on' : ''} onClick={() => set({ rashi: k !== 'off', trRashi: k === 'tr' })}>{t}</button>)}</span>
           {p.rashi && !p.trRashi && <>
             <label>Rashi&rsquo;s letters</label>
-            <span className="tt-seg">{([['rashi', 'Rashi script'], ['tnr', 'Times New Roman'], ['app', 'As in the app']] as const).map(([k, t]) => <button key={k} className={(p.rFont ?? 'rashi') === k ? 'on' : ''} onClick={() => set({ rFont: k })}>{t}</button>)}</span>
+            <span className="tt-seg">{([['rashi', 'Rashi script'], ['noto', 'Rashi script (modern)'], ['tnr', 'Times New Roman'], ['app', 'As in the app']] as const).map(([k, t]) => <button key={k} className={(p.rFont ?? 'rashi') === k ? 'on' : ''} onClick={() => set({ rFont: k })}>{t}</button>)}</span>
           </>}
           <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text.</p>
           <label>Translate</label>

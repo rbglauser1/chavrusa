@@ -811,7 +811,8 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 .sm-mikra.sm-again { margin-top: 2px; font-size: calc(var(--sm-size, 26px) * .86); color: color-mix(in srgb, var(--ink) 82%, transparent); }
 /* Dec 2: Shnayim Mikra: Rashi's letters (Rashi script, Times New Roman, or the app's commentary font), and the small
    label over a Targum or Rashi shown word by word with its translation */
-.sm-body[data-rfont='rashi'] .sm-rashi { font-family: 'Noto Rashi Hebrew', var(--f-he), serif; }
+.sm-body[data-rfont='rashi'] .sm-rashi { font-family: 'Mekorot Rashi', 'Noto Rashi Hebrew', var(--f-he), serif; } /* the app's own Rashi script */
+.sm-body[data-rfont='noto'] .sm-rashi { font-family: 'Noto Rashi Hebrew', var(--f-he), serif; }
 .sm-body[data-rfont='tnr'] .sm-rashi { font-family: 'Times New Roman', Times, serif; }
 .sm-body[data-rfont='app'] .sm-rashi { font-family: var(--f-comm, var(--f-rashi, 'Noto Rashi Hebrew')), serif; }
 .sm-lbl-tr { display: block; margin: 8px 0 -4px; font: 600 11px var(--f-ui); letter-spacing: .06em; color: var(--soft, #6b7280); text-align: right; }
@@ -826,4 +827,4 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 .sm-range { margin: 4px 0 10px; }
 .sm-range > span { flex: 0 0 auto; min-width: 5.5em; text-align: center; line-height: 1.2; color: var(--ink); }
 .sm-sz-he { font-family: var(--f-he, 'Frank Ruhl Libre', serif); }
-.sm-sz-rashi { font-family: 'Noto Rashi Hebrew', var(--f-he), serif; }
+.sm-sz-rashi { font-family: 'Mekorot Rashi', 'Noto Rashi Hebrew', var(--f-he), serif; }
