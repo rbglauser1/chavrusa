@@ -2,7 +2,7 @@ import 'server-only';
 // A browser for Sefaria's library: categories -> seforim -> perakim / dapim / parts. No AI.
 import { indexWithCounts, rawIndex, sefariaToc } from './sefaria';
 
-export interface LibItem { kind: 'category' | 'book'; name: string; he: string }
+export interface LibItem { kind: 'category' | 'book'; name: string; he: string; group?: string; groupHe?: string } // group: a heading above it (Dec 3: the seder of a masechta)
 // The parshiyos of a sefer of Chumash, from Sefaria's "Parasha" structure, in yeshivish names, with their aliyos.
 export interface Parsha { name: string; he: string; start: string; end?: string; aliyos: string[] }
 const PARSHA_NAMES: Record<string, string[]> = {
@@ -55,11 +55,31 @@ const HIDDEN = /Modern|Contemporary|Reference|Second Temple|Dictionary|Academic|
 const ORDER = ['Tanakh', 'Mishnah', 'Talmud', 'Midrash', 'Halakhah', 'Kabbalah', 'Liturgy', 'Jewish Thought', 'Tosefta', 'Chasidut', 'Musar', 'Responsa'];
 
 export async function libraryList(path: string[]): Promise<LibItem[]> {
-  let level: any[] = await sefariaToc();
-  for (const p of path) {
-    const next = level.find((n) => n.category === p);
+  const toc: any[] = await sefariaToc();
+  const kids = (n: any): any[] => (Array.isArray(n?.contents) ? n.contents : []);
+  // Dec 3: Talmud opens straight on every masechta of the Bavli, seder by seder; then the Bavli's other shelves, and
+  // the Yerushalmi (and the rest of Talmud) last. A shelf picked from there is found under Talmud or under the Bavli.
+  if (path.length === 1 && path[0] === 'Talmud') {
+    const talmud = toc.find((n) => n.category === 'Talmud');
+    const bavli = kids(talmud).find((n) => n.category === 'Bavli');
+    if (bavli) {
+      const out: LibItem[] = [];
+      for (const sd of kids(bavli).filter((n) => n.category && /^Seder /i.test(n.category))) {
+        for (const b of kids(sd).filter((n) => n.title && !n.category)) out.push({ kind: 'book', name: String(b.title), he: String(b.heTitle ?? ''), group: String(sd.category).replace(/^Seder /i, 'Seder '), groupHe: String(sd.heCategory ?? '') });
+      }
+      const shelf = (n: any): LibItem => ({ kind: 'category', name: String(n.category), he: String(n.heCategory ?? ''), group: 'More', groupHe: '' });
+      const more = kids(bavli).filter((n) => n.category && !/^Seder /i.test(n.category) && !HIDDEN.test(n.category)).map(shelf);
+      const rest = kids(talmud).filter((n) => n.category && n.category !== 'Bavli' && !HIDDEN.test(n.category)).sort((a, b) => (a.category === 'Yerushalmi' ? 1 : 0) - (b.category === 'Yerushalmi' ? 1 : 0)).map(shelf);
+      if (out.length) return [...out, ...more, ...rest];
+    }
+  }
+  let level: any[] = toc;
+  for (let i = 0; i < path.length; i++) {
+    const p = path[i];
+    let next = level.find((n) => n.category === p);
+    if (!next && i === 1 && path[0] === 'Talmud') next = kids(level.find((n) => n.category === 'Bavli')).find((n) => n.category === p);
     if (!next) return [];
-    level = Array.isArray(next.contents) ? next.contents : [];
+    level = kids(next);
   }
   const items: LibItem[] = level
     .filter((n) => (n.category ? !HIDDEN.test(n.category) : !!n.title))
