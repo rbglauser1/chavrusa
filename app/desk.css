@@ -828,3 +828,17 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 .sm-range > span { flex: 0 0 auto; min-width: 5.5em; text-align: center; line-height: 1.2; color: var(--ink); }
 .sm-sz-he { font-family: var(--f-he, 'Frank Ruhl Libre', serif); }
 .sm-sz-rashi { font-family: 'Mekorot Rashi', 'Noto Rashi Hebrew', var(--f-he), serif; }
+
+/* Dec 2: Rashi's letters in his word-by-word grid too */
+.sm-body[data-rfont='rashi'] .sm-tr-rashi .sm-tr-he { font-family: 'Mekorot Rashi', 'Noto Rashi Hebrew', var(--f-he), serif; }
+.sm-body[data-rfont='noto'] .sm-tr-rashi .sm-tr-he { font-family: 'Noto Rashi Hebrew', var(--f-he), serif; }
+.sm-body[data-rfont='tnr'] .sm-tr-rashi .sm-tr-he { font-family: 'Times New Roman', Times, serif; }
+.sm-body[data-rfont='app'] .sm-tr-rashi .sm-tr-he { font-family: var(--f-comm, 'Mekorot Rashi', 'Noto Rashi Hebrew'), serif; }
+/* Dec 2: Shnayim Mikra never slides sideways off center: nothing in it is wider than the screen (the size sliders'
+   samples were), and a sideways swipe does nothing */
+.sm, .sm-opts, .sm-body { overflow-x: hidden; overscroll-behavior-x: none; }
+.sm { max-width: 100vw; }
+.sm-opts > *, .sm-body > * { max-width: 100%; }
+.sm-range input { min-width: 0; }
+.sm-range > span { min-width: 0; max-width: 42%; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.sm-opts .tt-seg { flex-wrap: wrap; max-width: 100%; }
