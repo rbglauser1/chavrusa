@@ -24,9 +24,13 @@ export async function POST(req: NextRequest) {
   if (!ref || !n || !text) return NextResponse.json({ error: 'Nothing to translate.' }, { status: 400 });
   try {
     // Nov 29: Quick = his provider's light model (Claude Haiku 5.5 / GPT-6 Luna), about 1/20 the price; kept apart.
-    const out = await keep(`taitch-v1-${quick ? 'q-' : ''}${u}-${l}`, `${ref}:${n}`, async () => {
+    // Dec 2: Rashi (in Shnayim Mikra) always on the middle model (Claude Sonnet 5.5 / GPT-6 Sol): terse, abbreviated, hung
+    // on a word of the pasuk, where the light model slips; the pasuk and the Targum stay Quick or Full as chosen.
+    const rashi = /^Rashi on /.test(String(ref));
+    const out = await keep(`taitch-v1-${rashi ? 'm-' : quick ? 'q-' : ''}${u}-${l}`, `${ref}:${n}`, async () => {
       await needCredit();
-      const model = quick ? MODELS[(await getSettings()).provider].basic : await keptModel();
+      const prov = (await getSettings()).provider;
+      const model = rashi ? MODELS[prov].middle : quick ? MODELS[prov].basic : await keptModel();
       const system = `You are a melamed giving taitch: the plain translation of a holy text, piece by piece, so a learner can read it and understand every word.
 Cut the line ${UNIT[u]}. Keep every word of the line exactly as written, in order, with its nikud as given: no word left out, added or changed. Give each piece a short, accurate translation in ${LANGS[l]}: the plain meaning in this context (the way the meforshim understand it, Rashi for Chumash and Gemara), not a commentary. For Aramaic give its meaning, not a transliteration. Names as a yeshiva learner says them. ${en ? 'The library translation below is a guide to the meaning in context.' : ''}
 Reply with JSON only: {"pieces": [{"he": "the piece, exactly as in the line", "tr": "its translation"}]}`;

@@ -177,7 +177,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
             <label>Rashi&rsquo;s letters</label>
             <span className="tt-seg">{([['rashi', 'Rashi script'], ['tnr', 'Times New Roman'], ['app', 'As in the app']] as const).map(([k, t]) => <button key={k} className={(p.rFont ?? 'rashi') === k ? 'on' : ''} onClick={() => set({ rFont: k })}>{t}</button>)}</span>
           </>}
-          <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text.</p>
+          <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text. Rashi&rsquo;s is always made by Claude Sonnet (Rashi is terse; the quick model slips there).</p>
           <label>Translate</label>
           <span className="tt-seg">{([['word', 'Word by word'], ['phrase', 'Phrase by phrase']] as const).map(([k, t]) => <button key={k} className={p.tr === k ? 'on' : ''} onClick={() => set({ tr: k })}>{t}</button>)}</span>
           <label>In</label>
