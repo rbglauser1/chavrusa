@@ -43,7 +43,7 @@ function Download({ shape }: { shape: Shape }) {
 }
 
 // Browse Sefaria's library inside the Sefer: category -> sefer -> perek / daf / part. Free (no AI).
-type Item = { kind: 'category' | 'book'; name: string; he: string };
+type Item = { kind: 'category' | 'book'; name: string; he: string; group?: string; groupHe?: string };
 type Parsha = { name: string; he: string; start: string; aliyos: string[] };
 const ALIYOS = ['Rishon', 'Sheni', 'Shlishi', "Revi'i", 'Chamishi', 'Shishi', "Shevi'i", 'Maftir'];
 type Shape = { parshiyos?: Parsha[]; title: string; he: string; kind: 'chapters' | 'talmud' | 'parts' | 'open'; count?: number; lastDaf?: number; endsOnA?: boolean; unit?: string; parts?: { name: string; he: string }[]; error?: string };
@@ -264,9 +264,9 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
       {!book && !showMine && !showRecent && (
         <div className="lib-list">
           {!items && !msg && <div className="muted">Opening the library…</div>}
-          {items?.map((it, i) => (
+          {items?.map((it, i, arr) => (
             <div key={`${it.kind}-${it.name}`} style={{ display: 'contents' }}>
-            {it.group && it.group !== items[i - 1]?.group && <div className="lib-group"><span>{spellName(it.group)}</span>{it.groupHe && <span dir="rtl">{it.groupHe}</span>}</div>}
+            {it.group && it.group !== arr[i - 1]?.group && <div className="lib-group"><span>{spellName(it.group)}</span>{it.groupHe && <span dir="rtl">{it.groupHe}</span>}</div>}
             <button className={`lib-item ${it.kind}`} onClick={() => (it.kind === 'category' ? setPath([...path, it.name]) : setBook({ title: it.name }))}>
               {it.kind === 'category' ? <LibIcon id={libIconFor(it.name)} /> : <LibIcon small id={it.group && path[0] === 'Talmud' && path.length === 1 ? 'talmud' : libBookIconFor(path)} />}
               <span className="en">{spellName(it.name)}</span>
