@@ -815,3 +815,15 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 .sm-body[data-rfont='tnr'] .sm-rashi { font-family: 'Times New Roman', Times, serif; }
 .sm-body[data-rfont='app'] .sm-rashi { font-family: var(--f-comm, var(--f-rashi, 'Noto Rashi Hebrew')), serif; }
 .sm-lbl-tr { display: block; margin: 8px 0 -4px; font: 600 11px var(--f-ui); letter-spacing: .06em; color: var(--soft, #6b7280); text-align: right; }
+
+/* Dec 2: Shnayim Mikra sizes: the pasuk, the Targum and Rashi each by its own slider; each word-by-word grid takes its
+   text's size, and its translation about half of that (never under 11px) */
+.sm-onk { font-size: var(--sm-onk, calc(var(--sm-size, 26px) * .78)); }
+.sm-rashi { font-size: var(--sm-rashi, calc(var(--sm-size, 26px) * .66)); }
+.sm-tr .sm-tr-he { font-size: var(--tr-size, calc(var(--sm-size, 26px) * .72)); }
+.sm-tr .sm-tr-tr { font-size: max(11px, calc(var(--tr-size, 18px) * .5)); max-width: 10em; }
+.sm-tr > .sm-n { align-self: flex-start; }
+.sm-range { margin: 4px 0 10px; }
+.sm-range > span { flex: 0 0 auto; min-width: 5.5em; text-align: center; line-height: 1.2; color: var(--ink); }
+.sm-sz-he { font-family: var(--f-he, 'Frank Ruhl Libre', serif); }
+.sm-sz-rashi { font-family: 'Noto Rashi Hebrew', var(--f-he), serif; }

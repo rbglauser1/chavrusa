@@ -4,7 +4,7 @@
 // touches the page), the ✦ on every pasuk (Explain, Kashya, Meforshim, Ask…), English if he wants, and his place kept
 // so he can finish over the week. Nov 29: Read & translate built in: word or phrase translation under every pasuk, and
 // 🔤 on each pasuk opens the Read & translate player (one piece at a time, ▶ Play, 🔊 Read aloud) from there. Opened from Library → Today's learning (the parsha) or the ⋯ menu in a Chumash.
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackLayer } from '@/lib/back';
 import SayIt from './SayIt';
@@ -22,6 +22,8 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   // Dec 2: Rashi's letters here: Rashi script, plain Times New Roman, or the app's own choice (Settings → Fonts)
   rFont?: 'rashi' | 'tnr' | 'app';
   rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
+  onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
+  trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
 };
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
 const SPEEDS = [6, 9, 12, 16, 21, 27, 34, 42, 52, 64]; // pixels a second
@@ -38,7 +40,7 @@ const after = (a: Pos, b: Pos) => a.book === b.book && (a.perek > b.perek || (a.
 // Nov 29: Read & translate inside Shnayim Mikra: under each pasuk, word by word or phrase by phrase, each piece with its
 // meaning (the same taitch as Read & translate, made once and kept), fetched only as the pasuk comes into view.
 const trGot = new Map<string, Promise<{ he: string; tr: string }[]>>();
-function TrInline({ refText, n, he, en, by, lang, quick, mid }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean }) {
+function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const [pieces, setPieces] = useState<{ he: string; tr: string }[] | null>(null);
@@ -61,8 +63,8 @@ function TrInline({ refText, n, he, en, by, lang, quick, mid }: { refText: strin
     return () => { gone = true; };
   }, [seen, by, lang, quick, mid, refText, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={el} className="sm-tr" dir="rtl">
-      {bad ? <span className="muted">—</span> : !pieces ? <span className="wait-dots"><span /><span /><span /></span>
+    <div ref={el} className="sm-tr" dir="rtl" style={size ? { ['--tr-size' as string]: `${size}px` } : undefined}>
+      {lead}{bad ? <span className="muted">—</span> : !pieces ? <span className="wait-dots"><span /><span /><span /></span>
         : pieces.map((x, i) => <span key={i} className="sm-tr-cell"><span className="sm-tr-he">{x.he}</span><span className="sm-tr-tr" dir="auto">{x.tr}</span></span>)}
     </div>
   );
@@ -74,7 +76,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
     const d: Prefs = { third: 'onkelos', english: false, speed: 4, size: 26, tr: 'off', trLang: 'en', quick: true };
     let x: Prefs = d; try { x = { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* */ }
     // Dec 2: the old one-of choices carried over into the new separate ones
-    const y = { ...x, onk: x.onk ?? x.third !== 'rashi', rashi: x.rashi ?? x.third !== 'onkelos', trPasuk: x.trPasuk ?? (x.trOn ?? 'pasuk') !== 'targum', trTargum: x.trTargum ?? (x.trOn ?? 'pasuk') !== 'pasuk', trRashi: x.trRashi ?? false, rFont: x.rFont ?? 'rashi' };
+    const y = { ...x, onk: x.onk ?? x.third !== 'rashi', rashi: x.rashi ?? x.third !== 'onkelos', trPasuk: x.trPasuk ?? (x.trOn ?? 'pasuk') !== 'targum', trTargum: x.trTargum ?? (x.trOn ?? 'pasuk') !== 'pasuk', trRashi: x.trRashi ?? false, rFont: x.rFont ?? 'rashi', onkSize: x.onkSize ?? Math.round(x.size * .78), rashiSize: x.rashiSize ?? Math.round(x.size * .66) };
     // Dec 2: Off is now per piece (the pasuk, the Targum, Rashi); the row above only says word by word or phrase by phrase
     return y.tr === 'off' ? { ...y, tr: 'word', trPasuk: false, trTargum: false, trRashi: false } : y;
   });
@@ -159,7 +161,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
     .filter((x) => !end || !after(x.pos, end));
   const done = !!end && perakim.some((x) => x.perek === end.perek);
   return createPortal(
-    <div className="sm" role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px` }}>
+    <div className="sm" role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px`, ['--sm-onk' as string]: `${p.onkSize ?? 20}px`, ['--sm-rashi' as string]: `${p.rashiSize ?? 17}px` }}>
       <div className="sm-head">
         <div className="sm-where"><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}</span></div>
         <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-label="Choices">{opts ? 'Done' : <Icon name="sliders" />}</button>
@@ -169,8 +171,8 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
         <div className="sm-opts">
           <label>The pasuk</label>
           <span className="tt-seg">{([['once', 'Once, ×2'], ['twice', 'Written twice']] as const).map(([k, t]) => <button key={k} className={(p.twice ? 'twice' : 'once') === k ? 'on' : ''} onClick={() => set({ twice: k === 'twice' })}>{t}</button>)}</span>
-          <label>Translation under the pasuk</label>
-          <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.trPasuk ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ trPasuk: k === 'on' })}>{t}</button>)}</span>
+          <label>Translation of the pasuk</label>
+          <span className="tt-seg">{([['off', 'Off'], ['under', 'Under it'], ['in', 'With translation']] as const).map(([k, t]) => <button key={k} className={(!p.trPasuk ? 'off' : p.trPasukIn ? 'in' : 'under') === k ? 'on' : ''} onClick={() => set({ trPasuk: k !== 'off', trPasukIn: k === 'in' })}>{t}</button>)}</span>
           <label>Targum Onkelos</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On'], ['tr', 'With translation']] as const).map(([k, t]) => <button key={k} className={(!p.onk ? 'off' : p.trTargum ? 'tr' : 'on') === k ? 'on' : ''} onClick={() => set({ onk: k !== 'off', trTargum: k === 'tr' })}>{t}</button>)}</span>
           <label>Rashi</label>
@@ -193,8 +195,13 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <span className="tt-seg">{([['quick', 'Quick (Haiku)'], ['full', 'Full (main model)']] as const).map(([k, t]) => <button key={k} className={(p.quick ? 'quick' : 'full') === k ? 'on' : ''} onClick={() => set({ quick: k === 'quick' })}>{t}</button>)}</span>
           <label>English</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
-          <label>Size</label>
-          <span className="tt-seg">{[22, 26, 30, 34, 39, 45].map((n, k) => <button key={n} className={p.size === n ? 'on' : ''} onClick={() => set({ size: n })}>{`A${'+'.repeat(k)}`}</button>)}</span>
+          <p className="muted tt-help" style={{ margin: '6px 0 0' }}>Each translation underneath follows its text&rsquo;s size, a little smaller.</p>
+          <label>The pasuk (Hebrew)</label>
+          <div className="range sm-range"><input type="range" min={18} max={48} step={1} value={p.size ?? 18} onChange={(e) => set({ size: Number(e.target.value) })} aria-label="The pasuk (Hebrew)" /><span className="sm-sz-he" dir="rtl" style={{ fontSize: p.size }}>בְּרֵאשִׁית</span></div>
+          <label>The Targum (Aramaic)</label>
+          <div className="range sm-range"><input type="range" min={14} max={40} step={1} value={p.onkSize ?? 14} onChange={(e) => set({ onkSize: Number(e.target.value) })} aria-label="The Targum (Aramaic)" /><span className="sm-sz-he" dir="rtl" style={{ fontSize: p.onkSize }}>בְּקַדְמִין</span></div>
+          <label>Rashi</label>
+          <div className="range sm-range"><input type="range" min={12} max={36} step={1} value={p.rashiSize ?? 12} onChange={(e) => set({ rashiSize: Number(e.target.value) })} aria-label="Rashi" /><span className="sm-sz-rashi" dir="rtl" style={{ fontSize: p.rashiSize }}>בראשית ברא</span></div>
           <p className="muted tt-help">Read each pasuk twice, then the Targum (Rashi may be learned in its place); each piece can be turned on or off, and the word-by-word translation put under any of them. The ✦ by each pasuk has Explain, Kashya, Meforshim, Ask and the rest. Auto-scroll glides at your speed and stops when you touch the page; your place is kept for the week.</p>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
@@ -205,13 +212,15 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
         {shown.map(({ pk, i, pos, he }) => (
           <div key={`${pos.perek}:${pos.pasuk}`} className="sm-pasuk" data-p={`${pos.perek}:${pos.pasuk}`}>
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
-            <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)}{!p.twice && <> <span className="sm-x2" title="Read it twice">×2</span></>}</div>
+            {p.trPasuk && p.trPasukIn
+              ? <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={p.size} lead={<span className="sm-n">{pos.pasuk}</span>} />
+              : <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)}{!p.twice && <> <span className="sm-x2" title="Read it twice">×2</span></>}</div>}
             {p.twice && <div className="sm-mikra sm-again" dir="rtl">{untag(he)}</div>}
-            {p.trPasuk && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} />}
+            {p.trPasuk && !p.trPasukIn && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={Math.round(p.size * .72)} />}
             {p.onk && !p.trTargum && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
-            {p.trTargum && p.onk && pk.onk[i]?.he && <><span className="sm-lbl sm-lbl-tr">תרגום</span><TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} /></>}
+            {p.trTargum && p.onk && pk.onk[i]?.he && <><span className="sm-lbl sm-lbl-tr">תרגום</span><TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={p.onkSize} /></>}
             {p.rashi && !p.trRashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
-            {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} mid={!!p.rashiSonnet} /></>}
+            {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={p.rashiSize} mid={!!p.rashiSonnet} /></>}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
             <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
           </div>
