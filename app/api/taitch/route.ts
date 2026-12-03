@@ -12,8 +12,31 @@ export const maxDuration = 90;
 // Nov 29: Read & translate (taitch): a line of any sefer cut into words, phrases or the whole line, each with a short,
 // plain translation in the language he chose, the way a melamed taitches. Made once per line, unit and language, kept.
 const LANGS: Record<string, string> = { en: 'English', he: 'simple, plain Hebrew (לשון פשוטה; Aramaic put into Hebrew)', yi: 'Yiddish, the way a melamed taitches in cheder (Hebrew letters, yeshiva spelling)', es: 'Spanish', fr: 'French', ru: 'Russian' };
+// Dec 2: word by word, the words exactly as in the Chumash: the model (Haiku above all) sometimes cut off a prefix (ו, מ,
+// כ…) or made a maqaf its own piece "(linking)". Each piece is now put back onto the text's own words: a word is what
+// stands between spaces (a maqaf stays at the end of the word before it); pieces that make up one word are joined, their
+// meanings with them. If the pieces don't spell the text, they're left as they came.
+const letters = (x: string) => x.replace(/[^\u05D0-\u05EA]/g, '');
+function asWords(text: string, pieces: { he: string; tr: string }[]) {
+  const words = text.split(/\s+/).filter(Boolean).flatMap((t) => t.split(/(?<=\u05BE)/)).filter((w) => letters(w));
+  const out: { he: string; tr: string }[] = [];
+  let i = 0;
+  for (const w of words) {
+    const need = letters(w); let got = ''; const trs: string[] = [];
+    while (got.length < need.length && i < pieces.length) {
+      const b = letters(pieces[i].he), t = pieces[i].tr.trim();
+      got += b; if (b && t) trs.push(t);
+      i++;
+    }
+    if (got !== need) return pieces;
+    out.push({ he: w, tr: trs.join(' ') });
+  }
+  while (i < pieces.length) { if (letters(pieces[i].he)) return pieces; i++; }
+  return out.length ? out : pieces;
+}
+
 const UNIT: Record<string, string> = {
-  word: 'word by word: every word alone (a prefix stays with its word: ו ה ב ל מ ש כ ד), each with its meaning in this context',
+  word: 'word by word: every word alone exactly as written between the spaces (a prefix stays with its word: ו ה ב ל מ ש כ ד, never a piece of its own; a maqaf stays on the word before it, never a piece of its own), each with its meaning in this context',
   phrase: 'phrase by phrase: natural meaning units of 2 to 6 words, each with its meaning',
   line: 'the whole line as one piece, with its translation',
 };
@@ -27,7 +50,7 @@ export async function POST(req: NextRequest) {
     // Dec 2: "mid": the middle model (Claude Sonnet 5.5 / GPT-6 Sol), by his switch for Rashi in Shnayim Mikra (Rashi is
     // terse and abbreviated, where the light model can slip). Off unless he turns it on.
     const rashi = !!mid;
-    const out = await keep(`taitch-v1-${rashi ? 'm-' : quick ? 'q-' : ''}${u}-${l}`, `${ref}:${n}`, async () => {
+    const out = await keep(`taitch-${u === 'word' ? 'v2' : 'v1'}-${rashi ? 'm-' : quick ? 'q-' : ''}${u}-${l}`, `${ref}:${n}`, async () => {
       await needCredit();
       const prov = (await getSettings()).provider;
       const model = rashi ? MODELS[prov].middle : quick ? MODELS[prov].basic : await keptModel();
@@ -41,6 +64,6 @@ Reply with JSON only: {"pieces": [{"he": "the piece, exactly as in the line", "t
       if (!pieces.length) throw new Error('The translation didn’t come back. Try again.');
       return { pieces };
     }, (x) => !x.pieces.length);
-    return NextResponse.json(out);
+    return NextResponse.json(u === 'word' ? { ...out, pieces: asWords(text, out.pieces) } : out); // Dec 2: the text's own words
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
