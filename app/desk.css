@@ -865,3 +865,21 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 
 /* Dec 3: the done box sits low, at the end of the pasuk (the left, where a Hebrew line ends), before the ✦ buttons */
 .sm-ai .sm-check { margin-top: 2px; }
+
+/* Dec 3: Shnayim Mikra: go to a parsha or a perek (tap the place in the header) */
+button.sm-where { border: 0; background: none; padding: 0; text-align: start; cursor: pointer; color: inherit; font: inherit; }
+.sm-caret { font-size: 11px; color: var(--accent); }
+.sm-go { padding: 10px 14px 14px; border-bottom: 1px solid var(--rule); background: var(--surface, #fff); max-height: 62vh; overflow-y: auto; overflow-x: hidden; }
+.sm-go label { display: block; margin: 12px 0 6px; font: 600 13px var(--f-ui); color: var(--soft); }
+.sm-go-books { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: rtl; }
+.sm-go-books button, .sm-go-parshiyos button, .sm-go-perakim button { border: 1px solid var(--rule); background: var(--surface, #fff); border-radius: 12px; color: var(--ink, inherit); cursor: pointer; }
+.sm-go-books button { padding: 8px 2px; font: 600 16px var(--f-he, 'Frank Ruhl Libre', serif); }
+.sm-go-parshiyos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; direction: rtl; }
+.sm-go-parshiyos button { padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.sm-go-parshiyos b { font: 600 16px var(--f-he, 'Frank Ruhl Libre', serif); }
+.sm-go-parshiyos small { font: 500 11px var(--f-ui); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sm-go-perakim { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+.sm-go-perakim button { padding: 8px 0; font: 600 14px var(--f-ui); }
+.sm-go button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sm-go button.on small { color: rgba(255,255,255,.85); }
+.sm-next { display: block; margin: 12px auto 0; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--accent); color: #fff; font: 600 15px var(--f-ui); cursor: pointer; }

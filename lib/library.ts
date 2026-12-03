@@ -4,7 +4,7 @@ import { indexWithCounts, rawIndex, sefariaToc } from './sefaria';
 
 export interface LibItem { kind: 'category' | 'book'; name: string; he: string }
 // The parshiyos of a sefer of Chumash, from Sefaria's "Parasha" structure, in yeshivish names, with their aliyos.
-export interface Parsha { name: string; he: string; start: string; aliyos: string[] }
+export interface Parsha { name: string; he: string; start: string; end?: string; aliyos: string[] }
 const PARSHA_NAMES: Record<string, string[]> = {
   Genesis: ['Bereishis', 'Noach', 'Lech Lecha', 'Vayeira', 'Chayei Sarah', 'Toldos', 'Vayeitzei', 'Vayishlach', 'Vayeishev', 'Mikeitz', 'Vayigash', 'Vayechi'],
   Exodus: ['Shemos', "Va'eira", 'Bo', 'Beshalach', 'Yisro', 'Mishpatim', 'Terumah', 'Tetzaveh', 'Ki Sisa', 'Vayakhel', 'Pekudei'],
@@ -33,7 +33,10 @@ function parshiyosOf(title: string, idx: any): Parsha[] {
     const whole = String(n.wholeRef ?? (Array.isArray(n.refs) ? n.refs[0] : '') ?? '');
     const start = whole.replace(/-.*$/, '');
     const aliyos = Array.isArray(n.refs) ? n.refs.map((r: string) => String(r).replace(/-.*$/, '')) : [];
-    return { name: en, he, start, aliyos };
+    // Dec 3: where it ends (Shnayim Mikra's parsha picker): "Genesis 1:1-6:8" → "Genesis 6:8"; "Deuteronomy 31:1-30" → "Deuteronomy 31:30"
+    const em = whole.match(/^(.*?) (\d+):\d+-(?:(\d+):)?(\d+)$/);
+    const end = em ? `${em[1]} ${em[3] ?? em[2]}:${em[4]}` : undefined;
+    return { name: en, he, start, end, aliyos };
   }).filter((p: Parsha) => p.name && /\d+:\d+$/.test(p.start));
 }
 

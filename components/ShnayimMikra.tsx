@@ -74,8 +74,50 @@ function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls }:
   );
 }
 
-export default function ShnayimMikra({ start, end, title, onClose, settings }: { start: Pos; end?: Pos; title?: string; onClose: () => void; settings?: Settings }) {
+type Rg = { start: Pos; end?: Pos; title?: string };
+type ParshaRow = { name: string; he: string; start: string; end?: string };
+const posOf = (r?: string): Pos | undefined => { const m = r?.match(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy) (\d+):(\d+)$/); return m ? { book: m[1], perek: +m[2], pasuk: +m[3] } : undefined; };
+const parshaCache = new Map<string, Promise<ParshaRow[]>>();
+const parshiyosOf = (book: string) => {
+  if (!parshaCache.has(book)) {
+    const pr = fetch(`/api/library?book=${encodeURIComponent(book)}`).then((r) => r.json()).then((d) => (d.parshiyos ?? []) as ParshaRow[]);
+    parshaCache.set(book, pr); pr.catch(() => parshaCache.delete(book));
+  }
+  return parshaCache.get(book)!;
+};
+
+export default function ShnayimMikra({ start: start0, end: end0, title: title0, onClose, settings }: { start: Pos; end?: Pos; title?: string; onClose: () => void; settings?: Settings }) {
   useBackLayer(true, onClose);
+  // Dec 3: what's open can change from inside (the ▾ picker: a parsha, or a perek on), so it is kept here.
+  const [rg, setRg] = useState<Rg>({ start: start0, end: end0, title: title0 });
+  const { start, end, title } = rg;
+  const gen = useRef(0);
+  const [go, setGo] = useState(false); // the picker
+  const [goBook, setGoBook] = useState(start0.book);
+  const [rows, setRows] = useState<ParshaRow[] | null>(null);
+  useEffect(() => { if (!go) return; let gone = false; setRows(null); parshiyosOf(goBook).then((x) => { if (!gone) setRows(x); }).catch(() => { if (!gone) setRows([]); }); return () => { gone = true; }; }, [go, goBook]);
+  const openRange = (x: Rg) => {
+    gen.current++; placed.current = false;
+    setRg(x); setPerakim([]); setLoading(false); setErr(''); setAt(x.start); setCur(0); setRolling(false); setGo(false); setTt(null);
+    box.current?.scrollTo({ top: 0 });
+  };
+  const openParsha = (r: ParshaRow) => { const s = posOf(r.start); if (s) openRange({ start: s, end: posOf(r.end), title: r.name }); };
+  // Opened again from the Library while open: go there.
+  const firstProps = useRef(true);
+  useEffect(() => { if (firstProps.current) { firstProps.current = false; return; } openRange({ start: start0, end: end0, title: title0 }); }, [start0.book, start0.perek, start0.pasuk, title0]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The next parsha, for the end of this one.
+  const [nextP, setNextP] = useState<ParshaRow | null>(null);
+  useEffect(() => {
+    setNextP(null); if (!end) return; let gone = false;
+    const books = Object.keys(BOOKS), bi = books.indexOf(start.book);
+    parshiyosOf(start.book).then(async (xs) => {
+      const k = xs.findIndex((x) => x.name === title || x.end === `${end.book} ${end.perek}:${end.pasuk}`);
+      let nx: ParshaRow | undefined = k >= 0 ? xs[k + 1] : undefined;
+      if (!nx && k >= 0 && bi >= 0 && bi < books.length - 1) nx = (await parshiyosOf(books[bi + 1]))[0];
+      if (!gone && nx) setNextP(nx);
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, [rg]); // eslint-disable-line react-hooks/exhaustive-deps
   const [p, setP] = useState<Prefs>(() => {
     const d: Prefs = { third: 'onkelos', english: false, speed: 4, size: 26, tr: 'off', trLang: 'en', quick: true };
     let x: Prefs = d; try { x = { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* */ }
@@ -109,15 +151,17 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
   const load = async (perek: number) => {
     if (loading || perek > lastPerek || perakim.some((x) => x.perek === perek)) return;
     setLoading(true);
+    const g = gen.current;
     try {
       const d = await fetch(`/api/mikraos?ref=${encodeURIComponent(`${start.book} ${perek}`)}&m=Rashi&en=1&onk=1`).then((r) => r.json());
       if (!d.pesukim?.length) throw new Error(d.error || 'The perek couldn’t be opened.');
       const rashi = (d.meforshim ?? []).find((m: { id: string }) => m.id === 'Rashi')?.perPasuk ?? [];
-      setPerakim((o) => [...o, { perek, pesukim: d.pesukim, en: d.pesukimEn ?? [], onk: d.onkelos ?? [], rashi }].sort((a, b) => a.perek - b.perek));
-    } catch (e) { setErr((e as Error).message); }
-    finally { setLoading(false); }
+      if (g !== gen.current) return; // another parsha was picked meanwhile
+      setPerakim((o) => o.some((x) => x.perek === perek) ? o : [...o, { perek, pesukim: d.pesukim, en: d.pesukimEn ?? [], onk: d.onkelos ?? [], rashi }].sort((a, b) => a.perek - b.perek));
+    } catch (e) { if (g === gen.current) setErr((e as Error).message); }
+    finally { if (g === gen.current) setLoading(false); }
   };
-  useEffect(() => { void load(start.perek); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(start.perek); }, [rg]); // eslint-disable-line react-hooks/exhaustive-deps
   // Open on the starting pasuk.
   const placed = useRef(false);
   useEffect(() => {
@@ -133,7 +177,7 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
       addHistory({ key: `sm:${title ?? start.book}`, kind: 'shnayim', title: `Shnayim Mikra · ${title ?? start.book}`, ref: `${start.book} ${start.perek}:${start.pasuk}`, pos: start, end });
       window.dispatchEvent(new Event('chavrusa-last'));
     } catch { /* */ }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rg]); // eslint-disable-line react-hooks/exhaustive-deps
   // Auto-scroll: a steady glide at his speed; the next perek comes as he nears the end; any touch pauses it.
   useEffect(() => {
     if (!rolling) return;
@@ -200,10 +244,23 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
   return createPortal(
     <div className="sm" role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px`, ['--sm-onk' as string]: `${p.onkSize ?? 20}px`, ['--sm-rashi' as string]: `${p.rashiSize ?? 17}px` }}>
       <div className="sm-head">
-        <div className="sm-where"><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}{p.doneBox !== false && nDone > 0 ? <b className="sm-count"> · ✓ {nDone}{total ? ` of ${total}` : ''}</b> : null}</span></div>
-        <button className="tt-x" onClick={() => setOpts((v) => !v)} aria-label="Choices">{opts ? 'Done' : <Icon name="sliders" />}</button>
+        <button className="sm-where" onClick={() => { setGoBook(start.book); setGo((v) => !v); setOpts(false); }} aria-expanded={go}><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}{p.doneBox !== false && nDone > 0 ? <b className="sm-count"> · ✓ {nDone}{total ? ` of ${total}` : ''}</b> : null} <span className="sm-caret">▾</span></span></button>
+        <button className="tt-x" onClick={() => { setOpts((v) => !v); setGo(false); }} aria-label="Choices">{opts ? 'Done' : <Icon name="sliders" />}</button>
         <button className="tt-x" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
       </div>
+      {go && (
+        <div className="sm-go">
+          <div className="sm-go-books">{Object.entries(BOOKS).map(([b, he]) => <button key={b} className={goBook === b ? 'on' : ''} onClick={() => setGoBook(b)}>{he}</button>)}</div>
+          <label>Parsha</label>
+          <div className="sm-go-parshiyos">
+            {rows === null ? <span className="wait-dots"><span /><span /><span /></span>
+              : !rows.length ? <span className="muted">Couldn’t reach the list just now.</span>
+              : rows.map((r) => <button key={r.start} className={title === r.name && start.book === goBook ? 'on' : ''} onClick={() => openParsha(r)}><b>{r.he}</b><small>{r.name}</small></button>)}
+          </div>
+          <label>Perek <small className="muted">(reads on from there)</small></label>
+          <div className="sm-go-perakim">{Array.from({ length: LEN[goBook] ?? 0 }, (_, k) => k + 1).map((n) => <button key={n} className={!end && start.book === goBook && at.perek === n ? 'on' : ''} onClick={() => openRange({ start: { book: goBook, perek: n, pasuk: 1 } })}>{n}</button>)}</div>
+        </div>
+      )}
       {opts && (
         <div className="sm-opts">
           <label>The pasuk</label>
@@ -267,7 +324,7 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
           </div>
         ))}
         {loading && perakim.length > 0 && <p className="muted"><span className="wait-dots"><span /><span /><span /></span></p>}
-        {done && !loading && <div className="sm-end">✓ {title ?? 'The parsha'} is done. Yasher koach!</div>}
+        {done && !loading && <div className="sm-end">✓ {title ?? 'The parsha'} is done. Yasher koach!{nextP && <button className="sm-next" onClick={() => openParsha(nextP)}>Next: {nextP.he} · {nextP.name} ›</button>}</div>}
       </div>
       {tt && (() => { const pk = perakim.find((x) => x.perek === tt.perek); return pk ? <Taitch refText={`${start.book} ${tt.perek}`} he={pk.pesukim.map(untag)} en={pk.en.map(untag)} start={tt.pasuk} onClose={() => setTt(null)} onLine={(l) => box.current?.querySelector(`[data-p="${tt.perek}:${l}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })} /> : null; })()}
       <div className="sm-foot">
