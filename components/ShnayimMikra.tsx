@@ -15,7 +15,10 @@ import { addHistory } from '@/lib/history';
 type Pos = { book: string; perek: number; pasuk: number };
 type HeEn = { he: string; en: string };
 type Perek = { perek: number; pesukim: string[]; en: string[]; onk: HeEn[]; rashi: HeEn[][] };
-type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: number; size: number; tr: 'off' | 'word' | 'phrase'; trLang: string; quick: boolean; trOn?: 'pasuk' | 'targum' | 'both' };
+type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: number; size: number; tr: 'off' | 'word' | 'phrase'; trLang: string; quick: boolean; trOn?: 'pasuk' | 'targum' | 'both';
+  // Dec 2: each its own choice: the pasuk written out twice (the second a little smaller), the Targum on or off, Rashi on
+  // or off (no longer one in place of the other), and the translation under any of the pasuk, the Targum, Rashi.
+  twice?: boolean; onk?: boolean; rashi?: boolean; trPasuk?: boolean; trTargum?: boolean; trRashi?: boolean };
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
 const SPEEDS = [6, 9, 12, 16, 21, 27, 34, 42, 52, 64]; // pixels a second
 const BOOKS: Record<string, string> = { Genesis: 'בראשית', Exodus: 'שמות', Leviticus: 'ויקרא', Numbers: 'במדבר', Deuteronomy: 'דברים' };
@@ -63,7 +66,12 @@ function TrInline({ refText, n, he, en, by, lang, quick }: { refText: string; n:
 
 export default function ShnayimMikra({ start, end, title, onClose }: { start: Pos; end?: Pos; title?: string; onClose: () => void }) {
   useBackLayer(true, onClose);
-  const [p, setP] = useState<Prefs>(() => { const d: Prefs = { third: 'onkelos', english: false, speed: 4, size: 26, tr: 'off', trLang: 'en', quick: true }; try { return { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return d; } });
+  const [p, setP] = useState<Prefs>(() => {
+    const d: Prefs = { third: 'onkelos', english: false, speed: 4, size: 26, tr: 'off', trLang: 'en', quick: true };
+    let x: Prefs = d; try { x = { ...d, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* */ }
+    // Dec 2: the old one-of choices carried over into the new separate ones
+    return { ...x, onk: x.onk ?? x.third !== 'rashi', rashi: x.rashi ?? x.third !== 'onkelos', trPasuk: x.trPasuk ?? (x.trOn ?? 'pasuk') !== 'targum', trTargum: x.trTargum ?? (x.trOn ?? 'pasuk') !== 'pasuk', trRashi: x.trRashi ?? false };
+  });
   const set = (x: Partial<Prefs>) => setP((o) => { const n = { ...o, ...x }; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* */ } return n; });
   const [perakim, setPerakim] = useState<Perek[]>([]);
   const [err, setErr] = useState('');
@@ -153,13 +161,17 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
       </div>
       {opts && (
         <div className="sm-opts">
-          <label>With each pasuk</label>
-          <span className="tt-seg">{([['onkelos', 'Targum Onkelos'], ['rashi', 'Rashi'], ['both', 'Both']] as const).map(([k, t]) => <button key={k} className={p.third === k ? 'on' : ''} onClick={() => set({ third: k })}>{t}</button>)}</span>
-          <label>Translate under each pasuk</label>
+          <label>The pasuk</label>
+          <span className="tt-seg">{([['once', 'Once, ×2'], ['twice', 'Written twice']] as const).map(([k, t]) => <button key={k} className={(p.twice ? 'twice' : 'once') === k ? 'on' : ''} onClick={() => set({ twice: k === 'twice' })}>{t}</button>)}</span>
+          <label>Targum Onkelos</label>
+          <span className="tt-seg">{([['on', 'On'], ['off', 'Off']] as const).map(([k, t]) => <button key={k} className={(p.onk ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ onk: k === 'on' })}>{t}</button>)}</span>
+          <label>Rashi under each pasuk</label>
+          <span className="tt-seg">{([['on', 'On'], ['off', 'Off']] as const).map(([k, t]) => <button key={k} className={(p.rashi ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ rashi: k === 'on' })}>{t}</button>)}</span>
+          <label>Word-by-word translation</label>
           <span className="tt-seg">{([['off', 'Off'], ['word', 'Word by word'], ['phrase', 'Phrase by phrase']] as const).map(([k, t]) => <button key={k} className={p.tr === k ? 'on' : ''} onClick={() => set({ tr: k })}>{t}</button>)}</span>
           {p.tr !== 'off' && <>
             <label>Under</label>
-            <span className="tt-seg">{([['pasuk', 'The pasuk (Hebrew)'], ['targum', 'The Targum (Aramaic)'], ['both', 'Both']] as const).map(([k, t]) => <button key={k} className={(p.trOn ?? 'pasuk') === k ? 'on' : ''} onClick={() => set({ trOn: k })}>{t}</button>)}</span>
+            <span className="tt-seg">{([['trPasuk', 'The pasuk'], ['trTargum', 'The Targum'], ['trRashi', 'Rashi']] as const).map(([k, t]) => <button key={k} className={p[k] ? 'on' : ''} aria-pressed={!!p[k]} onClick={() => set({ [k]: !p[k] } as Partial<Prefs>)}>{p[k] ? '✓ ' : ''}{t}</button>)}</span>
             <label>In</label>
             <span className="tt-seg">{([['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']] as const).map(([k, t]) => <button key={k} className={p.trLang === k ? 'on' : ''} onClick={() => set({ trLang: k })}>{t}</button>)}</span>
             <label>Made by</label>
@@ -169,7 +181,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
           <label>Size</label>
           <span className="tt-seg">{[22, 26, 30, 34, 39, 45].map((n, k) => <button key={n} className={p.size === n ? 'on' : ''} onClick={() => set({ size: n })}>{`A${'+'.repeat(k)}`}</button>)}</span>
-          <p className="muted tt-help">Read each pasuk twice, then the Targum (Rashi may be learned in its place). The ✦ by each pasuk has Explain, Kashya, Meforshim, Ask and the rest. Auto-scroll glides at your speed and stops when you touch the page; your place is kept for the week.</p>
+          <p className="muted tt-help">Read each pasuk twice, then the Targum (Rashi may be learned in its place); each piece can be turned on or off, and the word-by-word translation put under any of them. The ✦ by each pasuk has Explain, Kashya, Meforshim, Ask and the rest. Auto-scroll glides at your speed and stops when you touch the page; your place is kept for the week.</p>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
       )}
@@ -179,11 +191,13 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
         {shown.map(({ pk, i, pos, he }) => (
           <div key={`${pos.perek}:${pos.pasuk}`} className="sm-pasuk" data-p={`${pos.perek}:${pos.pasuk}`}>
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
-            <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)} <span className="sm-x2" title="Read it twice">×2</span></div>
-            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'targum' && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
-            {(p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
-            {p.tr !== 'off' && (p.trOn ?? 'pasuk') !== 'pasuk' && (p.third === 'onkelos' || p.third === 'both') && pk.onk[i]?.he && <TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
-            {(p.third === 'rashi' || p.third === 'both') && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
+            <div className="sm-mikra" dir="rtl"><span className="sm-n">{pos.pasuk}</span>{untag(he)}{!p.twice && <> <span className="sm-x2" title="Read it twice">×2</span></>}</div>
+            {p.twice && <div className="sm-mikra sm-again" dir="rtl">{untag(he)}</div>}
+            {p.tr !== 'off' && p.trPasuk && <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
+            {p.onk && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
+            {p.tr !== 'off' && p.trTargum && p.onk && pk.onk[i]?.he && <TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr} lang={p.trLang} quick={p.quick} />}
+            {p.rashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
+            {p.tr !== 'off' && p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr} lang={p.trLang} quick={p.quick} />}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
             <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
           </div>

@@ -806,3 +806,6 @@ html[data-typing] :is(.st-study-footer, .daf-dock, .st-full-ctl, .launch-dock) {
 
 .sayit-ask button[type='submit'] { padding: 7px 12px; margin-bottom: 4px; }
 .lib-recent-head .clear-all:only-child { margin-left: auto; } /* Dec 2: Clear stays on the right now that ‹ Recent is gone */
+
+/* Dec 2: Shnayim Mikra: the pasuk written out a second time, a little smaller (as in a Chumash made for it) */
+.sm-mikra.sm-again { margin-top: 2px; font-size: calc(var(--sm-size, 26px) * .86); color: color-mix(in srgb, var(--ink) 82%, transparent); }
