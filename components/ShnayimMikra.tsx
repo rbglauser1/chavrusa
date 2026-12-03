@@ -251,8 +251,7 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
         {err && <p className="muted">{err}</p>}
         {!perakim.length && !err && <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Opening the parsha…</p>}
         {shown.map(({ pk, i, pos, he }, idx) => (
-          <div key={`${pos.perek}:${pos.pasuk}`} className={`sm-pasuk${p.doneBox !== false ? ' sm-boxed' : ''}${marks[keyOf(pos)] ? ' sm-done' : ''}${(fh.glow || fh.one) && idx === cur ? ' sm-on' : ''}${fh.one && idx !== cur ? ' sm-faint' : ''}`} data-p={`${pos.perek}:${pos.pasuk}`} onClick={fh.one && idx !== cur ? () => goOne(idx - cur) : undefined}>
-            {p.doneBox !== false && <button className={`sm-check${marks[keyOf(pos)] ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleMark(pos); }} aria-pressed={!!marks[keyOf(pos)]} aria-label={marks[keyOf(pos)] ? 'Done (tap to undo)' : 'Mark this pasuk done'}>{marks[keyOf(pos)] ? '✓' : ''}</button>}
+          <div key={`${pos.perek}:${pos.pasuk}`} className={`sm-pasuk${marks[keyOf(pos)] ? ' sm-done' : ''}${(fh.glow || fh.one) && idx === cur ? ' sm-on' : ''}${fh.one && idx !== cur ? ' sm-faint' : ''}`} data-p={`${pos.perek}:${pos.pasuk}`} onClick={fh.one && idx !== cur ? () => goOne(idx - cur) : undefined}>
             {i === 0 && <div className="sm-perek">פרק {pos.perek}</div>}
             {p.trPasuk && p.trPasukIn
               ? <TrInline refText={`${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(he)} en={untag(pk.en[i] ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} size={p.size} lead={<span className="sm-n">{pos.pasuk}</span>} />
@@ -264,7 +263,7 @@ export default function ShnayimMikra({ start, end, title, onClose, settings }: {
             {p.rashi && !p.trRashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
             {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} cls="sm-tr-rashi" size={p.rashiSize} mid={!!p.rashiSonnet} /></>}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
-            {(p.aiBtn !== false || p.rtBtn !== false) && <div className="sm-ai">{p.aiBtn !== false && <SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} />}{p.rtBtn !== false && <button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button>}</div>}
+            {(p.doneBox !== false || p.aiBtn !== false || p.rtBtn !== false) && <div className="sm-ai">{p.doneBox !== false && <button className={`sm-check${marks[keyOf(pos)] ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleMark(pos); }} aria-pressed={!!marks[keyOf(pos)]} aria-label={marks[keyOf(pos)] ? 'Done (tap to undo)' : 'Mark this pasuk done'}>{marks[keyOf(pos)] ? '✓' : ''}</button>}{p.aiBtn !== false && <SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} />}{p.rtBtn !== false && <button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button>}</div>}
           </div>
         ))}
         {loading && perakim.length > 0 && <p className="muted"><span className="wait-dots"><span /><span /><span /></span></p>}
