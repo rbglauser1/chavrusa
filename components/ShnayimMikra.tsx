@@ -20,7 +20,9 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   // or off (no longer one in place of the other), and the translation under any of the pasuk, the Targum, Rashi.
   twice?: boolean; onk?: boolean; rashi?: boolean; trPasuk?: boolean; trTargum?: boolean; trRashi?: boolean;
   // Dec 2: Rashi's letters here: Rashi script, plain Times New Roman, or the app's own choice (Settings → Fonts)
-  rFont?: 'rashi' | 'tnr' | 'app' };
+  rFont?: 'rashi' | 'tnr' | 'app';
+  rashiSonnet?: boolean; // Dec 2: Rashi's translation by Claude Sonnet (off: the same as the rest)
+};
 const KEY = 'chavrusa-shnayim', PLACE = 'chavrusa-shnayim-place';
 const SPEEDS = [6, 9, 12, 16, 21, 27, 34, 42, 52, 64]; // pixels a second
 const BOOKS: Record<string, string> = { Genesis: 'בראשית', Exodus: 'שמות', Leviticus: 'ויקרא', Numbers: 'במדבר', Deuteronomy: 'דברים' };
@@ -36,7 +38,7 @@ const after = (a: Pos, b: Pos) => a.book === b.book && (a.perek > b.perek || (a.
 // Nov 29: Read & translate inside Shnayim Mikra: under each pasuk, word by word or phrase by phrase, each piece with its
 // meaning (the same taitch as Read & translate, made once and kept), fetched only as the pasuk comes into view.
 const trGot = new Map<string, Promise<{ he: string; tr: string }[]>>();
-function TrInline({ refText, n, he, en, by, lang, quick }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean }) {
+function TrInline({ refText, n, he, en, by, lang, quick, mid }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const [pieces, setPieces] = useState<{ he: string; tr: string }[] | null>(null);
@@ -49,15 +51,15 @@ function TrInline({ refText, n, he, en, by, lang, quick }: { refText: string; n:
   useEffect(() => {
     if (!seen) return;
     let gone = false; setPieces(null); setBad(false);
-    const key = `${quick ? 'q' : ''}${by}|${lang}|${refText}:${n}`;
+    const key = `${mid ? 'm' : quick ? 'q' : ''}${by}|${lang}|${refText}:${n}`;
     if (!trGot.has(key)) {
-      const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, he, en, unit: by, lang, quick }) })
+      const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: refText, n, he, en, unit: by, lang, quick, mid: !!mid }) })
         .then((r) => r.json()).then((d) => { if (!d.pieces?.length) throw new Error('none'); return d.pieces; });
       trGot.set(key, pr); pr.catch(() => trGot.delete(key));
     }
     trGot.get(key)!.then((x) => { if (!gone) setPieces(x); }).catch(() => { if (!gone) setBad(true); });
     return () => { gone = true; };
-  }, [seen, by, lang, quick, refText, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seen, by, lang, quick, mid, refText, n]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={el} className="sm-tr" dir="rtl">
       {bad ? <span className="muted">—</span> : !pieces ? <span className="wait-dots"><span /><span /><span /></span>
@@ -177,11 +179,16 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
             <label>Rashi&rsquo;s letters</label>
             <span className="tt-seg">{([['rashi', 'Rashi script'], ['tnr', 'Times New Roman'], ['app', 'As in the app']] as const).map(([k, t]) => <button key={k} className={(p.rFont ?? 'rashi') === k ? 'on' : ''} onClick={() => set({ rFont: k })}>{t}</button>)}</span>
           </>}
-          <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text. Rashi&rsquo;s is always made by Claude Sonnet (Rashi is terse; the quick model slips there).</p>
+          <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text.</p>
           <label>Translate</label>
           <span className="tt-seg">{([['word', 'Word by word'], ['phrase', 'Phrase by phrase']] as const).map(([k, t]) => <button key={k} className={p.tr === k ? 'on' : ''} onClick={() => set({ tr: k })}>{t}</button>)}</span>
           <label>In</label>
           <span className="tt-seg">{([['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']] as const).map(([k, t]) => <button key={k} className={p.trLang === k ? 'on' : ''} onClick={() => set({ trLang: k })}>{t}</button>)}</span>
+          {p.rashi && p.trRashi && <>
+            <label>Rashi&rsquo;s translation made by</label>
+            <span className="tt-seg">{([['same', 'Same as the rest'], ['sonnet', 'Claude Sonnet']] as const).map(([k, t]) => <button key={k} className={(p.rashiSonnet ? 'sonnet' : 'same') === k ? 'on' : ''} onClick={() => set({ rashiSonnet: k === 'sonnet' })}>{t}</button>)}</span>
+            <p className="muted tt-help" style={{ marginTop: 2 }}>Rashi is terse and abbreviated, where the quick model can slip. Sonnet is surer and costs about 20 times more (roughly $1.50–4 for a parsha&rsquo;s Rashi, once, then kept).</p>
+          </>}
           <label>Made by</label>
           <span className="tt-seg">{([['quick', 'Quick (Haiku)'], ['full', 'Full (main model)']] as const).map(([k, t]) => <button key={k} className={(p.quick ? 'quick' : 'full') === k ? 'on' : ''} onClick={() => set({ quick: k === 'quick' })}>{t}</button>)}</span>
           <label>English</label>
@@ -204,7 +211,7 @@ export default function ShnayimMikra({ start, end, title, onClose }: { start: Po
             {p.onk && !p.trTargum && pk.onk[i]?.he && <div className="sm-onk" dir="rtl"><span className="sm-lbl">תרגום</span>{untag(pk.onk[i].he)}</div>}
             {p.trTargum && p.onk && pk.onk[i]?.he && <><span className="sm-lbl sm-lbl-tr">תרגום</span><TrInline refText={`Onkelos ${start.book} ${pos.perek}`} n={pos.pasuk} he={untag(pk.onk[i].he)} en={untag(pk.onk[i].en ?? '')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} /></>}
             {p.rashi && !p.trRashi && (pk.rashi[i] ?? []).length > 0 && <div className="sm-rashi" dir="rtl"><span className="sm-lbl">רש״י</span>{pk.rashi[i].map((c, k) => <span key={k} className="sm-rc"><Bold t={c.he} /> </span>)}</div>}
-            {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} /></>}
+            {p.trRashi && p.rashi && (pk.rashi[i] ?? []).length > 0 && <><span className="sm-lbl sm-lbl-tr">רש״י</span><TrInline refText={`Rashi on ${start.book} ${pos.perek}`} n={pos.pasuk} he={pk.rashi[i].map((c) => untag(c.he)).join(' ')} en={pk.rashi[i].map((c) => untag(c.en ?? '')).join(' ')} by={p.tr === 'phrase' ? 'phrase' : 'word'} lang={p.trLang} quick={p.quick} mid={!!p.rashiSonnet} /></>}
             {p.english && pk.en[i] && <div className="sm-en">{untag(pk.en[i])}</div>}
             <div className="sm-ai"><SayIt lineRef={`${start.book} ${pos.perek}:${pos.pasuk}`} /><button className="sm-tt" onClick={() => { setRolling(false); setTt({ perek: pos.perek, pasuk: pos.pasuk }); }}>🔤 Read &amp; translate</button></div>
           </div>

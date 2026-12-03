@@ -18,15 +18,15 @@ const UNIT: Record<string, string> = {
   line: 'the whole line as one piece, with its translation',
 };
 export async function POST(req: NextRequest) {
-  const { ref, n, he, en, unit, lang, quick } = await req.json().catch(() => ({}));
+  const { ref, n, he, en, unit, lang, quick, mid } = await req.json().catch(() => ({}));
   const u = UNIT[unit] ? String(unit) : 'phrase', l = LANGS[lang] ? String(lang) : 'en';
   const text = String(he ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   if (!ref || !n || !text) return NextResponse.json({ error: 'Nothing to translate.' }, { status: 400 });
   try {
     // Nov 29: Quick = his provider's light model (Claude Haiku 5.5 / GPT-6 Luna), about 1/20 the price; kept apart.
-    // Dec 2: Rashi (in Shnayim Mikra) always on the middle model (Claude Sonnet 5.5 / GPT-6 Sol): terse, abbreviated, hung
-    // on a word of the pasuk, where the light model slips; the pasuk and the Targum stay Quick or Full as chosen.
-    const rashi = /^Rashi on /.test(String(ref));
+    // Dec 2: "mid": the middle model (Claude Sonnet 5.5 / GPT-6 Sol), by his switch for Rashi in Shnayim Mikra (Rashi is
+    // terse and abbreviated, where the light model can slip). Off unless he turns it on.
+    const rashi = !!mid;
     const out = await keep(`taitch-v1-${rashi ? 'm-' : quick ? 'q-' : ''}${u}-${l}`, `${ref}:${n}`, async () => {
       await needCredit();
       const prov = (await getSettings()).provider;
