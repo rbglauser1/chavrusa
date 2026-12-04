@@ -937,7 +937,7 @@ function FontPicker({ list, sample, value, onPick, rtl }: { list: { id: string; 
   const cur = list.find((f) => f.id === value) ?? list[0];
   const row = (f: { id: string; name: string; stack: string; italic?: boolean; heavy?: boolean }) => (
     <>
-      <span className="fp-sample" dir={rtl ? 'rtl' : 'ltr'} style={{ fontFamily: f.stack || (rtl ? 'var(--f-he)' : 'var(--f-body)'), fontStyle: f.italic ? 'italic' : 'normal', fontWeight: f.heavy ? 900 : undefined }}>{sample}</span>
+      <span className="fp-sample" dir={rtl ? 'rtl' : 'ltr'} style={{ fontFamily: f.stack || (rtl ? 'var(--f-he)' : 'var(--f-body)'), fontStyle: f.italic ? 'italic' : 'normal', fontWeight: f.heavy ? 900 : ((f as { weight?: number }).weight ?? undefined) }}>{sample}</span>
       <span className="fp-name">{f.name}</span>
     </>
   );

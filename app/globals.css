@@ -4180,3 +4180,5 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 .range.size > span { justify-self: end; max-width: 112px; overflow: hidden; white-space: nowrap; text-align: end; line-height: 1; }
 /* Dec 1: Home is laid out hidden until it's whole (its fonts, the picture behind it), then shows at once: no shift, no grey */
 .home-shell.home-wait { visibility: hidden; }
+/* Dec 4: a Hebrew font's own weight (Frank Ruhl classic: 500, as the Chumash page he liked). Bold (B) still wins (700). */
+html[data-hewt='500'] :is(.he, .il-he, .min-he, .tg-he, .mg-text, .mg-onk, .lwc-he, .lw-he, .hx-shaky-he, .mw-word, .sm-mikra, .sm-he) { font-weight: 500; }

@@ -362,9 +362,9 @@ export const FONTS_EN: { id: string; name: string; stack: string; italic?: boole
   { id: 'caveat', name: 'Caveat (marker)', stack: "'Caveat', 'Patrick Hand', cursive" },
   { id: 'fredoka', name: 'Fredoka (bubbly)', stack: "'Fredoka', 'Rubik', sans-serif" },
 ];
-export const FONTS_HE: { id: string; name: string; stack: string; heavy?: boolean }[] = [
+export const FONTS_HE: { id: string; name: string; stack: string; heavy?: boolean; weight?: number }[] = [
   { id: '', name: "The look's own", stack: '' },
-  { id: 'frank', name: 'Frank Ruhl (classic)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif" },
+  { id: 'frank', name: 'Frank Ruhl (classic)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif", weight: 500 }, // Dec 4: a touch fuller (500), as the Chumash page he liked; B (bold) still gives 700
   { id: 'david', name: 'David', stack: "'David Libre', 'Frank Ruhl Libre', serif" },
   { id: 'frankblack', name: 'Frank Ruhl Black (heavy)', stack: "'Frank Ruhl Libre', 'Times New Roman', serif", heavy: true }, // Nov 26
   { id: 'taamey', name: 'Taamey Frank (siddur style)', stack: "'Taamey Frank CLM', 'Frank Ruhl Libre', serif" },
@@ -389,6 +389,8 @@ export const fontStack = (list: { id: string; stack: string }[], id?: string) =>
 // Nov 25: an English font that is set in its italic (Comic Neue Italic, Shantell Sans Italic): the root gets data-enital.
 // Nov 26: a Hebrew font set in its heaviest weight (Frank Ruhl Black): the root gets data-heheavy.
 export const fontHeavy = (id?: string) => !!FONTS_HE.find((f) => f.id === id)?.heavy;
+// Dec 4: a Hebrew font's own weight when not bold (Frank Ruhl classic: 500): the root gets data-hewt.
+export const fontWeight = (id?: string): number | undefined => (FONTS_HE.find((f) => f.id === id) as { weight?: number } | undefined)?.weight;
 export const fontItalic = (id?: string) => !!FONTS_EN.find((f) => f.id === id)?.italic;
 
 // Older saved values from the first version map onto the new looks.
