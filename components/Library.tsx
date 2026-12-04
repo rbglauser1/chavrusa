@@ -264,17 +264,15 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
       {!book && !showMine && !showRecent && (
         <div className="lib-list">
           {!items && !msg && <div className="muted">Opening the library…</div>}
-          {items?.map((it, i, arr) => (
-            <div key={`${it.kind}-${it.name}`} style={{ display: 'contents' }}>
-            {it.group && it.group !== arr[i - 1]?.group && <div className="lib-group"><span>{spellName(it.group)}</span>{it.groupHe && <span dir="rtl">{it.groupHe}</span>}</div>}
-            <button className={`lib-item ${it.kind}`} onClick={() => (it.kind === 'category' ? setPath([...path, it.name]) : setBook({ title: it.name }))}>
+          {items?.flatMap((it, i, arr) => [
+            ...(it.group && it.group !== arr[i - 1]?.group ? [<div key={`g-${it.group}`} className="lib-group"><span>{spellName(it.group)}</span>{it.groupHe && <span dir="rtl">{it.groupHe}</span>}</div>] : []),
+            <button key={`${it.kind}-${it.name}`} className={`lib-item ${it.kind}`} onClick={() => (it.kind === 'category' ? setPath([...path, it.name]) : setBook({ title: it.name }))}>
               {it.kind === 'category' ? <LibIcon id={libIconFor(it.name)} /> : <LibIcon small id={it.group && path[0] === 'Talmud' && path.length === 1 ? 'talmud' : libBookIconFor(path)} />}
               <span className="en">{spellName(it.name)}</span>
               {it.he && <span className="he" dir="rtl">{it.he}</span>}
               <span className="chev" aria-hidden="true">{it.kind === 'category' ? '›' : ''}</span>
-            </button>
-            </div>
-          ))}
+            </button>,
+          ])}
           {items && !items.length && !msg && <div className="muted">Nothing here.</div>}
         </div>
       )}
