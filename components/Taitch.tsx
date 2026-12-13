@@ -249,7 +249,7 @@ export default function Taitch({ refText, he, en, enB, start, onLine, onClose }:
               ))}
             </div>
           ) : p.show === 'all' ? (
-            <div className="tt-grid" dir="rtl" ref={gridRef}>
+            <div className={`tt-grid${p.by === 'phrase' ? ' tt-ph' : ''}`} dir="rtl" ref={gridRef}>
               {pieces.map((x, i) => (
                 <button key={i} className={`tt-cell${i === k ? ' on' : ''}`} onClick={() => { stop(); setK(i); }}>
                   <span className="tt-he">{x.he}</span>

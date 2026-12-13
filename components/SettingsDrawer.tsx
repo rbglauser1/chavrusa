@@ -255,6 +255,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>English layout</label>
               <Seg value={s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line'} options={[['line', 'Under the line'], ['sentence', 'Sentence by sentence'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange(v === 'line' ? { interlinear: false } : { interlinear: true, ilBy: v as 'phrase' | 'sentence' })} />
+              <label style={{ marginTop: 10 }}>Phrase by phrase: the phrases</label>
+              <Seg value={s.phCenter ? 'center' : 'side'} options={[['side', 'As they run'], ['center', 'Centered, one under another']]} onPick={(v) => onChange({ phCenter: v === 'center' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Centered: each phrase in the middle of its own line, with its English right under it, also centered. Everywhere phrase by phrase shows: the reader (with English by phrase), Mikraos Gedolos, Read &amp; translate, and Shnayim Mikra.</div>
               <label style={{ marginTop: 10 }}>Side by side (as on Sefaria)</label>
               <Seg value={s.sbs ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ sbs: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The Hebrew on the right and the English on the left, like Sefaria: line by line with Under the line, or sentence by sentence or phrase by phrase with those.</div>

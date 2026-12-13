@@ -29,7 +29,6 @@ type Prefs = { third: 'onkelos' | 'rashi' | 'both'; english: boolean; speed: num
   onkSize?: number; rashiSize?: number; // Dec 2: sliders: the pasuk (size), the Targum and Rashi each its own size
   doneBox?: boolean; // Dec 3: a box by each pasuk to mark it done (on unless turned off)
   aiBtn?: boolean; rtBtn?: boolean;
-  phCenter?: boolean; // Dec 13: phrase by phrase: each phrase centered on its own line, its translation right under it
   noteBtn?: boolean; // Dec 3: ✎ Note on each pasuk (on unless turned off; Settings → Notes off hides it too) // Dec 2: the ✦ and the 🔤 Read & translate on each pasuk, each optional (on unless turned off)
   trPasukIn?: boolean; // Dec 2: the pasuk word by word with its translation right under each word, in place of the plain pasuk
 };
@@ -91,7 +90,7 @@ const parshiyosOf = (book: string) => {
   return parshaCache.get(book)!;
 };
 
-export default function ShnayimMikra({ start: start0, end: end0, title: title0, onClose, settings }: { start: Pos; end?: Pos; title?: string; onClose: () => void; settings?: Settings }) {
+export default function ShnayimMikra({ start: start0, end: end0, title: title0, onClose, settings, onSettings }: { start: Pos; end?: Pos; title?: string; onClose: () => void; settings?: Settings; onSettings?: (x: Partial<Settings>) => void }) {
   useBackLayer(true, onClose);
   // Dec 3: what's open can change from inside (the ▾ picker: a parsha, or a perek on), so it is kept here.
   const [rg, setRg] = useState<Rg>({ start: start0, end: end0, title: title0 });
@@ -333,9 +332,9 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <p className="muted tt-help" style={{ marginTop: 2 }}>With translation: each word (or phrase) with its translation right under it, in place of the plain text.</p>
           <label>Translate</label>
           <span className="tt-seg">{([['word', 'Word by word'], ['phrase', 'Phrase by phrase']] as const).map(([k, t]) => <button key={k} className={p.tr === k ? 'on' : ''} onClick={() => set({ tr: k })}>{t}</button>)}</span>
-          {p.tr === 'phrase' && <>
-            <label>Phrases</label>
-            <span className="tt-seg">{([['side', 'Side by side'], ['center', 'Centered, one under another']] as const).map(([k, t]) => <button key={k} className={(p.phCenter ? 'center' : 'side') === k ? 'on' : ''} onClick={() => set({ phCenter: k === 'center' })}>{t}</button>)}</span>
+          {p.tr === 'phrase' && onSettings && <>
+            <label>Phrases (the whole app)</label>
+            <span className="tt-seg">{([['side', 'As they run'], ['center', 'Centered']] as const).map(([k, t]) => <button key={k} className={(settings?.phCenter ? 'center' : 'side') === k ? 'on' : ''} onClick={() => onSettings?.({ phCenter: k === 'center' })}>{t}</button>)}</span>
           </>}
           <label>In</label>
           <span className="tt-seg">{([['en', 'English'], ['he', 'עברית'], ['yi', 'Yiddish'], ['es', 'Español'], ['fr', 'Français'], ['ru', 'Русский']] as const).map(([k, t]) => <button key={k} className={p.trLang === k ? 'on' : ''} onClick={() => set({ trLang: k })}>{t}</button>)}</span>
@@ -363,7 +362,7 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
       )}
-      <div className="sm-body" data-rfont={p.rFont ?? 'rashi'} data-phc={p.phCenter ? 'on' : undefined} ref={box} onScroll={onScroll} onPointerDown={() => rolling && setRolling(false)} onClickCapture={(e) => { if (go || opts) { e.stopPropagation(); e.preventDefault(); setGo(false); setOpts(false); } }}>
+      <div className="sm-body" data-rfont={p.rFont ?? 'rashi'} ref={box} onScroll={onScroll} onPointerDown={() => rolling && setRolling(false)} onClickCapture={(e) => { if (go || opts) { e.stopPropagation(); e.preventDefault(); setGo(false); setOpts(false); } }}>
         {err && <p className="muted">{err}</p>}
         {!perakim.length && !err && <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Opening the parsha…</p>}
         {shown.map(({ pk, i, pos, he }, idx) => (

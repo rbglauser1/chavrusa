@@ -908,8 +908,18 @@ button.sm-where { border: 0; background: none; padding: 0; text-align: start; cu
 .lib-list > .lib-group:first-child { padding-top: 4px; }
 
 /* Dec 13: Shnayim Mikra: phrase by phrase, centered: each phrase on its own line, its translation right under it */
-.sm-body[data-phc='on'] .sm-tr.sm-ph { flex-direction: column; align-items: center; gap: 10px; padding: 10px 12px; position: relative; }
-.sm-body[data-phc='on'] .sm-tr.sm-ph > .sm-n { position: absolute; top: 10px; right: 10px; }
-.sm-body[data-phc='on'] .sm-tr.sm-ph .sm-tr-cell { display: flex; width: 100%; text-align: center; }
-.sm-body[data-phc='on'] .sm-tr.sm-ph .sm-tr-he { text-align: center; }
-.sm-body[data-phc='on'] .sm-tr.sm-ph .sm-tr-tr { max-width: 26em; margin-top: 1px; }
+html[data-phc='on'] .sm-body .sm-tr.sm-ph { flex-direction: column; align-items: center; gap: 10px; padding: 10px 12px; position: relative; }
+html[data-phc='on'] .sm-body .sm-tr.sm-ph > .sm-n { position: absolute; top: 10px; right: 10px; }
+html[data-phc='on'] .sm-body .sm-tr.sm-ph .sm-tr-cell { display: flex; width: 100%; text-align: center; }
+html[data-phc='on'] .sm-body .sm-tr.sm-ph .sm-tr-he { text-align: center; }
+html[data-phc='on'] .sm-body .sm-tr.sm-ph .sm-tr-tr { max-width: 26em; margin-top: 1px; }
+
+/* Dec 13: phrase by phrase, centered, in the whole app (Aa → Phrases, or Settings → Look → English layout) */
+html[data-phc='on'][data-ilby='phrase'] .il .il-pair { align-items: center; }
+html[data-phc='on'][data-ilby='phrase'] :is(.il .il-he, .min-he .il .il-he, .line .il .il-he) { text-align: center; }
+html[data-phc='on'][data-ilby='phrase'] :is(.il .il-en, .line .il .il-en) { text-align: center; }
+html[data-phc='on'][data-ilby='phrase'] .mg-il .mg-il-pair { text-align: center; }
+html[data-phc='on'][data-ilby='phrase'] .mg-il .mg-il-pair .mg-en { text-align: center; }
+html[data-phc='on'] .tt-grid.tt-ph { flex-direction: column; align-items: center; flex-wrap: nowrap; }
+html[data-phc='on'] .tt-grid.tt-ph .tt-cell { width: 100%; max-width: none; text-align: center; align-items: center; }
+html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center; }

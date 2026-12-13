@@ -522,6 +522,9 @@ export default function Home() {
     root.dataset.enbold = settings.enBold === false ? 'off' : 'on';
     root.dataset.sbs = settings.sbs ? 'on' : 'off'; // Nov 29: side by side
     root.dataset.ilen = settings.ilEn ?? (settings.enMark === 'only' ? 'only' : 'full');
+    // Dec 13: phrase by phrase, centered (everywhere); data-ilby says whether the reader's English is by phrase
+    if (settings.phCenter) root.dataset.phc = 'on'; else delete root.dataset.phc;
+    root.dataset.ilby = settings.interlinear ? (settings.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line';
     for (const p of ['he', 'en', 'comm', 'intro'] as const) { root.setAttribute(`data-c-${p}`, colorOf(settings, p)); root.setAttribute(`data-b-${p}`, settings.bold?.[p] ? 'on' : 'off'); }
     root.style.setProperty('--he-size', `${settings.heSize}px`);
     root.style.setProperty('--en-size', `${settings.enSize}px`);
@@ -1128,7 +1131,7 @@ export default function Home() {
           </div>
         )}
         {experienceNav}
-        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onClose={() => setShnayim(null)} />}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onSettings={updateSettings} onClose={() => setShnayim(null)} />}
         {quickTalkCard}
       <UpdateBar busy={live.active} />
         <UpdateBar busy={live.active} />
@@ -1209,7 +1212,7 @@ export default function Home() {
   return (
     <div className={`app ${minimal ? 'is-min' : ''} ${seferHome ? 'is-sefer-home' : ''}`}>
       {experienceNav}
-        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onClose={() => setShnayim(null)} />}
+        {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onSettings={updateSettings} onClose={() => setShnayim(null)} />}
       {quickTalkCard}
       {settings.driveMode && view === 'learn' && !driving && <button className="drive-fab" onClick={() => setDriving(true)} aria-label="Driving mode">🚗</button>}
       {driving && <DriveMode live={live} place={sources[selected]?.ref ?? ''} onExit={() => setDriving(false)} />}
