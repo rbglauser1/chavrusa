@@ -940,6 +940,9 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .cip-pop { position: fixed; z-index: 200; width: min(340px, calc(100vw - 24px)); max-height: 46vh; overflow-y: auto; padding: 12px 14px; border-radius: 16px; background: var(--surface, #fff); border: 1px solid var(--rule); box-shadow: 0 14px 36px rgba(0,0,0,.2); animation: wb-fade 180ms ease both; text-align: right; }
 .il-pair .cip-box { margin-bottom: 4px; }
 /* Dec 13: the Bartenura bubble: a reading size of its own (not the page's big commentary size), so it stays small */
-.cip-pop .cip-he { font-size: min(var(--comm-size, 20px), 19px); line-height: 1.55; }
-.cip-pop .cip-en { font-size: min(calc(var(--en-size, 16px) * .9), 15px); }
-.cip-pop { max-height: 42vh; overscroll-behavior: contain; }
+/* Dec 13 (later): too small at 19px: back to his own commentary size (Aa → Commentary size sets it); the bubble is taller
+   so more of it shows, and its name and × stay at the top while he scrolls inside it. */
+.cip-pop .cip-he { font-size: var(--comm-size, 20px); line-height: 1.6; }
+.cip-pop .cip-en { font-size: var(--en-size, 16px); }
+.cip-pop { max-height: 62vh; overscroll-behavior: contain; padding-top: 0; }
+.cip-pop .cip-head { position: sticky; top: 0; z-index: 1; margin: 0 -14px 6px; padding: 10px 14px 6px; background: var(--surface, #fff); }
