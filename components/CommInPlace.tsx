@@ -74,6 +74,7 @@ function Body({ c, name }: { c: Piece; name: string }) {
 export function InPlace({ pieces, mode, as, name = 'ברטנורא' }: { pieces: Piece[]; mode: InPlaceMode; as: InPlaceAs; name?: string }) {
   const [open, setOpen] = useState(mode === 'shown');
   const mark = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ x: number; y: number; up: boolean } | null>(null);
   useEffect(() => { setOpen(mode === 'shown'); }, [mode]);
   // A bubble opened from its button floats by it and goes away on a tap elsewhere or a scroll.
@@ -82,9 +83,19 @@ export function InPlace({ pieces, mode, as, name = 'ברטנורא' }: { pieces:
     if (!floating) return;
     const r = mark.current?.getBoundingClientRect();
     if (r) setAt({ x: r.left + r.width / 2, y: r.bottom, up: r.bottom > window.innerHeight * 0.6 });
-    const close = () => setOpen(false);
-    const t = window.setTimeout(() => { window.addEventListener('pointerdown', close); window.addEventListener('scroll', close, true); }, 0);
-    return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', close); window.removeEventListener('scroll', close, true); };
+    // Dec 13: a touch on the bubble itself (or scrolling inside it, to read a long Bartenura) keeps it open; only a
+    // tap elsewhere, or the page itself moving well away, puts it away.
+    const inside = (e: Event) => { const t = e.target as Node | null; return !!t && (!!pop.current?.contains(t) || !!mark.current?.contains(t)); };
+    const close = (e: Event) => { if (!inside(e)) setOpen(false); };
+    const start = new Map<EventTarget, number>();
+    const posOf = (t: EventTarget | null) => (t instanceof HTMLElement ? t.scrollTop : window.scrollY);
+    const onScroll = (e: Event) => {
+      if (inside(e) || !e.target) return;
+      if (!start.has(e.target)) { start.set(e.target, posOf(e.target)); return; }
+      if (Math.abs(posOf(e.target) - start.get(e.target)!) > 140) setOpen(false);
+    };
+    const t = window.setTimeout(() => { window.addEventListener('pointerdown', close, true); window.addEventListener('scroll', onScroll, true); }, 0);
+    return () => { window.clearTimeout(t); window.removeEventListener('pointerdown', close, true); window.removeEventListener('scroll', onScroll, true); };
   }, [floating]);
   const markBtn = (
     <button ref={mark} className={`cip-mark${open ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }} aria-label={`${name}: open`} aria-expanded={open}>{name === 'ברטנורא' ? 'ברט׳' : name}</button>
@@ -92,7 +103,7 @@ export function InPlace({ pieces, mode, as, name = 'ברטנורא' }: { pieces:
   if (!open) return <>{' '}{markBtn}{' '}</>;
   if (floating) {
     return <>{' '}{markBtn}{' '}{at && createPortal(
-      <div className={`cip-pop${at.up ? ' up' : ''}`} style={{ left: Math.max(12, Math.min(window.innerWidth - 12 - Math.min(340, window.innerWidth - 24), at.x - Math.min(340, window.innerWidth - 24) / 2)), top: at.up ? undefined : at.y + 8, bottom: at.up ? window.innerHeight - at.y + 34 : undefined }} onPointerDown={(e) => e.stopPropagation()} role="dialog" aria-label={name}>
+      <div ref={pop} className={`cip-pop${at.up ? ' up' : ''}`} style={{ left: Math.max(12, Math.min(window.innerWidth - 12 - Math.min(340, window.innerWidth - 24), at.x - Math.min(340, window.innerWidth - 24) / 2)), top: at.up ? undefined : at.y + 8, bottom: at.up ? window.innerHeight - at.y + 34 : undefined }} role="dialog" aria-label={name}>
         <div className="cip-head"><b>{name}</b><button className="cip-x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
         {pieces.map((c, k) => <div key={k} className="cip-one"><Body c={c} name={name} /></div>)}
       </div>, document.body)}</>;
