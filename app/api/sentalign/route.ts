@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { costUsd } from '@/lib/config';
 import { approvedList, logCost } from '@/lib/db';
 import { getText } from '@/lib/sefaria';
-import { heSentences } from '@/lib/interlinear';
+import { heSentences, pairPhrases, voicePhrases } from '@/lib/interlinear';
 import { stripNikud } from '@/lib/hebrew';
 import { parseAiJson } from '@/lib/aiLang';
 import { keep } from '@/lib/keep';
@@ -25,16 +25,23 @@ Give, for each line, the English of EACH Hebrew sentence, in order, so that unde
 - Hebrew terms as the library writes them (Shabbos, kaddish, shivah).
 Reply with JSON only: {"lines": {"<line number>": ["English of sentence 1", "English of sentence 2", ...], ...}}, one array per line given, exactly as many entries as that line has Hebrew sentences.`;
 
+// Dec 13: by=phrase: Phrase by phrase, for the lines the free lining-up can't do (Mishnah Kerisos 1:2 stayed one block):
+// the Hebrew cut into short phrases (the same cut the page makes), the English of each set under it. Only those lines
+// go to the AI; the rest stay as they are, free.
+const PROMPT_PH = PROMPT.replace(/sentence by sentence/g, 'phrase by phrase').replace(/numbered sentences/g, 'numbered short phrases').replace(/Hebrew sentences/g, 'Hebrew phrases').replace(/Hebrew sentence/g, 'Hebrew phrase').replace(/each Hebrew sentence/g, 'each Hebrew phrase').replace(/sentence 1/g, 'phrase 1').replace(/sentence 2/g, 'phrase 2').replace(/sentence it explains/g, 'phrase it explains').replace(/sentence whose/g, 'phrase whose').replace(/that sentence/g, 'that phrase')
+  + `\nPhrases are short: give each one only the English of its own few words, in the order of the Hebrew, so that read together the English runs as one translation.`;
+
 export async function GET(req: NextRequest) {
+  const byPhrase = req.nextUrl.searchParams.get('by') === 'phrase';
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').slice(0, 160);
   if (!ref) return NextResponse.json({ error: 'No text given.' }, { status: 400 });
   try {
-    const out = await keep('sentalign-v1', ref, async () => {
+    const out = await keep(byPhrase ? 'phrasealign-v1' : 'sentalign-v1', ref, async () => {
       const approved = await approvedList();
       const t = await getText(ref, approved);
       if (!t.verdict.allowed || !t.he.length) return null;
-      const items = t.he.map((h, i) => ({ n: i + 1, hs: heSentences(h), en: (t.en[i] ?? '').replace(/<[^>]+>/g, '').trim() }))
-        .filter((x) => x.hs.length >= 2 && x.en);
+      const items = t.he.map((h, i) => ({ n: i + 1, hs: byPhrase ? voicePhrases(h) : heSentences(h), en: (t.en[i] ?? '').replace(/<[^>]+>/g, '').trim(), free: byPhrase ? pairPhrases(h, t.enB?.[i], t.en[i] ?? '', 'phrase') : null }))
+        .filter((x) => x.hs.length >= 2 && x.en && !x.free);
       if (!items.length) return { lines: {} as Record<string, string[]> };
       await needCredit();
       const model = await keptModel();
@@ -43,8 +50,8 @@ export async function GET(req: NextRequest) {
       const lines: Record<string, string[]> = {};
       await Promise.all(chunks.map(async (ch) => {
         const body = ch.map((x) => `LINE ${x.n}\n${x.hs.map((h, k) => `  [${k + 1}] ${stripNikud(h)}`).join('\n')}\n  English: ${x.en}`).join('\n\n');
-        const r = await runKept({ model: model.id, system: PROMPT, history: [{ role: 'user', content: `${t.ref}\n\n${body}`.slice(0, 30000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 6000 });
-        await logCost({ sessionId: null, kind: 'sentalign', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
+        const r = await runKept({ model: model.id, system: byPhrase ? PROMPT_PH : PROMPT, history: [{ role: 'user', content: `${t.ref}\n\n${body}`.slice(0, 30000) }], tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: 6000 });
+        await logCost({ sessionId: null, kind: byPhrase ? 'phrasealign' : 'sentalign', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});
         const d = parseAiJson(r.text, '{') as { lines?: Record<string, unknown> };
         for (const x of ch) {
           const a = d?.lines?.[String(x.n)];

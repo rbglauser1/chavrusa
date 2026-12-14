@@ -5,14 +5,16 @@ import { useEffect, useState } from 'react';
 // each Hebrew sentence. Fetched once per section (and kept on the server); until it comes, the usual lining-up shows.
 const cache: Record<string, Record<string, string[]>> = {};
 const asked: Record<string, Promise<void>> = {};
-export function useSentAlign(ref: string | undefined, on: boolean): Record<string, string[]> | null {
+// Dec 13: by 'phrase': Phrase by phrase, for the lines the free lining-up can't do.
+export function useSentAlign(ref: string | undefined, on: boolean, by: 'sentence' | 'phrase' = 'sentence'): Record<string, string[]> | null {
   const [, bump] = useState(0);
   useEffect(() => {
-    if (!on || !ref || cache[ref]) return;
-    asked[ref] ??= fetch(`/api/sentalign?ref=${encodeURIComponent(ref)}`).then((r) => r.json()).then((d) => { cache[ref] = d?.lines ?? {}; }).catch(() => { cache[ref] = {}; });
+    const k = `${by}|${ref}`;
+    if (!on || !ref || cache[k]) return;
+    asked[k] ??= fetch(`/api/sentalign?ref=${encodeURIComponent(ref)}${by === 'phrase' ? '&by=phrase' : ''}`).then((r) => r.json()).then((d) => { cache[k] = d?.lines ?? {}; }).catch(() => { cache[k] = {}; });
     let live = true;
-    void asked[ref].then(() => { if (live) bump((n) => n + 1); });
+    void asked[k].then(() => { if (live) bump((n) => n + 1); });
     return () => { live = false; };
-  }, [ref, on]);
-  return on && ref ? cache[ref] ?? null : null;
+  }, [ref, on, by]);
+  return on && ref ? cache[`${by}|${ref}`] ?? null : null;
 }
