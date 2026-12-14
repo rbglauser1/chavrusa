@@ -9,7 +9,7 @@ export { pairPhrases } from '@/lib/interlinear';
 
 // Nov 23: `marks`, one per pair (Sentence by sentence, with Color the give and take): each sentence's color, and its
 // label where a new step begins.
-export function Interlinear({ pairs, heClass = '', show, num, marks, after }: { pairs: { he: string; en: string }[]; heClass?: string; show: (he: string) => string; num?: number; marks?: ({ tone: string; tag?: string } | null)[] | null; after?: (i: number) => ReactNode }) {
+export function Interlinear({ pairs, heClass = '', show, num, marks, after }: { pairs: { he: string; en: string }[]; heClass?: string; show: (he: string) => ReactNode; num?: number; marks?: ({ tone: string; tag?: string } | null)[] | null; after?: (i: number) => ReactNode }) {
   return (
     <div className="il">
       {pairs.map((p, i) => (

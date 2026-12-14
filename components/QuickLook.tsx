@@ -53,6 +53,8 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
           (Off for the AI buttons stays in All settings → Learning style) */}
       <Row label="Meforshim and ✦ AI buttons" value={s.autoComms && (s.lineAi ?? 'all') === 'all' && s.sayMenu === 'open' ? 'all' : !s.autoComms && s.lineAi === 'tap' && s.sayMenu !== 'open' ? 'tap' : ('' as 'all')}
         options={[['all', 'Always shown'], ['tap', 'When I tap a line']]} onPick={(v) => onSet(v === 'all' ? { autoComms: true, lineAi: 'all', sayMenu: 'open' } : { autoComms: false, lineAi: 'tap', sayMenu: 'tap' })} />
+      <Row label="Bartenura in its place" value={s.bartInPlace ?? 'off'} options={[['off', 'Off'], ['shown', 'Always'], ['button', 'Button']]} onPick={(v) => onSet({ bartInPlace: v as 'off' | 'shown' | 'button' })} />
+      {s.bartInPlace && s.bartInPlace !== 'off' && <Row label="Bartenura as" value={s.bartInPlaceAs ?? 'inline'} options={[['inline', 'In the text'], ['bubble', 'Bubble']]} onPick={(v) => onSet({ bartInPlaceAs: v as 'bubble' | 'inline' })} />}
       {en && (
         <>
           <Row label="English" value={layout} options={[['line', 'Under the line'], ['sentence', 'By sentence'], ['phrase', 'By phrase']]}

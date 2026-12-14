@@ -83,6 +83,7 @@ const windowHole = (size: number, dark: number, night: boolean) => sharedHole(si
 import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
 import { windowHole as sharedHole } from '@/lib/focus';
 import { useSentAlign } from './useSentAlign';
+import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
 import { heSentences, voicePhrases } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
 
@@ -405,7 +406,41 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Rashi open on every line (Settings → Look, or the ⋯ menu): once Sefaria's list of commentaries for this amud /
   // perek arrives, Rashi (on Mishnayos, the Bartenura) opens by itself under each line that has one, a few at a time.
   // Tosafos open on every line too (Gemara only), the same way.
-  const autoWho = kind === 'gemara' || kind === 'tanakh' ? 'Rashi' : kind === 'mishnah' ? 'Bartenura' : null;
+  // Dec 13: the Bartenura in its place (in the Mishnah, after its dibur hamaschil): then it doesn't also open below.
+  const cipOn = kind === 'mishnah' && !!settings.bartInPlace && settings.bartInPlace !== 'off';
+  const cipMode = settings.bartInPlace === 'button' ? 'button' as const : 'shown' as const;
+  const cipAs = settings.bartInPlaceAs === 'bubble' ? 'bubble' as const : 'inline' as const;
+  const [cip, setCip] = useState<{ ref: string; lines: Record<number, Piece[]> }>({ ref: '', lines: {} });
+  useEffect(() => {
+    if (!cipOn || !src) return;
+    let gone = false;
+    const ref = src.ref;
+    setCip((c) => (c.ref === ref ? c : { ref, lines: {} }));
+    src.he.forEach((_, i) => {
+      fetch(`/api/commentary?ref=${encodeURIComponent(partRef(i))}&who=bartenura`).then((r) => r.json()).then((d) => {
+        if (gone || !Array.isArray(d.he) || !d.he.length) return;
+        const pieces: Piece[] = (d.he as string[]).map((he, k) => ({ he, en: (d.en as string[] | undefined)?.[k] || undefined })).filter((x) => x.he.trim());
+        setCip((c) => (c.ref === ref ? { ref, lines: { ...c.lines, [i]: pieces } } : c));
+      }).catch(() => {});
+    });
+    return () => { gone = true; };
+  }, [cipOn, src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cipLine = (i: number) => (cipOn && src && cip.ref === src.ref ? cip.lines[i] : undefined);
+  // The Hebrew of line i, whole or a phrase at a time, with the Bartenura in its places.
+  const heIn = (i: number, line: string) => {
+    const pcs = cipLine(i); if (!pcs?.length) return null;
+    const an = anchorsOf(line, pcs);
+    return {
+      whole: () => withInPlace(line, showHe, 0, an, pcs, cipMode, cipAs, true),
+      phrases: (pairs: { he: string }[]) => {
+        const offs: number[] = []; let o = 0;
+        for (const p of pairs) { offs.push(o); o += p.he.split(/\s+/).filter(Boolean).length; }
+        let k = 0;
+        return (he: string) => { const j = k++; return withInPlace(he, showHe, offs[j] ?? 0, an, pcs, cipMode, cipAs, j === pairs.length - 1); };
+      },
+    };
+  };
+  const autoWho = kind === 'gemara' || kind === 'tanakh' ? 'Rashi' : kind === 'mishnah' ? (cipOn ? null : 'Bartenura') : null;
   useAutoOpen(!!settings.autoRashi, autoWho);
   useAutoOpen(!!settings.autoTosfos, kind === 'gemara' ? 'Tosafot' : null);
   function useAutoOpen(on: boolean, autoWho: string | null) {
@@ -1395,9 +1430,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   const atEl = pc ?? (e.currentTarget as HTMLElement);
                   if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk, atEl)); } else toggleLine(i, pk, atEl); }}>
                   {pairs
-                    ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={showHe} num={i + 1} marks={marks}
+                    ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={heIn(i, line)?.phrases(pairs) ?? showHe} num={i + 1} marks={marks}
                         after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />
-                    : <div className={`he ${rashi ? 'rashi' : ''}`}>{showHe(line)}<span className="num">{i + 1}</span></div>}
+                    : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
                   {isComm && ownGists?.ref === src.ref && ownGists.list[i] && <div className="gist"><span>AI summary</span> {ownGists.list[i]}</div>}
                   {settings.notes !== false && (() => {
                     const mine = notes.filter((x) => x.n === i + 1 && x.on !== 'a mark'); // color marks show as color, not as a note here

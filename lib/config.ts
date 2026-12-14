@@ -511,6 +511,8 @@ export interface Settings {
   offline?: boolean;        // download seforim to read without internet
   billing?: boolean;        // credits: learners pay for what they use (lib/credits.ts); off until Stripe is set up
   billingSince?: string;    // when credits were switched on (use is counted from then)
+  bartInPlace?: 'off' | 'shown' | 'button'; // Dec 13: the Bartenura in its place in the Mishnah (right after its dibur hamaschil), not below it
+  bartInPlaceAs?: 'bubble' | 'inline';       // …as a bubble that goes away, or a box in the text with an ×
   autoRashi?: boolean;      // Rashi (Bartenura on Mishnayos) open under every line, automatically
   autoComms?: boolean;      // show each line's commentary buttons without tapping the line first
   onkelos?: boolean;        // Chumash: Onkelos (and its English) under each pasuk

@@ -221,6 +221,15 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi&apos;s words open by themselves under each line that has a Rashi, on Gemara and Chumash (on Mishnayos, the Bartenura). Also in the ⋯ menu.</div>
             </div>
             <div className="field">
+              <label>Bartenura in its place (Mishnayos)</label>
+              <Seg value={s.bartInPlace ?? 'off'} options={[['off', 'Off (below the mishnah)'], ['shown', 'Always shown'], ['button', 'A button there']]} onPick={(v) => onChange({ bartInPlace: v as 'off' | 'shown' | 'button' })} />
+              {s.bartInPlace && s.bartInPlace !== 'off' && <>
+                <div className="muted" style={{ fontSize: 12, margin: '10px 0 4px' }}>Shown as:</div>
+                <Seg value={s.bartInPlaceAs ?? 'inline'} options={[['inline', 'In the text, with ×'], ['bubble', 'A bubble that goes away']]} onPick={(v) => onChange({ bartInPlaceAs: v as 'bubble' | 'inline' })} />
+              </>}
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Each Bartenura, with its English, right after the words it explains, inside the mishnah, instead of below it. Always shown, or a small ברט׳ button at that spot to open it. In the text: a box there you can close with ×. A bubble: it floats by the words and goes away when you tap elsewhere (always shown: tap it to put it away). Where the library has no English, a tap translates it.</div>
+            </div>
+            <div className="field">
               <label>Tosafos open on every line</label>
               <Seg value={s.autoTosfos ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ autoTosfos: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>On the Gemara, Tosafos opens by itself under each line that has a Tosafos (after Rashi, if Rashi is on too). Also in the ⋯ menu.</div>
