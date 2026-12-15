@@ -341,7 +341,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   }
   const partNum = (i: number) => partRef(i).match(/:(\d+)$/)?.[1] ?? String(i + 1);
   // Printed-sefer names for Sefaria's titles.
-  const NICE: Record<string, string> = { Tosafot: 'Tosafos', 'Tosafot Yom Tov': 'Tosfos Yom Tov', 'Turei Zahav': 'Taz', 'Siftei Kohen': 'Shach', 'Magen Avraham': 'Magen Avraham', 'Be\'er HaGolah': 'Be\'er HaGolah', 'Mishnah Berurah': 'Mishnah Berurah', 'Sha\'ar HaTziyun': 'Sha\'ar HaTziyun', 'Biur Halacha': 'Biur Halacha', 'Onkelos': 'Onkelos', 'Rabbeinu Bahya': 'Rabbeinu Bachya', 'Sforno': 'Sforno', 'Rashbam': 'Rashbam' };
+  // Dec 15: the English Explanation of Mishnah carries its author's name (Rabbi Dr. Joshua Kulp).
+  const NICE: Record<string, string> = { 'English Explanation of Mishnah': 'English Explanation (Joshua Kulp)', 'English Explanation of Pirkei Avot': 'English Explanation (Joshua Kulp)', Tosafot: 'Tosafos', 'Tosafot Yom Tov': 'Tosfos Yom Tov', 'Turei Zahav': 'Taz', 'Siftei Kohen': 'Shach', 'Magen Avraham': 'Magen Avraham', 'Be\'er HaGolah': 'Be\'er HaGolah', 'Mishnah Berurah': 'Mishnah Berurah', 'Sha\'ar HaTziyun': 'Sha\'ar HaTziyun', 'Biur Halacha': 'Biur Halacha', 'Onkelos': 'Onkelos', 'Rabbeinu Bahya': 'Rabbeinu Bachya', 'Sforno': 'Sforno', 'Rashbam': 'Rashbam' };
   const nice = (t: string) => NICE[t] ?? t;
   // Under a line: Rashi (or the Bartenura) first, then Tosafos, then the rest in the order they were opened.
   const commRank = (key: string) => { const l = key.slice(key.indexOf(':') + 1); return /^(Rashi|Bartenura)/.test(l) ? 0 : /^Tosaf/.test(l) ? 1 : 2; };

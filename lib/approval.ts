@@ -44,6 +44,11 @@ export const ORTHODOX_MODERN: ApprovedEntry[] = [
     .map((name) => ({ kind: 'author' as const, name, status: 'approved' as const, lean: 'Orthodox (built in)' })),
 ];
 
+// Dec 15: modern works the learner asked to have, though not in the yeshiva path; shown with the author's name.
+// The English Explanation of Mishnah is by Rabbi Dr. Joshua Kulp (Mishnah Yomit), of the Conservative Yeshiva.
+export const LEARNER_ADDED: ApprovedEntry[] = ['English Explanation of Mishnah', 'English Explanation of Pirkei Avot']
+  .map((name) => ({ kind: 'work' as const, name, status: 'approved' as const, lean: 'Conservative (Joshua Kulp), added at the learner\'s request' }));
+
 // A marker in the approved list meaning "allow every sefer" (from Settings).
 export const ALL_WORKS = '__all_sefaria__';
 
@@ -78,6 +83,8 @@ export function judgeWork(info: IndexInfo, list: ApprovedEntry[]): Verdict {
   const okAuthor = authors.find((e) => e.status === 'approved' && info.authors.some((a) => matches(e.name, a)));
   if (okAuthor) return { allowed: true, reason: 'Approved author.', lean: okAuthor.lean };
 
+  const added = LEARNER_ADDED.find((e) => matches(e.name, info.title));
+  if (added) return { allowed: true, reason: 'Added at the learner\'s request.', lean: added.lean };
   const builtIn = ORTHODOX_MODERN.find((e) => (e.kind === 'work' ? matches(e.name, info.title) : info.authors.some((a) => matches(e.name, a))));
   if (builtIn) return { allowed: true, reason: 'Orthodox work (built in).', lean: builtIn.lean };
   const allowAll = works.some((e) => e.status === 'approved' && e.name === ALL_WORKS);
