@@ -71,6 +71,10 @@ export function judgeWork(info: IndexInfo, list: ApprovedEntry[]): Verdict {
   const works = list.filter((e) => e.kind === 'work');
   const authors = list.filter((e) => e.kind === 'author');
 
+  // 0. Dec 15: a work the learner himself asked to have wins over its author being on the always-blocked list
+  // (Joshua Kulp stays blocked for anything else, e.g. Daf Shevui).
+  const added = LEARNER_ADDED.find((e) => matches(e.name, info.title));
+  if (added) return { allowed: true, reason: 'Added at the learner\'s request.', lean: added.lean };
   // 1. Blocked always wins.
   const blockedWork = works.find((e) => e.status === 'blocked' && matches(e.name, info.title));
   if (blockedWork) return { allowed: false, reason: `"${info.title}" is on the blocked list.`, lean: blockedWork.lean };
@@ -83,8 +87,6 @@ export function judgeWork(info: IndexInfo, list: ApprovedEntry[]): Verdict {
   const okAuthor = authors.find((e) => e.status === 'approved' && info.authors.some((a) => matches(e.name, a)));
   if (okAuthor) return { allowed: true, reason: 'Approved author.', lean: okAuthor.lean };
 
-  const added = LEARNER_ADDED.find((e) => matches(e.name, info.title));
-  if (added) return { allowed: true, reason: 'Added at the learner\'s request.', lean: added.lean };
   const builtIn = ORTHODOX_MODERN.find((e) => (e.kind === 'work' ? matches(e.name, info.title) : info.authors.some((a) => matches(e.name, a))));
   if (builtIn) return { allowed: true, reason: 'Orthodox work (built in).', lean: builtIn.lean };
   const allowAll = works.some((e) => e.status === 'approved' && e.name === ALL_WORKS);
