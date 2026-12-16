@@ -284,3 +284,43 @@ function solve(hp: string[], units: Unit[], byWord: boolean): { pairs: Pair[] | 
   });
   return { pairs: bad ? null : pairs, cost: bad ? total + 1 : total };
 }
+
+/** Dec 16: the AI's pieces of English, with Sefaria's bold (the word-for-word words) put back. The AI lines up the
+ *  English but doesn't reliably keep the marks, so each word of its pieces is found in the line's own marked English
+ *  (the nearest unused match, so a word that appears twice takes the right one) and is bold if it was bold there. */
+export function reBold(pieces: string[], enB: string | undefined): string[] {
+  const clean = pieces.map((x) => x.replace(/\*\*/g, ''));
+  if (!enB || !enB.includes(B_ON)) return clean;
+  const src: { w: string; b: boolean; used: boolean }[] = [];
+  let on = false, cur = '';
+  const push = () => { const w = cur.toLowerCase().replace(/[^a-z0-9']/g, ''); if (w) src.push({ w, b: on, used: false }); cur = ''; };
+  for (const ch of enB) {
+    if (ch === B_ON || ch === B_OFF) { push(); on = ch === B_ON; continue; }
+    if (/\s/.test(ch)) push(); else cur += ch;
+  }
+  push();
+  let at = 0;
+  const bold = (tok: string) => {
+    const w = tok.toLowerCase().replace(/[^a-z0-9']/g, '');
+    if (!w) return null;
+    for (let d = 0; d < src.length; d++) {
+      for (const k of [at + d, at - d - 1]) {
+        if (k >= 0 && k < src.length && !src[k].used && src[k].w === w) { src[k].used = true; at = k + 1; return src[k].b; }
+      }
+    }
+    return false;
+  };
+  return clean.map((piece) => {
+    const toks = piece.split(/(\s+)/);
+    let out = '', inB = false;
+    for (const t of toks) {
+      if (!t.trim()) { out += t; continue; }
+      const b = bold(t);
+      const want = b === null ? inB : b;
+      if (want && !inB) { out += B_ON; inB = true; } else if (!want && inB) { out = out.replace(/(\s*)$/, `${B_OFF}$1`); inB = false; }
+      out += t;
+    }
+    if (inB) out += B_OFF;
+    return out;
+  });
+}

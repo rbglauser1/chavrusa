@@ -84,7 +84,7 @@ import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
 import { windowHole as sharedHole } from '@/lib/focus';
 import { useSentAlign } from './useSentAlign';
 import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
-import { heSentences, voicePhrases } from '@/lib/interlinear';
+import { heSentences, reBold, voicePhrases } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
 
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
@@ -949,7 +949,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const alPrev = useSentAlign(prevSrc?.ref, alPh ? !isComm : alWant && freeEn(prevSrc), alBy);
   const aligned = (al: Record<string, string[]> | null, line: string, n: number, want: boolean, pairs: { he: string; en: string }[] | null) => {
     const a = al?.[String(n)]; if (!a || !want) return pairs;
-    if (alPh) { if (pairs && !settings.ilAiAll) return pairs; const hs = voicePhrases(line); const b = (x: string) => x.replace(/\*\*([^*]+?)\*\*/g, '\u0002$1\u0003').replace(/\*\*/g, ''); return a.length === hs.length ? hs.map((he, k) => ({ he, en: b(a[k]) })) : pairs; }
+    if (alPh) { if (pairs && !settings.ilAiAll) return pairs; const hs = voicePhrases(line); const eb = (al === alMain ? src : al === alNext ? nextSrc : al === alPrev ? prevSrc : null)?.enB?.[n - 1]; const ens = reBold(a, eb); return a.length === hs.length ? hs.map((he, k) => ({ he, en: ens[k] })) : pairs; }
     if (!pairs) return pairs;
     const hs = heSentences(line); return a.length === hs.length ? hs.map((he, k) => ({ ...pairs[0], he, en: a[k] })) : pairs;
   };
