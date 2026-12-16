@@ -529,18 +529,36 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     el.scrollTop = k.top + (el.scrollHeight - k.h);
     lastTop.current = el.scrollTop;
   }, [prevSrc]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 16: the line at the top of the screen stays put whatever changes above it. The iPhone doesn't do this by itself
+  // (no scroll anchoring in Safari), so when something above grew or shrank (the amud above coming in, phrase-by-phrase
+  // English lined up by the AI arriving a few seconds later, a box filling in), the page jumped to another place in the
+  // amud. Now the first line on the screen is noted on every scroll, and when anything in the page changes size the
+  // view is moved by exactly what that line moved. (This took over the old watch on the amud above only.)
+  const topLine = useRef<{ el: HTMLElement; y: number } | null>(null);
+  const noteTop = () => {
+    const box = sc(); if (!box) return;
+    const top = viewTop(box) + 8;
+    for (const el of Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > top) { topLine.current = { el, y: r.top }; return; }
+    }
+    topLine.current = null;
+  };
   useEffect(() => {
-    const pv = prevElRef.current;
-    if (!pv || typeof ResizeObserver === 'undefined') return;
-    let h = pv.getBoundingClientRect().height;
+    const flow = bodyRef.current?.querySelector('.sefer-flow');
+    if (!flow || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => {
-      const el = sc(); const nh = pv.getBoundingClientRect().height; const d = nh - h; h = nh;
-      if (!el || !d) return;
-      if (pv.getBoundingClientRect().bottom <= viewTop(el) + 4) { el.scrollTop += d; lastTop.current = el.scrollTop; } // reading below it: stay put
+      const box = sc(), a = topLine.current;
+      if (!box || !a || hold.current || restoring.current) { noteTop(); return; }
+      if (!a.el.isConnected) { noteTop(); return; }
+      const d = a.el.getBoundingClientRect().top - a.y;
+      if (Math.abs(d) > 0.5 && box.scrollTop > 2) { box.scrollTop += d; lastTop.current = box.scrollTop; }
+      noteTop();
     });
-    ro.observe(pv);
+    ro.observe(flow);
+    noteTop();
     return () => ro.disconnect();
-  }, [prevSrc]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [src?.ref, docScroll]); // eslint-disable-line react-hooks/exhaustive-deps
   // The amud above appeared: show its END (where you were heading), not its top. The view is placed so the last
   // lines of the amud above sit just above where you were. Done again after the phone's pull-down bounce settles,
   // since the bounce would otherwise snap the page back to the top.
@@ -590,6 +608,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   };
   function onBodyScroll() {
     lastScrollAt.current = Date.now(); // Dec 2: a touch while the page is still moving only stops it (see toggleLine)
+    noteTop(); // Dec 16: the line at the top, kept in place if something above changes size
     const el = sc();
     if (!el) return;
     const goingUp = el.scrollTop < lastTop.current - 1;
