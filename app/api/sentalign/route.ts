@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { costUsd } from '@/lib/config';
-import { approvedList, logCost } from '@/lib/db';
+import { MODELS, costUsd } from '@/lib/config';
+import { approvedList, getSettings, logCost } from '@/lib/db';
 import { getText } from '@/lib/sefaria';
 import { heSentences, pairPhrases, voicePhrases } from '@/lib/interlinear';
 import { stripNikud } from '@/lib/hebrew';
@@ -29,22 +29,25 @@ Reply with JSON only: {"lines": {"<line number>": ["English of sentence 1", "Eng
 // the Hebrew cut into short phrases (the same cut the page makes), the English of each set under it. Only those lines
 // go to the AI; the rest stay as they are, free.
 const PROMPT_PH = PROMPT.replace(/sentence by sentence/g, 'phrase by phrase').replace(/numbered sentences/g, 'numbered short phrases').replace(/Hebrew sentences/g, 'Hebrew phrases').replace(/Hebrew sentence/g, 'Hebrew phrase').replace(/each Hebrew sentence/g, 'each Hebrew phrase').replace(/sentence 1/g, 'phrase 1').replace(/sentence 2/g, 'phrase 2').replace(/sentence it explains/g, 'phrase it explains').replace(/sentence whose/g, 'phrase whose').replace(/that sentence/g, 'that phrase')
-  + `\nPhrases are short: give each one only the English of its own few words, in the order of the Hebrew, so that read together the English runs as one translation.`;
+  + `\nPhrases are short: give each one only the English of its own few words, in the order of the Hebrew, so that read together the English runs as one translation.`
+  + `\nWhere the English marks words with ** (the word-for-word translation, the rest being added explanation), keep the ** marks around those same words in your pieces.`;
 
 export async function GET(req: NextRequest) {
   const byPhrase = req.nextUrl.searchParams.get('by') === 'phrase';
+  // Dec 16: all=1 (Aa → Phrases lined up by: AI): every line goes to the AI (Haiku), not only those the free way can't do.
+  const all = byPhrase && req.nextUrl.searchParams.get('all') === '1';
   const ref = String(req.nextUrl.searchParams.get('ref') ?? '').slice(0, 160);
   if (!ref) return NextResponse.json({ error: 'No text given.' }, { status: 400 });
   try {
-    const out = await keep(byPhrase ? 'phrasealign-v1' : 'sentalign-v1', ref, async () => {
+    const out = await keep(all ? 'phrasealign-all-v1' : byPhrase ? 'phrasealign-v1' : 'sentalign-v1', ref, async () => {
       const approved = await approvedList();
       const t = await getText(ref, approved);
       if (!t.verdict.allowed || !t.he.length) return null;
-      const items = t.he.map((h, i) => ({ n: i + 1, hs: byPhrase ? voicePhrases(h) : heSentences(h), en: (t.en[i] ?? '').replace(/<[^>]+>/g, '').trim(), free: byPhrase ? pairPhrases(h, t.enB?.[i], t.en[i] ?? '', 'phrase') : null }))
-        .filter((x) => x.hs.length >= 2 && x.en && !x.free);
+      const items = t.he.map((h, i) => ({ n: i + 1, hs: byPhrase ? voicePhrases(h) : heSentences(h), en: (byPhrase && t.enB?.[i] ? t.enB[i].replace(/\u0002/g, '**').replace(/\u0003/g, '**') : (t.en[i] ?? '')).replace(/<[^>]+>/g, '').trim(), free: byPhrase ? pairPhrases(h, t.enB?.[i], t.en[i] ?? '', 'phrase') : null }))
+        .filter((x) => x.hs.length >= 2 && x.en && (all || !x.free));
       if (!items.length) return { lines: {} as Record<string, string[]> };
       await needCredit();
-      const model = await keptModel();
+      const model = all ? MODELS[(await getSettings()).provider].basic : await keptModel();
       const chunks: (typeof items)[] = [];
       for (let k = 0; k < Math.min(items.length, 80); k += 12) chunks.push(items.slice(k, k + 12));
       const lines: Record<string, string[]> = {};

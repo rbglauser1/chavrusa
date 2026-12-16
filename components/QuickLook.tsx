@@ -65,6 +65,7 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
             <Row label={`Under each ${layout === 'sentence' ? 'sentence' : 'phrase'}`} value={s.ilEn ?? (s.enMark === 'only' ? 'only' : 'full')}
               options={[['full', 'Full English'], ['only', 'Translation only']]} onPick={(v) => onSet({ ilEn: v as 'full' | 'only' })} />
           )}
+          {layout === 'phrase' && <Row label="Lined up by" value={s.ilAiAll ? 'ai' : 'free'} options={[['free', 'Free'], ['ai', 'AI (more exact)']]} onPick={(v) => onSet({ ilAiAll: v === 'ai' })} />}
           {layout === 'phrase' && <Row label="Phrases" value={s.phCenter ? 'center' : 'side'} options={[['side', 'As they run'], ['center', 'Centered']]} onPick={(v) => onSet({ phCenter: v === 'center' })} />}
           <Row label="Side by side (as on Sefaria)" value={s.sbs ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onSet({ sbs: v === 'on' })} />
           <Row label="Translation" value={s.enBold === false ? 'off' : 'on'} options={[['on', 'Bold'], ['off', 'Not bold']]} onPick={(v) => onSet({ enBold: v === 'on' })} />

@@ -264,6 +264,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>English layout</label>
               <Seg value={s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line'} options={[['line', 'Under the line'], ['sentence', 'Sentence by sentence'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange(v === 'line' ? { interlinear: false } : { interlinear: true, ilBy: v as 'phrase' | 'sentence' })} />
+              <label style={{ marginTop: 10 }}>Phrase by phrase: lined up by</label>
+              <Seg value={s.ilAiAll ? 'ai' : 'free'} options={[['free', 'Free (by punctuation and length)'], ['ai', 'AI, every line (more exact)']]} onPick={(v) => onChange({ ilAiAll: v === 'ai' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Free lines up the English by punctuation and length; it can put a word or two under the wrong phrase. AI (Haiku) lines up every line: done once per amud and kept for everyone, so after the first time it&apos;s instant. Until it arrives (a few seconds the first time), the free way shows.</div>
               <label style={{ marginTop: 10 }}>Phrase by phrase: the phrases</label>
               <Seg value={s.phCenter ? 'center' : 'side'} options={[['side', 'As they run'], ['center', 'Centered, one under another']]} onPick={(v) => onChange({ phCenter: v === 'center' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Centered: each phrase in the middle of its own line, with its English right under it, also centered. Everywhere phrase by phrase shows: the reader (with English by phrase), Mikraos Gedolos, Read &amp; translate, and Shnayim Mikra.</div>

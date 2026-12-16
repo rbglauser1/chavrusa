@@ -943,13 +943,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 13: and Phrase by phrase, for the lines the free lining-up can't do (any text; the server picks those lines).
   const alPh = !!settings.interlinear && settings.ilBy !== 'sentence';
   const alWant = !!settings.interlinear && settings.ilBy === 'sentence';
-  const alBy = alPh ? 'phrase' as const : 'sentence' as const;
+  const alBy = alPh ? (settings.ilAiAll ? 'phrase-all' as const : 'phrase' as const) : 'sentence' as const;
   const alMain = useSentAlign(src?.ref, alPh ? !isComm : alWant && freeEn(src), alBy);
   const alNext = useSentAlign(nextSrc?.ref, alPh ? !isComm : alWant && freeEn(nextSrc), alBy);
   const alPrev = useSentAlign(prevSrc?.ref, alPh ? !isComm : alWant && freeEn(prevSrc), alBy);
   const aligned = (al: Record<string, string[]> | null, line: string, n: number, want: boolean, pairs: { he: string; en: string }[] | null) => {
     const a = al?.[String(n)]; if (!a || !want) return pairs;
-    if (alPh) { if (pairs) return pairs; const hs = voicePhrases(line); return a.length === hs.length ? hs.map((he, k) => ({ he, en: a[k] })) : pairs; }
+    if (alPh) { if (pairs && !settings.ilAiAll) return pairs; const hs = voicePhrases(line); const b = (x: string) => x.replace(/\*\*([^*]+?)\*\*/g, '\u0002$1\u0003').replace(/\*\*/g, ''); return a.length === hs.length ? hs.map((he, k) => ({ he, en: b(a[k]) })) : pairs; }
     if (!pairs) return pairs;
     const hs = heSentences(line); return a.length === hs.length ? hs.map((he, k) => ({ ...pairs[0], he, en: a[k] })) : pairs;
   };

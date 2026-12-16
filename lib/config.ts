@@ -576,6 +576,7 @@ export interface Settings {
   enBold?: boolean;         // Sefaria's word-for-word translation in bold, as on Sefaria (default on)
   ilEn?: 'full' | 'only';   // phrase by phrase: under each phrase Sefaria's full English, or only its word-for-word translation (unset: as the English setting)
   sbs?: boolean; // Nov 29: side by side, as on Sefaria: the Hebrew on the right, the English on the left (by line, sentence or phrase)
+  ilAiAll?: boolean;        // Dec 16: phrase by phrase: every line lined up by the AI (Haiku, once per amud, kept), not only those the free way can't do
   phCenter?: boolean;       // Dec 13: phrase by phrase, centered: each phrase centered on its own line, its English right under it (everywhere: the reader, Mikraos Gedolos, Read & translate, Shnayim Mikra)
   interlinear?: boolean;    // the English phrase by phrase: each short Hebrew phrase with its English right under it
   enMark?: 'plain' | 'soft' | 'light' | 'italic' | 'only'; // English under the Gemara: how Sefaria's translation words stand apart from the added explanation
