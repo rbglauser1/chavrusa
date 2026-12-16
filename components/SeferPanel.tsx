@@ -789,6 +789,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       const a = autoRef.current;
       if (a.raf) cancelAnimationFrame(a.raf);
       a.raf = 0; a.speed = 0;
+      bodyRef.current?.style.removeProperty('--auto-sub');
+      if (bodyRef.current) delete bodyRef.current.dataset.auto;
     };
     const step = (t: number) => {
       const a = autoRef.current, el = sc();
@@ -798,6 +800,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       a.carry += PX[a.speed] * dt;
       const move = Math.floor(a.carry);
       if (move >= 1) { a.carry -= move; el.scrollTop += move; }
+      bodyRef.current?.style.setProperty('--auto-sub', a.carry.toFixed(3)); // Dec 16: glide between whole pixels (see desk.css)
       if (el.scrollTop + viewH(el) >= el.scrollHeight - 4) loadNextRef.current();
       a.raf = requestAnimationFrame(step);
     };
@@ -807,6 +810,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       if (!speed) { stopAuto(); return; }
       a.speed = Math.min(5, Math.max(1, speed));
       a.last = 0; a.carry = 0;
+      if (bodyRef.current) bodyRef.current.dataset.auto = 'on';
       if (!a.raf) a.raf = requestAnimationFrame(step);
     };
     const touched = () => { if (autoRef.current.speed) { stopAuto(); window.dispatchEvent(new Event('chavrusa-autoscroll-stopped')); } };

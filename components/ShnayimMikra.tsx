@@ -229,11 +229,14 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
       const el = box.current; if (!el) return;
       carry += ((t - last) / 1000) * SPEEDS[p.speed]; last = t;
       const whole = Math.floor(carry); if (whole) { el.scrollTop += whole; carry -= whole; }
+      // Dec 16: the page can only scroll whole pixels, so at the slow speeds it moved a pixel every few frames (choppy).
+      // The part of a pixel in between is now shown by sliding the text up by that fraction, so it glides.
+      el.style.setProperty('--sm-sub', carry.toFixed(3));
       if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2 && !loading && (perakim[perakim.length - 1]?.perek ?? 0) >= lastPerek) { setRolling(false); return; }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); box.current?.style.removeProperty('--sm-sub'); };
   }, [rolling, p.speed, loading, perakim, lastPerek]);
 
   // Where he is: the pasuk at the top; kept, and the next perek loaded ahead.
@@ -362,7 +365,7 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>
         </div>
       )}
-      <div className="sm-body" data-rfont={p.rFont ?? 'rashi'} ref={box} onScroll={onScroll} onPointerDown={() => rolling && setRolling(false)} onClickCapture={(e) => { if (go || opts) { e.stopPropagation(); e.preventDefault(); setGo(false); setOpts(false); } }}>
+      <div className="sm-body" data-rolling={rolling ? 'on' : undefined} data-rfont={p.rFont ?? 'rashi'} ref={box} onScroll={onScroll} onPointerDown={() => rolling && setRolling(false)} onClickCapture={(e) => { if (go || opts) { e.stopPropagation(); e.preventDefault(); setGo(false); setOpts(false); } }}>
         {err && <p className="muted">{err}</p>}
         {!perakim.length && !err && <p className="muted"><span className="wait-dots"><span /><span /><span /></span> Opening the parsha…</p>}
         {shown.map(({ pk, i, pos, he }, idx) => (

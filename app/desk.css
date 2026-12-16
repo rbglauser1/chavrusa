@@ -946,3 +946,8 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .cip-pop .cip-en { font-size: var(--en-size, 16px); }
 .cip-pop { max-height: 62vh; overscroll-behavior: contain; padding-top: 0; }
 .cip-pop .cip-head { position: sticky; top: 0; z-index: 1; margin: 0 -14px 6px; padding: 10px 14px 6px; background: var(--surface, #fff); }
+
+/* Dec 16: Shnayim Mikra auto-scroll glides: the fraction of a pixel between whole-pixel scrolls is shown by sliding the text */
+.sm-body[data-rolling='on'] > * { transform: translate3d(0, calc(var(--sm-sub, 0) * -1px), 0); }
+/* …and the same in the reader's auto-scroll */
+[data-auto='on'] .sefer-flow { transform: translate3d(0, calc(var(--auto-sub, 0) * -1px), 0); }
