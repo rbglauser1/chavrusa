@@ -510,7 +510,12 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const ahead = useRef<Record<string, Promise<SourceData | null>>>({});
   // Nov 18: the amud before and after are kept on the phone too, and with no internet they come from there.
   const fetchAhead = (ref: string) => (ahead.current[ref] ??= fetch(`/api/peek?ref=${encodeURIComponent(ref)}`).then((r) => r.json()).then((d) => { const sd = (d.source ?? null) as SourceData | null; if (sd?.he?.length) void putText(ref, sd).catch(() => {}); return sd; }).catch(() => getOfflineText(ref).then((x) => { if (!x) delete ahead.current[ref]; return x ?? null; }).catch(() => { delete ahead.current[ref]; return null; })));
-  useEffect(() => { if (restoring.current) return; setPrevSrc(null); setPrevState('idle'); setInView('main'); }, [src?.ref]);
+  // Dec 16: when the page switches to the amud above or below (scrolled into it), the amud he came from stays right
+  // there, below or above, in the same paint. Before, for a moment the page had the old amud above AND the new one as
+  // the page (the same amud twice), then nothing around it: the flash, and his place thrown off, even to the top.
+  const carry = useRef<{ ref: string; prev: SourceData | null; next: SourceData | null } | null>(null);
+  const carried = () => { const c = carry.current; return c && src && (c.ref === src.ref || c.ref === src.ref.replace(/:\d+(-\d+)?$/, '')) ? c : null; };
+  useLayoutEffect(() => { if (restoring.current) return; setPrevSrc(carried()?.prev ?? null); setPrevState('idle'); setInView('main'); }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   function loadPrev(keep = false) {
     if (!prevRef || prevSrc || prevState !== 'idle') return;
     setPrevState('loading');
@@ -528,7 +533,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const el = sc(), k = prevKeep.current;
     if (!el || !prevSrc || !k) return;
     prevKeep.current = null;
-    el.scrollTop = k.top + (el.scrollHeight - k.h);
+    // Dec 16: no longer set here from the place noted when it was fetched: scrolling fast, the page had moved on since,
+    // and this threw him back (or to the top of the amud). The watch on the top line (below) keeps his place instead,
+    // by exactly what the amud above added. Only when there is no line to hold is the old way used.
+    if (!topLine.current?.el.isConnected) el.scrollTop += el.scrollHeight - k.h;
     lastTop.current = el.scrollTop;
   }, [prevSrc]); // eslint-disable-line react-hooks/exhaustive-deps
   // Dec 16: the line at the top of the screen stays put whatever changes above it. The iPhone doesn't do this by itself
@@ -554,7 +562,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       if (!box || !a || hold.current || restoring.current) { noteTop(); return; }
       if (!a.el.isConnected) { noteTop(); return; }
       const d = a.el.getBoundingClientRect().top - a.y;
-      if (Math.abs(d) > 0.5 && box.scrollTop > 2) { box.scrollTop += d; lastTop.current = box.scrollTop; }
+      if (Math.abs(d) > 0.5) { box.scrollTop += d; lastTop.current = box.scrollTop; }
       noteTop();
     });
     ro.observe(flow);
@@ -585,6 +593,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const [inView, setInView] = useState<'prev' | 'main' | 'next'>('main');
   const promoteTimer = useRef<number | null>(null);
   const promoteTo = useRef<{ ref: string; line: number; off: number } | null>(null);
+  const turnedAt = useRef(0); // Dec 16: when the page last switched amud (the amud above isn't brought in while it settles)
   const lastTop = useRef(0);
   // Going in or out of full screen: keep your place on the page.
   useEffect(() => {
@@ -617,7 +626,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     lastTop.current = el.scrollTop;
     // Nov 26: the same going up. Scrolling up near the top, the amud before comes in above by itself, and the page stays
     // exactly where it was (see the ResizeObserver below); once he has scrolled up into it and stopped, it becomes the page.
-    if (goingUp && prevRef && !prevSrc && prevState === 'idle' && !isComm && !restoring.current && el.scrollTop < viewH(el) * 0.8) loadPrev(true);
+    if (goingUp && prevRef && !prevSrc && prevState === 'idle' && !isComm && !restoring.current && !promoteTo.current && Date.now() - turnedAt.current > 900 && el.scrollTop < viewH(el) * 0.8) loadPrev(true);
     // Nov 30: also the line at the top of the screen and how far down it sits, so coming back lands on that line even
     // while the boxes above are still filling in (the pixel place alone moved once they had).
     if (src && !restoring.current) { const a = anchorNow(); kept.set(src.ref, { prev: prevSrc, next: nextSrc, top: el.scrollTop, at: Date.now(), ...(a ?? {}) }); }
@@ -640,6 +649,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         const first = lines.find((e: HTMLElement) => e.getBoundingClientRect().bottom > top + 8);
         const k = first ? Number((first.dataset.line ?? 'p1').slice(1)) : 1;
         promoteTo.current = { ref: prevSrc.ref, line: k, off: first ? first.getBoundingClientRect().top - top : 0 };
+        carry.current = { ref: prevSrc.ref, prev: null, next: src };
         void turn(prevSrc.ref);
       }, 450);
     }
@@ -653,6 +663,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         const first = lines.find((e: HTMLElement) => e.getBoundingClientRect().bottom > top + 8);
         const k = first ? Number((first.dataset.line ?? 'n1').slice(1)) : 1;
         promoteTo.current = { ref: nextSrc.ref, line: k, off: first ? first.getBoundingClientRect().top - top : 0 };
+        carry.current = { ref: nextSrc.ref, prev: src, next: null };
         void turn(nextSrc.ref);
       }, 450);
     }
@@ -840,14 +851,16 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return () => window.clearTimeout(t);
   }, [src?.ref]);
   // Nov 26: the next amud just became the page: put him back on the line he was reading, at the same height.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const p = promoteTo.current;
     if (!p || !src || p.ref !== src.ref.replace(/:\d+(-\d+)?$/, '') && p.ref !== src.ref) return;
     promoteTo.current = null;
+    turnedAt.current = Date.now();
     const put = () => {
       const box = sc(), el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${p.line}"]`);
       if (box && el) box.scrollTop += el.getBoundingClientRect().top - viewTop(box) - p.off;
     };
+    put(); // Dec 16: at once, before the screen is painted (it runs as a layout effect now), then again as things fill in
     const ts = [40, 120, 400].map((ms) => window.setTimeout(put, ms));
     ts.push(window.setTimeout(() => window.dispatchEvent(new Event('scroll')), 700)); // the bottom buttons re-measure (ViewportFix)
     return () => ts.forEach((t) => window.clearTimeout(t));
@@ -909,7 +922,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const dropNote = async (id: string) => { await fetch(`/api/notes?id=${id}`, { method: 'DELETE' }).catch(() => {}); loadNotes(); };
   const [nextSrc, setNextSrc] = useState<SourceData | null>(restoring.current?.next ?? null);
   const [nextState, setNextState] = useState<'idle' | 'loading' | 'none'>('idle');
-  useEffect(() => { if (restoring.current) return; setNextSrc(null); setNextState('idle'); }, [src?.ref]);
+  useLayoutEffect(() => { if (restoring.current) return; setNextSrc(carried()?.next ?? null); setNextState('idle'); carry.current = null; }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   // Coming back: the same amudim, and the same place on the page (again as the page settles).
   useEffect(() => {
     const k = restoring.current;
