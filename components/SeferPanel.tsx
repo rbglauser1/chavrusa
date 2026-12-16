@@ -408,6 +408,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // perek arrives, Rashi (on Mishnayos, the Bartenura) opens by itself under each line that has one, a few at a time.
   // Tosafos open on every line too (Gemara only), the same way.
   // Dec 13: the Bartenura in its place (in the Mishnah, after its dibur hamaschil): then it doesn't also open below.
+  // Dec 16: the page says what kind of text is open (the Aa menu shows the Bartenura choice only for a Mishnah).
+  useEffect(() => { const r = document.documentElement; if (kind) r.dataset.kind = kind; else delete r.dataset.kind; return () => { delete r.dataset.kind; }; }, [kind]);
   const cipOn = kind === 'mishnah' && !!settings.bartInPlace && settings.bartInPlace !== 'off';
   const cipMode = settings.bartInPlace === 'button' ? 'button' as const : 'shown' as const;
   const cipAs = settings.bartInPlaceAs === 'bubble' ? 'bubble' as const : 'inline' as const;
