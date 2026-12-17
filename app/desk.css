@@ -958,3 +958,7 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .sm-fullbar { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); z-index: 5; display: flex; gap: 8px; }
 .sm-fullbar button { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--surface, #fff) 82%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--soft); font: 600 18px var(--f-ui); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.1); opacity: .75; cursor: pointer; }
 .sm-fullbar button.on { color: var(--accent); opacity: 1; }
+
+/* Dec 17: the amud counter (‹ משנה כריתות א׳ 1 ›) always on one line */
+.daf-bar .daf-now, .daf-bar .daf-now .he, .daf-bar .daf-now small { white-space: nowrap; }
+.daf-dock .daf-bar { width: max-content !important; max-width: calc(100vw - 24px); }
