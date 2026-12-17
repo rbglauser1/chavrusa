@@ -149,6 +149,22 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
   const [loading, setLoading] = useState(false);
   const [opts, setOpts] = useState(false);
   const [rolling, setRolling] = useState(false);
+  // Dec 16: full screen: a double tap anywhere on the text (not on a button) shows just the pesukim; again, ⤡ or Back to return.
+  const [full, setFull] = useState(false);
+  useBackLayer(full, () => setFull(false));
+  const lastTap = useRef(0);
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const on = (e: MouseEvent) => {
+      const t = e.target as Element;
+      if (t.closest('button, a, input, textarea, select, label, [contenteditable], [role="button"], .sm-check')) { lastTap.current = 0; return; }
+      const now = Date.now();
+      if (now - lastTap.current < 320) { lastTap.current = 0; setFull((v) => !v); setGo(false); setOpts(false); }
+      else lastTap.current = now;
+    };
+    el.addEventListener('click', on, true);
+    return () => el.removeEventListener('click', on, true);
+  });
   const [at, setAt] = useState<Pos>(start);
   const [tt, setTt] = useState<{ perek: number; pasuk: number } | null>(null);
   const [marks, setMarks] = useState<Record<string, number>>(() => smMarks()); // Dec 3: pesukim marked done this week
@@ -288,7 +304,7 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
     box.current?.querySelector<HTMLElement>(`[data-p="${shown[k]?.pos.perek}:${shown[k]?.pos.pasuk}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
   return createPortal(
-    <div className="sm" role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px`, ['--sm-onk' as string]: `${p.onkSize ?? 20}px`, ['--sm-rashi' as string]: `${p.rashiSize ?? 17}px` }}>
+    <div className={`sm${full ? ' sm-full' : ''}`} role="dialog" aria-label="Shnayim Mikra" style={{ ['--sm-size' as string]: `${p.size}px`, ['--sm-onk' as string]: `${p.onkSize ?? 20}px`, ['--sm-rashi' as string]: `${p.rashiSize ?? 17}px` }}>
       <div className="sm-head">
         <button className="sm-where" onClick={() => { setGoBook(start.book); setGo((v) => !v); setOpts(false); }} aria-expanded={go}><b>שְׁנַיִם מִקְרָא וְאֶחָד תַּרְגּוּם</b><span>{title ? `${title} · ` : ''}{BOOKS[start.book] ?? start.book} {at.perek}:{at.pasuk}{p.doneBox !== false && nDone > 0 ? <b className="sm-count"> · ✓ {nDone}{total ? ` of ${total}` : ''}</b> : null} <span className="sm-caret">▾</span></span></button>
         <button className="tt-x" onClick={() => { if (go) { setGo(false); return; } setOpts((v) => !v); }} aria-label={go || opts ? 'Done' : 'Choices'}>{go || opts ? 'Done' : <Icon name="sliders" />}</button>
@@ -389,6 +405,12 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
         {done && !loading && <div className="sm-end">✓ {title ?? 'The parsha'} is done. Yasher koach!{nextP && <button className="sm-next" onClick={() => openParsha(nextP)}>Next: {nextP.he} · {nextP.name} ›</button>}</div>}
       </div>
       {tt && (() => { const pk = perakim.find((x) => x.perek === tt.perek); return pk ? <Taitch refText={`${start.book} ${tt.perek}`} he={pk.pesukim.map(untag)} en={pk.en.map(untag)} start={tt.pasuk} onClose={() => setTt(null)} onLine={(l) => box.current?.querySelector(`[data-p="${tt.perek}:${l}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })} /> : null; })()}
+      {full && (
+        <div className="sm-fullbar">
+          <button className={rolling ? 'on' : ''} onClick={() => setRolling((v) => !v)} aria-label={rolling ? 'Pause' : 'Auto-scroll'}><Icon name={rolling ? 'pause' : 'play'} size={15} /></button>
+          <button onClick={() => setFull(false)} aria-label="Exit full screen">⤡</button>
+        </div>
+      )}
       <div className="sm-foot">
         <button className="tt-nav" onClick={() => set({ speed: Math.max(0, p.speed - 1) })} aria-label="Slower">−</button>
         <button className={`tt-play${rolling ? ' on' : ''}`} onClick={() => setRolling((v) => !v)}>{rolling ? <><Icon name="pause" size={16} /> Pause</> : <><Icon name="play" size={16} /> Auto-scroll</>}<small className="sm-speed">{p.speed + 1}</small></button>
