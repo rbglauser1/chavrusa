@@ -962,3 +962,9 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 /* Dec 17: the amud counter (‹ משנה כריתות א׳ 1 ›) always on one line */
 .daf-bar .daf-now, .daf-bar .daf-now .he, .daf-bar .daf-now small { white-space: nowrap; }
 .daf-dock .daf-bar { width: max-content !important; max-width: calc(100vw - 24px); }
+
+/* Dec 18: an opened parsha in the Library: its button keeps its own height (it stretched to the whole card, the aliyos
+   then spilled out over "Or by perek" and the perek numbers) */
+.lib .parsha-list .parsha.on > .lib-item { height: auto !important; min-height: 52px; }
+.lib .parsha-list .parsha.on { display: flex; flex-direction: column; height: auto; }
+.lib .parsha-list .parsha.on .aliyos { position: static; }
