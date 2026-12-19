@@ -83,6 +83,7 @@ const windowHole = (size: number, dark: number, night: boolean) => sharedHole(si
 import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
 import { windowHole as sharedHole } from '@/lib/focus';
 import { useSentAlign } from './useSentAlign';
+import TrInline from './TrInline';
 import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
 import { heSentences, reBold, voicePhrases } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
@@ -958,6 +959,12 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 1: Sentence by sentence, lined up by the AI where the English is a free translation (no marked literal words)
   const freeEn = (x: SourceData | null | undefined) => !!x && !x.enB?.some(Boolean);
   // Dec 13: and Phrase by phrase, for the lines the free lining-up can't do (any text; the server picks those lines).
+  // Dec 19: the English right under each Hebrew word (or phrase), right to left; then not also lined up or below.
+  const uw = settings.underWord === 'word' || settings.underWord === 'phrase' ? settings.underWord : null;
+  const plainOf = (t: string) => t.replace(/<[^>]+>/g, '').replace(/[\u0002\u0003]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  const underGrid = (ref: string, i: number, line: string, en: string | undefined) => (
+    <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" lead={<span className="num">{i + 1}</span>} />
+  );
   const alPh = !!settings.interlinear && settings.ilBy !== 'sentence';
   const alWant = !!settings.interlinear && settings.ilBy === 'sentence';
   const alBy = alPh ? (settings.ilAiAll ? 'phrase-all' as const : 'phrase' as const) : 'sentence' as const;
@@ -1364,7 +1371,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     {prevSrc.he.map((line, i) => {
                       const en = prevSrc.en[i] || (prevSrc.en.length ? undefined : prevSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
-                      const pairs = aligned(alPrev, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, prevSrc.enB?.[i], en, settings.ilBy) : null);
+                      const pairs = uw ? null : aligned(alPrev, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, prevSrc.enB?.[i], en, settings.ilBy) : null);
                       return (
                         <div key={`p${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(prevSrc?.ref, i + 1)}
@@ -1373,8 +1380,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                           {pairs
                             ? <Interlinear pairs={pairs} heClass="" show={showHe} num={i + 1} />
                             : <>
-                              <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>
-                              {canTranslate && showAll && en && <div className="en">{prevSrc.enB?.[i] ? <BoldEn text={prevSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
+                              {uw && canTranslate && showAll ? underGrid(prevSrc.ref, i, line, en) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
+                              {!uw && canTranslate && showAll && en && <div className="en">{prevSrc.enB?.[i] ? <BoldEn text={prevSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
                             </>}
                           {tgBox(prevTg, i)}
                         </div>
@@ -1440,7 +1447,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               const isOpen = canTranslate && (showAll || open.has(i));
               const en = src.en[i] || (src.en.length ? undefined : src.altEn?.[i]);
               const key = `${src.ref}#${i}`;
-              const pairs = aligned(alMain, line, i + 1, !!(settings.interlinear && isOpen && en), settings.interlinear && isOpen && en ? pairPhrases(line, src.enB?.[i], en, settings.ilBy) : null);
+              const pairs = uw ? null : aligned(alMain, line, i + 1, !!(settings.interlinear && isOpen && en), settings.interlinear && isOpen && en ? pairPhrases(line, src.enB?.[i], en, settings.ilBy) : null);
               const fl = flow?.(i + 1) ?? null;
               // Sentence by sentence, with the sentences marked: each label and color on its own sentence.
               const marks = fl?.sents && pairs && settings.ilBy === 'sentence' && pairs.length === fl.sents.length
@@ -1471,7 +1478,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {pairs
                     ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={heIn(i, line)?.phrases(pairs) ?? showHe} num={i + 1} marks={marks}
                         after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />
-                    : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
+                    : uw && isOpen && !isComm ? underGrid(src.ref, i, line, en) : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
                   {isComm && ownGists?.ref === src.ref && ownGists.list[i] && <div className="gist"><span>AI summary</span> {ownGists.list[i]}</div>}
                   {settings.notes !== false && (() => {
                     const mine = notes.filter((x) => x.n === i + 1 && x.on !== 'a mark'); // color marks show as color, not as a note here
@@ -1661,7 +1668,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       if ((e.target as HTMLElement).closest('button')) return;
                       if (window.getSelection()?.toString()) return; // words being selected for a color mark
                       if (dbl) tap(() => toggleLine(i)); else toggleLine(i); }}>
-                      {en ? <>{src.enB?.[i] ? <BoldEn text={src.enB[i]} /> : yeshivishEnglish(en)}{pshIn && !sayHere && <PshatInline texts={pshTexts} />}{sayHere && !settings.sbs && <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} />}</> : aiText[key] ? (
+                      {en ? <>{uw && !isComm ? null : src.enB?.[i] ? <BoldEn text={src.enB[i]} /> : yeshivishEnglish(en)}{pshIn && !sayHere && <PshatInline texts={pshTexts} />}{sayHere && !settings.sbs && <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} />}</> : aiText[key] ? (
                         <><span className="label-ai">AI translation · AI makes mistakes</span><div>{aiText[key]}</div></>
                       ) : (
                         <span className="tr-ai"><small>No approved translation</small>
@@ -1690,7 +1697,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     {nextSrc.he.map((line, i) => {
                       const en = nextSrc.en[i] || (nextSrc.en.length ? undefined : nextSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
-                      const pairs = aligned(alNext, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, nextSrc.enB?.[i], en, settings.ilBy) : null);
+                      const pairs = uw ? null : aligned(alNext, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, nextSrc.enB?.[i], en, settings.ilBy) : null);
                       return (
                         <div key={`n${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(nextSrc?.ref, i + 1)}
@@ -1699,8 +1706,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                           {pairs
                             ? <Interlinear pairs={pairs} heClass="" show={showHe} num={i + 1} />
                             : <>
-                              <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>
-                              {canTranslate && showAll && en && <div className="en">{nextSrc.enB?.[i] ? <BoldEn text={nextSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
+                              {uw && canTranslate && showAll ? underGrid(nextSrc.ref, i, line, en) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
+                              {!uw && canTranslate && showAll && en && <div className="en">{nextSrc.enB?.[i] ? <BoldEn text={nextSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
                             </>}
                           {tgBox(nextTg, i)}
                         </div>

@@ -264,6 +264,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>English layout</label>
               <Seg value={s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line'} options={[['line', 'Under the line'], ['sentence', 'Sentence by sentence'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange(v === 'line' ? { interlinear: false } : { interlinear: true, ilBy: v as 'phrase' | 'sentence' })} />
+              <label style={{ marginTop: 10 }}>English under each Hebrew word</label>
+              <Seg value={s.underWord ?? 'off'} options={[['off', 'Off'], ['word', 'Word by word'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange({ underWord: v as 'off' | 'word' | 'phrase' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Like the Targum in Shnayim Mikra: the Hebrew read right to left, each word (or phrase) with its English right under it. Any sefer: Mishnah, Gemara, the rest. The AI (Haiku) makes the translation itself, from the Hebrew, so Steinsaltz&apos;s added words don&apos;t get in the way; made once per line and kept for everyone. Shown wherever the English is shown (every line, or the line you tap).</div>
               <label style={{ marginTop: 10 }}>Phrase by phrase: lined up by</label>
               <Seg value={s.ilAiAll ? 'ai' : 'free'} options={[['free', 'Free (by punctuation and length)'], ['ai', 'AI, every line (more exact)']]} onPick={(v) => onChange({ ilAiAll: v === 'ai' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Free lines up the English by punctuation and length; it can put a word or two under the wrong phrase. AI (Haiku) lines up every line: done once per amud and kept for everyone, so after the first time it&apos;s instant. Until it arrives (a few seconds the first time), the free way shows.</div>

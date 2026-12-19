@@ -968,3 +968,9 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .lib .parsha-list .parsha.on > .lib-item { height: auto !important; min-height: 52px; }
 .lib .parsha-list .parsha.on { display: flex; flex-direction: column; height: auto; }
 .lib .parsha-list .parsha.on .aliyos { position: static; }
+
+/* Dec 19: the reader: English right under each Hebrew word (or phrase), right to left, as in Shnayim Mikra */
+.rd-tr { margin: 2px 0 6px; padding: 8px 10px; gap: 8px 14px; background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.rd-tr .sm-tr-he { font-family: var(--f-he, 'Frank Ruhl Libre', serif); font-size: var(--he-size, 26px); line-height: 1.35; color: var(--ink); }
+.rd-tr .sm-tr-tr { font-size: max(12px, calc(var(--en-size, 17px) * .78)); max-width: 11em; }
+.rd-tr > .num { align-self: flex-start; font-size: 12px; color: var(--soft); margin-inline-end: 2px; }
