@@ -963,7 +963,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const uw = settings.underWord === 'word' || settings.underWord === 'phrase' ? settings.underWord : null;
   const plainOf = (t: string) => t.replace(/<[^>]+>/g, '').replace(/[\u0002\u0003]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   const underGrid = (ref: string, i: number, line: string, en: string | undefined) => (
-    <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" lead={<span className="num">{i + 1}</span>} />
+    <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" heCls="il-he" trCls="il-en" lead={<span className="num">{i + 1}</span>} />
   );
   const alPh = !!settings.interlinear && settings.ilBy !== 'sentence';
   const alWant = !!settings.interlinear && settings.ilBy === 'sentence';

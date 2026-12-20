@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 // Nov 29: Read & translate inside Shnayim Mikra: under each pasuk, word by word or phrase by phrase, each piece with its
 // meaning (the same taitch as Read & translate, made once and kept), fetched only as the pasuk comes into view.
 const trGot = new Map<string, Promise<{ he: string; tr: string }[]>>();
-export default function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: ReactNode; cls?: string }) {
+export default function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls, heCls, trCls }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: ReactNode; cls?: string; heCls?: string; trCls?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const [pieces, setPieces] = useState<{ he: string; tr: string }[] | null>(null);
@@ -33,7 +33,7 @@ export default function TrInline({ refText, n, he, en, by, lang, quick, mid, siz
   return (
     <div ref={el} className={`sm-tr${by === 'phrase' ? ' sm-ph' : ''}${cls ? ` ${cls}` : ''}`} dir="rtl" style={size ? { ['--tr-size' as string]: `${size}px` } : undefined}>
       {lead}{bad ? <span className="muted">—</span> : !pieces ? <span className="wait-dots"><span /><span /><span /></span>
-        : pieces.map((x, i) => <span key={i} className="sm-tr-cell"><span className="sm-tr-he">{x.he}</span><span className="sm-tr-tr" dir="auto">{x.tr}</span></span>)}
+        : pieces.map((x, i) => <span key={i} className="sm-tr-cell"><span className={`sm-tr-he${heCls ? ` ${heCls}` : ''}`}>{x.he}</span><span className={`sm-tr-tr${trCls ? ` ${trCls}` : ''}`} dir="auto">{x.tr}</span></span>)}
     </div>
   );
 }
