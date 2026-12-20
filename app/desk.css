@@ -981,3 +981,7 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .sm-tr.rd-tr { gap: 2px 14px; align-items: flex-start; margin-bottom: 10px; }
 .rd-tr .sm-tr-tr { font-size: max(12px, calc(var(--he-size, 26px) * .5)); font-weight: 400 !important; line-height: 1.25; max-width: 8.5em; opacity: .9; }
 .rd-tr .sm-tr-tr b { font-weight: 400; }
+/* Dec 19: Steinsaltz by phrase under the words: his translation (bold) clear, his added explanation lighter */
+.rd-tr.rd-st .sm-tr-tr { max-width: 13em; }
+.rd-tr.rd-st .sm-tr-tr b { font-weight: 600 !important; }
+.rd-tr.rd-st .sm-tr-tr .en-x { opacity: .58; }

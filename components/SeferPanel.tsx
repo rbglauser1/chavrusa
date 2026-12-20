@@ -962,15 +962,33 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 19: the English right under each Hebrew word (or phrase), right to left; then not also lined up or below.
   const uw = settings.underWord === 'word' || settings.underWord === 'phrase' ? settings.underWord : null;
   const plainOf = (t: string) => t.replace(/<[^>]+>/g, '').replace(/[\u0002\u0003]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-  const underGrid = (ref: string, i: number, line: string, en: string | undefined) => (
-    <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" heCls="il-he" trCls="il-en" lead={<span className="num">{i + 1}</span>} />
-  );
+  // Dec 19: …or the library's English (Steinsaltz on the Gemara), phrase by phrase: his words for each Hebrew phrase,
+  // lined up by the AI (once per amud, kept), his translation in bold and his added explanation lighter.
+  const uwSef = !!uw && settings.underSrc === 'sefaria';
+  const underGrid = (ref: string, i: number, line: string, en: string | undefined) => {
+    if (uwSef) {
+      const sec = src && ref === src.ref ? src : nextSrc && ref === nextSrc.ref ? nextSrc : prevSrc && ref === prevSrc.ref ? prevSrc : null;
+      const al = sec === src ? alMain : sec === nextSrc ? alNext : alPrev;
+      const enB = sec?.enB?.[i];
+      const a = al?.[String(i + 1)], hs = voicePhrases(line);
+      const ens = a && a.length === hs.length ? reBold(a, enB) : null;
+      const pieces = ens ? hs.map((he, k) => ({ he, en: ens[k] })) : en ? pairPhrases(line, enB, en, 'phrase') : null;
+      if (pieces?.length) return (
+        <div className="sm-tr rd-tr rd-st" dir="rtl"><span className="num">{i + 1}</span>
+          {pieces.map((pc, k) => <span key={k} className="sm-tr-cell"><span className="sm-tr-he il-he">{showHe(pc.he)}</span><span className="sm-tr-tr il-en" dir="ltr"><BoldEn text={pc.en} /></span></span>)}
+        </div>
+      );
+      // Not lined up yet (the first time, for a few seconds): the line and its English as usual.
+      return <><div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>{en && <div className="en">{enB ? <BoldEn text={enB} /> : yeshivishEnglish(en)}</div>}</>;
+    }
+    return <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" heCls="il-he" trCls="il-en" lead={<span className="num">{i + 1}</span>} />;
+  };
   const alPh = !!settings.interlinear && settings.ilBy !== 'sentence';
   const alWant = !!settings.interlinear && settings.ilBy === 'sentence';
-  const alBy = alPh ? (settings.ilAiAll ? 'phrase-all' as const : 'phrase' as const) : 'sentence' as const;
-  const alMain = useSentAlign(src?.ref, alPh ? !isComm : alWant && freeEn(src), alBy);
-  const alNext = useSentAlign(nextSrc?.ref, alPh ? !isComm : alWant && freeEn(nextSrc), alBy);
-  const alPrev = useSentAlign(prevSrc?.ref, alPh ? !isComm : alWant && freeEn(prevSrc), alBy);
+  const alBy = uwSef ? 'phrase-all' as const : alPh ? (settings.ilAiAll ? 'phrase-all' as const : 'phrase' as const) : 'sentence' as const;
+  const alMain = useSentAlign(src?.ref, alPh || uwSef ? !isComm : alWant && freeEn(src), alBy);
+  const alNext = useSentAlign(nextSrc?.ref, alPh || uwSef ? !isComm : alWant && freeEn(nextSrc), alBy);
+  const alPrev = useSentAlign(prevSrc?.ref, alPh || uwSef ? !isComm : alWant && freeEn(prevSrc), alBy);
   const aligned = (al: Record<string, string[]> | null, line: string, n: number, want: boolean, pairs: { he: string; en: string }[] | null) => {
     const a = al?.[String(n)]; if (!a || !want) return pairs;
     if (alPh) { if (pairs && !settings.ilAiAll) return pairs; const hs = voicePhrases(line); const eb = (al === alMain ? src : al === alNext ? nextSrc : al === alPrev ? prevSrc : null)?.enB?.[n - 1]; const ens = reBold(a, eb); return a.length === hs.length ? hs.map((he, k) => ({ he, en: ens[k] })) : pairs; }
