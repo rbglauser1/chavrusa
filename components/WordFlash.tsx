@@ -11,7 +11,7 @@ import { markLearned, streak } from '@/lib/focus';
 import { getTaitch } from './TrInline';
 
 type Piece = { he: string; tr: string };
-type Prefs = { speed: number; reveal: 'tap' | 'beat' | 'with' };
+type Prefs = { speed: number; reveal: 'tap' | 'beat' | 'with'; mode?: 'one' | 'build' };
 const KEY = 'chavrusa-wordflash';
 const SPEEDS = [4.2, 3.4, 2.7, 2.1, 1.7, 1.35, 1.05]; // seconds a word, playing by itself
 const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/[\u0002\u0003]/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -91,6 +91,15 @@ export default function WordFlash({ refText, he, en, start, show, onClose, onLin
   const swiped = useRef(false);
   const leave = () => { onLine?.(n); onClose(); };
   const cur = pieces?.[k];
+  // Dec 19: "Build the phrase": the words of a phrase gather one by one, each staying with its meaning under it, until
+  // the phrase ends (a comma, colon or period, or five words); then the screen clears for the next phrase.
+  const build = p.mode === 'build';
+  const groupStart = (() => {
+    if (!pieces || !build) return k;
+    let s0 = 0;
+    for (let i = 0; i < k; i++) if (/[,.:;׃?!]$/.test(pieces[i].he.trim()) || i - s0 + 1 >= 5) s0 = i + 1;
+    return s0;
+  })();
   const pct = total ? ((n - 1 + (pieces?.length ? (k + 1) / pieces.length : 0)) / total) * 100 : 0;
 
   return createPortal(
@@ -109,6 +118,8 @@ export default function WordFlash({ refText, he, en, start, show, onClose, onLin
       <div className="wf-bar"><span style={{ width: `${pct}%` }} /></div>
       {opts && (
         <div className="wf-opts" onPointerDown={(e) => e.stopPropagation()}>
+          <label>On the screen</label>
+          <span className="tt-seg">{([['one', 'One word'], ['build', 'Build the phrase']] as const).map(([v, t]) => <button key={v} className={(p.mode ?? 'one') === v ? 'on' : ''} onClick={() => set({ mode: v })}>{t}</button>)}</span>
           <label>The meaning</label>
           <span className="tt-seg">{([['tap', 'On a tap'], ['beat', 'After a beat'], ['with', 'With the word']] as const).map(([v, t]) => <button key={v} className={p.reveal === v ? 'on' : ''} onClick={() => { set({ reveal: v }); setShown(v === 'with'); }}>{t}</button>)}</span>
           <label>Speed, playing by itself</label>
@@ -135,8 +146,22 @@ export default function WordFlash({ refText, he, en, start, show, onClose, onLin
           : !cur ? <span className="wait-dots"><span /><span /><span /></span>
           : (
             <>
-              <div key={`${n}-${k}`} className="wf-word" dir="rtl">{cur.he}</div>
-              <div className={`wf-tr${shown ? ' on' : ''}`}>{shown ? cur.tr : (p.reveal === 'beat' ? '…' : 'tap for the meaning')}</div>
+              {build ? (
+                <div className="wf-build" dir="rtl">
+                  {pieces!.slice(groupStart, k + 1).map((x, i) => {
+                    const last = groupStart + i === k;
+                    return (
+                      <span key={`${n}-${groupStart + i}`} className={`wf-cell${last ? ' new' : ''}`}>
+                        <span className="wf-cell-he">{x.he}</span>
+                        <span className={`wf-cell-tr${!last || shown ? ' on' : ''}`} dir="ltr">{!last || shown ? x.tr : (p.reveal === 'beat' ? '…' : '?')}</span>
+                      </span>
+                    );
+                  })}
+                </div>
+              ) : <>
+                <div key={`${n}-${k}`} className="wf-word" dir="rtl">{cur.he}</div>
+                <div className={`wf-tr${shown ? ' on' : ''}`}>{shown ? cur.tr : (p.reveal === 'beat' ? '…' : 'tap for the meaning')}</div>
+              </>}
             </>
           )}
         {cheer && <div className="wf-cheer">{cheer}</div>}
