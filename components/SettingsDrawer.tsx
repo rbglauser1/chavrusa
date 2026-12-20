@@ -264,6 +264,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>English layout</label>
               <Seg value={s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line'} options={[['line', 'Under the line'], ['sentence', 'Sentence by sentence'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange(v === 'line' ? { interlinear: false } : { interlinear: true, ilBy: v as 'phrase' | 'sentence' })} />
+              <label style={{ marginTop: 10 }}>English matched to each line</label>
+              <Seg value={s.enFix ? 'ai' : 'off'} options={[['off', 'As Sefaria has it'], ['ai', 'AI fixes it']]} onPick={(v) => onChange({ enFix: v === 'ai' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Sefaria sometimes cuts the English in the wrong place, so a line&apos;s English runs into the next line (or misses its end). With AI fixes it, the AI (Haiku) moves the English back to the line it belongs to: the same words, only the cut moved. Once per amud, kept for everyone. Always on in ✨ Line by line.</div>
               <label style={{ marginTop: 10 }}>English under each Hebrew word</label>
               <Seg value={s.underWord ?? 'off'} options={[['off', 'Off'], ['word', 'Word by word'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange({ underWord: v as 'off' | 'word' | 'phrase' })} />
               {s.underWord && s.underWord !== 'off' && <div style={{ marginTop: 8 }}><Seg value={s.underSrc ?? 'ai'} options={[['ai', 'AI translation, each word'], ['sefaria', 'Steinsaltz (Sefaria), by phrase']]} onPick={(v) => onChange({ underSrc: v as 'ai' | 'sefaria' })} /></div>}

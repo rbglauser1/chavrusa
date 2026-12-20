@@ -2,7 +2,7 @@
 import type React from 'react';
 import MachlokesHint from './MachlokesHint';
 import { meforesh } from '@/lib/meforshim';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BoldEn } from './BoldEn';
 import { Interlinear, pairPhrases } from './Interlinear';
@@ -84,6 +84,7 @@ import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
 import { windowHole as sharedHole } from '@/lib/focus';
 import { useSentAlign } from './useSentAlign';
 import TrInline from './TrInline';
+import { fixedEn, useLineFix } from './useLineFix';
 import WordFlash from './WordFlash';
 import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
 import { heSentences, reBold, voicePhrases } from '@/lib/interlinear';
@@ -109,7 +110,17 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     setGotoBusy(false);
     if (err) setGotoMsg(err); else setGoto('');
   }
-  const src = sources[selected];
+  const [rv, setRv] = useState<{ upto: number; en: boolean } | null>(null);
+  const src0 = sources[selected];
+  // Dec 20: with "English matched to each line" (Aa), or in ✨ Line by line, each line's English is the one the AI moved
+  // to the line it belongs to (once per amud, kept); the rest of the reader sees it as the text's own English.
+  const lineFix = useLineFix(src0?.ref, !!src0 && !/ on /i.test(src0.ref) && (!!settings.enFix || !!rv));
+  const src = useMemo(() => {
+    if (!src0 || !lineFix || !Object.keys(lineFix).length) return src0;
+    const en = [...src0.en], enB = src0.enB ? [...src0.enB] : undefined;
+    for (const [k, v] of Object.entries(lineFix)) { const i = Number(k) - 1; if (i < 0 || i >= en.length) continue; const f = fixedEn(v); en[i] = f.en; if (enB) enB[i] = f.enB; }
+    return { ...src0, en, enB };
+  }, [src0, lineFix]);
   const [showLib, setShowLib] = useState(false);
   // Full screen: just the text, with a small bar for Talk and Exit. (Also asks the browser for full screen where it can.)
   const [full, setFullState] = useState(false);
@@ -1171,7 +1182,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 20: ✨ Line by line: the page as always, but the lines come one at a time: a line's Hebrew, then its English,
   // then the next line. Lines already read stay; the ones ahead aren't there yet. A tap anywhere (not on a button) goes
   // on; or ▶ plays it by itself. For focus: the page isn't a wall of text to start with.
-  const [rv, setRv] = useState<{ upto: number; en: boolean } | null>(null);
   const [rvAuto, setRvAuto] = useState(false);
   const [rvSpeed, setRvSpeed] = useState(() => { try { return Number(localStorage.getItem('chavrusa-rv-speed') ?? '2') || 2; } catch { return 2; } });
   const rvCarry = useRef(false);
