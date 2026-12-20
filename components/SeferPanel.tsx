@@ -110,11 +110,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     setGotoBusy(false);
     if (err) setGotoMsg(err); else setGoto('');
   }
-  const [rv, setRv] = useState<{ upto: number; en: boolean } | null>(null);
   const src0 = sources[selected];
   // Dec 20: with "English matched to each line" (Aa), or in ✨ Line by line, each line's English is the one the AI moved
   // to the line it belongs to (once per amud, kept); the rest of the reader sees it as the text's own English.
-  const lineFix = useLineFix(src0?.ref, !!src0 && !/ on /i.test(src0.ref) && (!!settings.enFix || !!rv));
+  const lineFix = useLineFix(src0?.ref, !!src0 && !/ on /i.test(src0.ref) && !!settings.enFix);
   const src = useMemo(() => {
     if (!src0 || !lineFix || !Object.keys(lineFix).length) return src0;
     const en = [...src0.en], enB = src0.enB ? [...src0.enB] : undefined;
@@ -1179,43 +1178,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Learn with me (from a line, or from the top) and this line's piece of the map (Nov 15): whole sections only.
   const [lwmAt, setLwmAt] = useState<number | null>(null);
   const [taitchAt, setTaitchAt] = useState<number | null>(null); // Nov 29: Read & translate, from this line (1-based)
-  // Dec 20: ✨ Line by line: the page as always, but the lines come one at a time: a line's Hebrew, then its English,
-  // then the next line. Lines already read stay; the ones ahead aren't there yet. A tap anywhere (not on a button) goes
-  // on; or ▶ plays it by itself. For focus: the page isn't a wall of text to start with.
-  const [rvAuto, setRvAuto] = useState(false);
-  const [rvSpeed, setRvSpeed] = useState(() => { try { return Number(localStorage.getItem('chavrusa-rv-speed') ?? '2') || 2; } catch { return 2; } });
-  const rvCarry = useRef(false);
-  // The line just shown comes into view (low on the screen, so what was read stays above it).
-  useEffect(() => {
-    if (!rv) return;
-    const t = window.setTimeout(() => {
-      const el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${rv.upto + 1}"]`); const box = sc();
-      if (!el || !box) return;
-      const r = el.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.bottom > vh * 0.78 || r.top < 80) el.scrollIntoView({ block: r.height > vh * 0.5 ? 'start' : 'center', behavior: 'smooth' });
-    }, 60);
-    return () => window.clearTimeout(t);
-  }, [rv]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Playing by itself: the Hebrew, a pause to read it (by its length), the English, a pause, the next line.
-  useEffect(() => {
-    if (!rv || !rvAuto || !src) return;
-    const words = (rv.en ? (src.en[rv.upto] ?? '') : (src.he[rv.upto] ?? '')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-    // Dec 20: much quicker (a long line's English waited ~25 seconds, so it looked as if nothing happened).
-    const sp = Math.max(0, Math.min(4, rvSpeed));
-    const per = rv.en ? [0.32, 0.24, 0.18, 0.13, 0.09][sp] : [0.55, 0.42, 0.32, 0.24, 0.17][sp];
-    const t = window.setTimeout(() => rvStepRef.current(), Math.max(1200, 700 + words * per * 1000));
-    return () => window.clearTimeout(t);
-  }, [rv, rvAuto, rvSpeed, src]);
-  const rvStepRef = useRef<() => void>(() => {});
-  // A new amud: line by line goes on from its first line if he asked for the next amud from here; otherwise it ends.
-  const rvRef0 = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (rvRef0.current === undefined) { rvRef0.current = src?.ref; return; }
-    if (rvRef0.current === src?.ref) return;
-    rvRef0.current = src?.ref;
-    if (rvCarry.current) { rvCarry.current = false; setRv({ upto: 0, en: false }); } else { setRv(null); setRvAuto(false); }
-  }, [src?.ref]);
-  const [flashAt, setFlashAt] = useState<number | null>(null); // Dec 19: ⚡ One word at a time, from this line
+  const [flashAt, setFlashAt] = useState<number | null>(null);
+  const [flashMode, setFlashMode] = useState<'line' | undefined>(undefined); // Dec 20: Aa → Line by line opens it with the whole line falling in // Dec 19: ⚡ One word at a time, from this line
   const [peekAt, setPeekAt] = useState<number | null>(null);
   // Nov 18: Learn with me carries on into the next amud (or perek) without closing, from its first line.
   const lwmCarry = useRef(false);
@@ -1252,7 +1216,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return [
       ...(wholeSec ? [{ label: '✦ Learn with me (I’ll lead)', run: () => setLwmAt(at != null ? at + 1 : 1) }] : []),
       ...(src.he.length ? [{ label: '🔤 Read & translate', run: () => setTaitchAt(at != null ? at + 1 : 1) }] : []), // Nov 29
-      ...(src.he.length && !isComm ? [{ label: '✨ Line by line', run: () => { setRv({ upto: at ?? 0, en: false }); setRvAuto(false); } }] : []), // Dec 20
       ...(src.he.length && !isComm ? [{ label: '⚡ One word at a time', run: () => setFlashAt(at != null ? at + 1 : 1) }] : []), // Dec 19
       ...(askOn ? [{ label: '✦ Ask about this line (you lead)', run: () => { if (settings.explainLine !== false) addIn(setXOpen, at!); if (settings.lineChat !== false) addIn(setCOpen, at!); } }] : []),
       ...(at != null && c && (c.sources || c.elsewhere || c.halacha || mapOn) ? [{ label: '⇄ Where it goes', run: () => openWhere(at) }] : []),
@@ -1317,45 +1280,24 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 20: started from Aa: from the first line on the screen.
   const topLineNow = () => { const box = sc(); if (!box) return 0; const top = viewTop(box) + 8; const el = (Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]).find((e) => /^\d+$/.test(e.dataset.line ?? '') && e.getBoundingClientRect().bottom > top); return el ? Number(el.dataset.line) - 1 : 0; };
   useEffect(() => {
-    const a = () => { if (!src || isComm) return; setRv({ upto: topLineNow(), en: false }); setRvAuto(false); };
-    const b = () => { if (!src || isComm) return; setFlashAt(topLineNow() + 1); };
+    const a = () => { if (!src || isComm) return; setFlashMode('line'); setFlashAt(topLineNow() + 1); };
+    const b = () => { if (!src || isComm) return; setFlashMode(undefined); setFlashAt(topLineNow() + 1); };
     window.addEventListener('chavrusa-reveal', a); window.addEventListener('chavrusa-flash', b);
     return () => { window.removeEventListener('chavrusa-reveal', a); window.removeEventListener('chavrusa-flash', b); };
   });
-  const rvStep = () => {
-    if (!rv || !src) return;
-    if (!rv.en && canTranslate && (src.en[rv.upto] || src.altEn?.[rv.upto])) { setRv({ ...rv, en: true }); return; }
-    if (rv.upto + 1 < src.he.length) { setRv({ upto: rv.upto + 1, en: false }); return; }
-    setRvAuto(false);
-    setRv({ upto: src.he.length - 1, en: true });
-  };
-  const rvDone = !!rv && !!src && rv.upto >= src.he.length - 1 && (rv.en || !canTranslate);
-  rvStepRef.current = rvStep;
   const lineActs = (i: number) => () => ({ line: hubMain(i).filter((x) => !/Ask about this line/.test(x.label)).map(starWrap), page: hubMore(i).map(starWrap) });
   const hub = hubOn && src && !showLib && (aiX || hubAmud.length > 0)
     ? <>
         {/* Nov 27: the floating terracotta ✦ is gone: its choices are in the ✦ at the end of each line (lineActs). */}
         {peekAt != null && <MapPeek refText={src.ref} line={peekAt} onGo={goLine} onFull={() => { setMapOpen(true); toAmud(); }} onClose={() => setPeekAt(null)} />}
         {embedded && src && !isComm && !showLib && wholeSec && <FocusHelp settings={settings} refText={src.ref} total={src.he.length} focus={src.focus} picked={picked} talkOn={!!talk?.on} />}
-        {flashAt != null && src && <WordFlash refText={src.ref} he={src.he} en={src.en} start={flashAt} show={showHe} onClose={() => setFlashAt(null)} onLine={(l) => bodyRef.current?.querySelector(`[data-line="${l}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })} />}
+        {flashAt != null && src && <WordFlash refText={src.ref} he={src.he} en={src.en} enB={src.enB} mode0={flashMode} start={flashAt} show={showHe} onClose={() => setFlashAt(null)} onLine={(l) => bodyRef.current?.querySelector(`[data-line="${l}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })} />}
         {taitchAt != null && src && <Taitch refText={src.ref} he={src.he} en={src.en} enB={src.enB} start={taitchAt} onClose={() => setTaitchAt(null)} onLine={(l) => bodyRef.current?.querySelector(`[data-line="${l}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })} />}
         {lwmAt != null && <LearnWoven still={lwmStill.current} refText={src.ref} total={src.he.length} start={lwmAt} lineEl={(n) => bodyRef.current?.querySelector<HTMLElement>(`[data-line="${n}"]`) ?? null} onNext={nextRef ? () => { lwmCarry.current = true; void turn(nextRef); } : undefined} onVoice={voiceLead} onClose={() => { lwmStill.current = false; setLwmAt(null); }} />}
       </>
     : null;
   return (
     <aside className={`sefer ${full ? 'full' : ''} ${home ? 'home' : ''} ${embedded ? 'embedded' : ''} ${embedded && settings.lineRules ? 'rules' : ''}`} aria-label="Sefer">
-      {rv && src && (
-        <div className="rv-bar" role="toolbar" aria-label="Line by line">
-          <button className="rv-x" onClick={() => { setRv(null); setRvAuto(false); }} aria-label="Show the whole page">×</button>
-          {rvDone
-            ? (nextRef ? <button className="rv-go" onClick={() => { rvCarry.current = true; void turn(nextRef); }}>Next: {nextRef} ‹</button> : <span className="rv-done">✓ Done</span>)
-            : <>
-              <button className={`rv-play${rvAuto ? ' on' : ''}`} onClick={() => setRvAuto((v) => !v)} aria-label={rvAuto ? 'Pause' : 'Play'}>{rvAuto ? '❚❚' : '▶'}</button>
-              {rvAuto && <span className="rv-speed"><button onClick={() => { const v = Math.max(0, rvSpeed - 1); setRvSpeed(v); try { localStorage.setItem('chavrusa-rv-speed', String(v)); } catch { /* */ } }} aria-label="Slower">−</button><button onClick={() => { const v = Math.min(4, rvSpeed + 1); setRvSpeed(v); try { localStorage.setItem('chavrusa-rv-speed', String(v)); } catch { /* */ } }} aria-label="Faster">+</button></span>}
-              <button className="rv-go" onClick={() => { setRvAuto(false); rvStep(); }}>{rv.en || !canTranslate ? 'Next line ‹' : 'English ‹'}</button>
-            </>}
-        </div>
-      )}
       {full && (
         <div className="full-bar">
           {talk && (
@@ -1442,7 +1384,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       {wb && <WelcomeBack refText={wb.ref} line={wb.line} place={wb.place} name={settings.learnerName} onClose={() => setWb(null)} />}
       <div className="sefer-body" ref={bodyRef} onClick={dbl ? () => tap(() => {}) : undefined} onScroll={onBodyScroll} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onWheel={onWheel} style={showLib ? { display: 'none' } : undefined}>
         {/* The text and its page texture scroll as one (the texture is painted on this, not on the scrolling box). */}
-        <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}${rv ? ' rv-on' : ''}`} onClickCapture={rv ? (e) => { const t = e.target as Element; if (t.closest('button, a, input, textarea, select, summary, [role="button"], [contenteditable]')) return; e.stopPropagation(); e.preventDefault(); setRvAuto(false); rvStep(); } : undefined}>
+        <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}`}>
           {/* Dec 1: at the top of the amud, in the text (it scrolls away with it) */}
           {src && !showLib && !isComm && settings.lineAi !== 'off' && ((settings.outline && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
             <div className="ai-ask-bar">
@@ -1552,8 +1494,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
             {settings.outline && Object.keys(outline.byLine).length > 0 && <div className="ai-note left">The step headings are written by AI · AI makes mistakes</div>}
             {settings.pshat && Object.keys(pshat.byLine).length > 0 && <div className="ai-note left">The pshat notes are written by AI · AI makes mistakes · ask your rav</div>}
             {src.he.map((line, i) => {
-              if (rv && i > rv.upto) return null; // ✨ Line by line: not yet
-              const isOpen = rv ? canTranslate && (i < rv.upto || rv.en) : canTranslate && (showAll || open.has(i));
+              const isOpen = canTranslate && (showAll || open.has(i));
               const en = src.en[i] || (src.en.length ? undefined : src.altEn?.[i]);
               const key = `${src.ref}#${i}`;
               const pairs = uw ? null : aligned(alMain, line, i + 1, !!(settings.interlinear && isOpen && en), settings.interlinear && isOpen && en ? pairPhrases(line, src.enB?.[i], en, settings.ilBy) : null);
@@ -1792,12 +1733,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {tgBox(tg, i)}
                 </div>
                 {!pshIn && aiHere && <AiNotes kind="pshat" texts={pshTexts} tap={settings.pshatMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} />}
-                {rv && i === rv.upto && !rvDone && <button className="rv-hint" onClick={() => { setRvAuto(false); rvStep(); }}>{rv.en || !canTranslate ? 'Tap for the next line ‹' : 'Tap for the English ‹'}</button>}
                 </div>
               );
             })}
             <TextCredit src={src} />
-            {nextRef && !rv && (
+            {nextRef && (
               <div ref={endRef} className="next-sec">
                 {nextSrc ? (
                   <>
