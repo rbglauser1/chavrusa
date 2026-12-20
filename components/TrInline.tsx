@@ -8,6 +8,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 // Nov 29: Read & translate inside Shnayim Mikra: under each pasuk, word by word or phrase by phrase, each piece with its
 // meaning (the same taitch as Read & translate, made once and kept), fetched only as the pasuk comes into view.
 const trGot = new Map<string, Promise<{ he: string; tr: string }[]>>();
+/** Dec 19: the taitch of one line (word by word or phrase by phrase), made once and kept; shared by every screen. */
+export function getTaitch(a: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang?: string; quick?: boolean; mid?: boolean }) {
+  const lang = a.lang ?? 'en';
+  const key = `${a.mid ? 'm' : a.quick ? 'q' : ''}${a.by}|${lang}|${a.refText}:${a.n}`;
+  if (!trGot.has(key)) {
+    const pr = fetch('/api/taitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: a.refText, n: a.n, he: a.he, en: a.en, unit: a.by, lang, quick: !!a.quick, mid: !!a.mid }) })
+      .then((r) => r.json()).then((d) => { if (!d.pieces?.length) throw new Error('none'); return d.pieces as { he: string; tr: string }[]; });
+    trGot.set(key, pr); pr.catch(() => trGot.delete(key));
+  }
+  return trGot.get(key)!;
+}
 export default function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls, heCls, trCls }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: ReactNode; cls?: string; heCls?: string; trCls?: string }) {
   const el = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
