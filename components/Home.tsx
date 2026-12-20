@@ -175,6 +175,7 @@ export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, 
 }) {
   // The 8 newest; the rest stay one tap away.
   const [all, setAll] = useState(false);
+  const [allP, setAllP] = useState(false); // Dec 20: Last opened has its own "show all" (past 10 were hidden, with no way to see them)
   const nice = useMineTitles(sessions.some((x) => /^Mine /.test(x.title ?? '')));
   // Nov 29: what he last opened, newest first (each sefer at its latest amud / perek, and Shnayim Mikra), then the sessions.
   const placeList = places ?? [];
@@ -185,7 +186,7 @@ export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, 
       {placeList.length > 0 && <>
         <div className="recent-head">Last opened</div>
         <ul className="recent-list">
-          {placeList.slice(0, all ? 40 : 10).map((x) => (
+          {placeList.slice(0, allP ? 40 : 10).map((x) => (
             <li key={x.key} className="recent-row">
               <button className="recent-open" onClick={() => onOpenPlace?.(x)}>
                 <span className="recent-title" dir="auto">{x.kind === 'shnayim' ? `📜 ${x.title}` : spellName(x.ref)}{x.kind === 'sefer' && x.line ? <span className="recent-line"> · line {x.line}</span> : x.pos ? <span className="recent-line"> · {x.pos.perek}:{x.pos.pasuk}</span> : null}</span>
@@ -195,6 +196,7 @@ export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, 
             </li>
           ))}
         </ul>
+        {placeList.length > 10 && <button className="recent-clear" onClick={() => setAllP(!allP)}>{allP ? 'Show fewer' : `Show all ${placeList.length}`}</button>}
         {sessions.length > 0 && <div className="recent-head">Sessions</div>}
       </>}
       <ul className="recent-list">

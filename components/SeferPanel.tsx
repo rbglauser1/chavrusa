@@ -92,6 +92,13 @@ import { spellName } from '@/lib/hebrew';
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
   const [goto, setGoto] = useState('');
   const showHe = heShower(settings); // vowels on/off; trop only when the chosen Hebrew font can draw it
+  // Dec 20: a text shown from a line or a range ("Mishnah Keritot 1:2", "Genesis 37:5-11"): its whole perek / amud, at
+  // the right line, for Recent and Home.
+  const wholePlace = (ref: string, heRef: string, n: number) => {
+    const m = ref.match(/^(.*?):(\d+)(?:-\d+(?::\d+)?)?$/);
+    if (!m) return { ref, heRef, line: n };
+    return { ref: m[1], heRef: heRef.replace(/[:׃]\s*[\u05D0-\u05EA"׳״']+(?:\s*-\s*[\u05D0-\u05EA"׳״':]+)?$/, '').trim() || heRef, line: Number(m[2]) + n - 1 };
+  };
   const [gotoBusy, setGotoBusy] = useState(false);
   const [gotoMsg, setGotoMsg] = useState('');
   async function submitGoto(e: React.FormEvent) {
@@ -687,7 +694,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         const d = el.dataset.line ?? '';
         const s2 = d.startsWith('p') ? prevSrc : d.startsWith('n') ? nextSrc : src;
         const n = Number(d.replace(/^[pn]/, ''));
-        if (s2 && n && !/ on /i.test(s2.ref) && !/:\d+(-\d+)?$/.test(s2.ref)) { onSeen(s2.ref, s2.heRef, n); markBeen(s2.ref, n); }
+        if (s2 && n && !/ on /i.test(s2.ref)) { const w = wholePlace(s2.ref, s2.heRef, n); onSeen(w.ref, w.heRef, w.line); markBeen(w.ref, w.line); }
         // Nov 18: the exact spot, kept on this device: the line at the top, how far into it, and which AI boxes are
         // open under the lines (Explain, the line's chat, Sources, Ideas…), so reopening the app comes back right here.
         if (s2 === src && n) {
@@ -709,9 +716,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   // Nov 29: opening a text counts as being there, even before any scrolling (Home's "Return to your learning").
   useEffect(() => {
-    if (!onSeen || !src || / on /i.test(src.ref) || /:\d+(-\d+)?$/.test(src.ref)) return;
+    // Dec 20: at once (it waited 1.5 seconds, and a quick look didn't count), and a text opened at a line or a range
+    // ("Mishnah Keritot 1:2") counts too, as its whole perek / amud at that line (it used to be left out of Recent).
+    if (!onSeen || !src || / on /i.test(src.ref)) return;
     const sid = sessionId, from = src.ref;
-    const t = window.setTimeout(() => { if (latest.current.sid === sid && latest.current.ref === from) onSeen(src.ref, src.heRef, src.focus ?? 1); }, 1500);
+    const t = window.setTimeout(() => { if (latest.current.sid === sid && latest.current.ref === from) { const w = wholePlace(src.ref, src.heRef, src.focus ?? 1); onSeen(w.ref, w.heRef, w.line); } }, 250);
     return () => window.clearTimeout(t);
   }, [src?.ref, sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (seenTimer.current) window.clearTimeout(seenTimer.current); }, []);

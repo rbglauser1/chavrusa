@@ -572,6 +572,13 @@ export default function Home() {
   useEffect(() => {
     if (view !== 'home') return;
     const id = sessionId ?? sessions[0]?.id;
+    // Dec 20: the newest place kept on this phone shows at once (it waited for the server, a few seconds); the server's
+    // copy below only replaces it when a message or tap there is newer.
+    try {
+      const g1 = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { kind?: string; sid?: string; ref?: string; heRef?: string; line?: number; title?: string; pos?: ShnayimPos } | null;
+      if (g1?.kind === 'shnayim' && g1.pos) setContInfo({ ref: `Shnayim Mikra · ${g1.title ?? g1.pos.book}`, title: 'shnayim' });
+      else if (g1?.ref && g1.heRef) setContInfo({ id: g1.sid, title: sessions.find((x) => x.id === g1.sid)?.title, heRef: g1.heRef, ref: g1.ref, line: g1.line });
+    } catch { /* optional */ }
     // Nov 29: Shnayim Mikra last (it has no session): it wins when newer than the session's last activity.
     try {
       const g0 = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null') as { kind?: string; at: number; title?: string; pos?: ShnayimPos } | null;
@@ -643,12 +650,15 @@ export default function Home() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   function noteSeen(ref: string, heRef: string, line: number) {
     const id = sessionIdRef.current;
-    if (!id) return;
     try {
+      // Dec 20: Recent and Home's place are kept even before the learning session exists (it is made a moment after
+      // the text opens; a quick look in that moment used to be lost from Recent).
+      localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'sefer', sid: id ?? undefined, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
+      addHistory({ key: `s:${bookOf(ref)}`, kind: 'sefer', title: ref, ref, line, sid: id ?? undefined }); // Nov 29: Recent, newest first
+      setLastBump((v) => v + 1); // Home's card follows at once
+      if (!id) return;
       const all = readSeen();
       all[id] = { ref, heRef, line, at: Date.now() };
-      localStorage.setItem('chavrusa_last', JSON.stringify({ kind: 'sefer', sid: id, ref, heRef, line, at: Date.now() })); // Nov 29: the newest place anywhere
-      addHistory({ key: `s:${bookOf(ref)}`, kind: 'sefer', title: ref, ref, line, sid: id }); // Nov 29: Recent, newest first
       const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
       localStorage.setItem(SEEN_KEY, JSON.stringify(Object.fromEntries(keep)));
     } catch { /* optional */ }
