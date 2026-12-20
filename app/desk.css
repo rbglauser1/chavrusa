@@ -1029,3 +1029,17 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .wf-cell-tr { font: 500 clamp(13px, 3.6vw, 17px)/1.25 var(--f-body); color: var(--soft); max-width: 9em; text-align: center; opacity: .6; }
 .wf-cell-tr.on { color: var(--accent); opacity: 1; }
 .wf-cell.new .wf-cell-tr.on { animation: wf-tr .32s cubic-bezier(.2,1.2,.4,1) both; }
+
+/* Dec 20: ✨ Line by line: the page as always; each line comes in (Hebrew, then English), the ones ahead not yet there */
+@keyframes rv-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sefer-flow.rv-on .line, .sefer-flow.rv-on .line .en, .sefer-flow.rv-on .line .il, .sefer-flow.rv-on .rd-tr { animation: rv-in .55s cubic-bezier(.2,.9,.3,1) both; }
+.sefer-flow.rv-on { padding-bottom: 42vh; }
+.rv-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 158px); z-index: 60; display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--surface, #fff) 92%, transparent); border: 1px solid var(--rule); box-shadow: 0 8px 24px rgba(0,0,0,.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); white-space: nowrap; }
+.rv-bar button { border: 0; cursor: pointer; font: 600 15px var(--f-ui); }
+.rv-x { width: 38px; height: 38px; border-radius: 999px; background: transparent; color: var(--soft); font-size: 22px !important; font-weight: 400 !important; }
+.rv-play { width: 42px; height: 42px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, var(--surface, #fff)); color: var(--accent); }
+.rv-play.on { background: var(--accent); color: #fff; }
+.rv-go { height: 42px; padding: 0 18px; border-radius: 999px; background: var(--accent); color: #fff; }
+.rv-speed { display: inline-flex; gap: 4px; }
+.rv-speed button { width: 32px; height: 32px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 18px; }
+.rv-done { padding: 0 14px; font: 600 15px var(--f-ui); color: #2E8B57; }
