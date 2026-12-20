@@ -1200,8 +1200,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   useEffect(() => {
     if (!rv || !rvAuto || !src) return;
     const words = (rv.en ? (src.en[rv.upto] ?? '') : (src.he[rv.upto] ?? '')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-    const per = [0.95, 0.75, 0.58, 0.45, 0.34][Math.max(0, Math.min(4, rvSpeed))] * (rv.en ? 0.6 : 1);
-    const t = window.setTimeout(() => rvStepRef.current(), Math.max(1400, words * per * 1000));
+    // Dec 20: much quicker (a long line's English waited ~25 seconds, so it looked as if nothing happened).
+    const sp = Math.max(0, Math.min(4, rvSpeed));
+    const per = rv.en ? [0.32, 0.24, 0.18, 0.13, 0.09][sp] : [0.55, 0.42, 0.32, 0.24, 0.17][sp];
+    const t = window.setTimeout(() => rvStepRef.current(), Math.max(1200, 700 + words * per * 1000));
     return () => window.clearTimeout(t);
   }, [rv, rvAuto, rvSpeed, src]);
   const rvStepRef = useRef<() => void>(() => {});
@@ -1790,6 +1792,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {tgBox(tg, i)}
                 </div>
                 {!pshIn && aiHere && <AiNotes kind="pshat" texts={pshTexts} tap={settings.pshatMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} />}
+                {rv && i === rv.upto && !rvDone && <button className="rv-hint" onClick={() => { setRvAuto(false); rvStep(); }}>{rv.en || !canTranslate ? 'Tap for the next line ‹' : 'Tap for the English ‹'}</button>}
                 </div>
               );
             })}
