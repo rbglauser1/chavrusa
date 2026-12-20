@@ -1056,3 +1056,13 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .wf-lf-he.n-long { font-size: clamp(23px, 6vw, 32px); }
 .wf-lf-he.n-xl { font-size: clamp(21px, 5.4vw, 28px); }
 .wf-lf-en.n-long { font-size: clamp(16px, 4.3vw, 20px); }
+
+/* Dec 20: Script view: each speaker's name at the side in his own color (components/useScript, app/api/script) */
+.sc-c0 { --sc: #2F5F9E; } .sc-c1 { --sc: #0F6E56; } .sc-c2 { --sc: #B04A23; } .sc-c3 { --sc: #534AB7; } .sc-c4 { --sc: #8A5A0E; } .sc-c5 { --sc: #993556; } .sc-cg { --sc: #8A8A84; }
+[data-paper='night'] .sc-c0 { --sc: #8FB3E3; } [data-paper='night'] .sc-c1 { --sc: #5DCAA5; } [data-paper='night'] .sc-c2 { --sc: #F0997B; } [data-paper='night'] .sc-c3 { --sc: #AFA9EC; } [data-paper='night'] .sc-c4 { --sc: #EF9F27; } [data-paper='night'] .sc-c5 { --sc: #ED93B1; } [data-paper='night'] .sc-cg { --sc: #9a9a94; }
+.sefer .line.sc { border-right: 3px solid var(--sc); border-radius: 0; padding-right: 10px; }
+.sc-top { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: flex-start; direction: rtl; margin: 0 0 2px; }
+.sc-name { font-family: var(--f-ui); font-size: 13px; font-weight: 600; color: var(--sc); line-height: 1.3; white-space: nowrap; }
+.sc-name small { font-size: 11.5px; font-weight: 500; opacity: 0.85; direction: ltr; unicode-bidi: isolate; }
+.sc-he .sc-name { display: inline-block; vertical-align: 0.35em; margin-inline-end: 6px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--sc) 12%, transparent); }
+.sc-intro { color: var(--soft, #8a8a86); }

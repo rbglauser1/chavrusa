@@ -88,6 +88,7 @@ import { fixedEn, useLineFix } from './useLineFix';
 import WordFlash from './WordFlash';
 import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
 import { heSentences, reBold, voicePhrases } from '@/lib/interlinear';
+import { useScript, speakerColor, speakerKey, type Script, type Turn } from './useScript';
 import { spellName } from '@/lib/hebrew';
 
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
@@ -946,6 +947,39 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   };
   const dropNote = async (id: string) => { await fetch(`/api/notes?id=${id}`, { method: 'DELETE' }).catch(() => {}); loadNotes(); };
   const [nextSrc, setNextSrc] = useState<SourceData | null>(restoring.current?.next ?? null);
+  // Dec 20: Script view: each speaker's name at the side in his own color (the amud above and below too, so nothing
+  // changes when one of them becomes the main amud).
+  const scOn = !!settings.script && !isComm;
+  const scMain = useScript(src?.ref, scOn), scPrev = useScript(prevSrc?.ref, scOn), scNext = useScript(nextSrc?.ref, scOn);
+  // The turns of line i (only when they match the line's sentences), and whether its first speaker is new.
+  const scAt = (sc: Script | null, line: string, i: number) => {
+    const turns = sc?.[String(i + 1)];
+    if (!turns || turns.length !== heSentences(line).length) return null;
+    const before = sc?.[String(i)];
+    const prev = before?.[before.length - 1];
+    return { turns, fresh: !prev || speakerKey(prev) !== speakerKey(turns[0]) };
+  };
+  const scName = (t: Turn, k?: number) => <span key={k} className={`sc-name sc-c${speakerColor(t)}`}>{t.he}{t.role && <small> · {t.role}</small>}</span>;
+  // The names over the line: its first speaker when he is new; in phrase by phrase (no names inside the text there)
+  // also each one who starts speaking in the middle of the line.
+  const scTop = (at: ReturnType<typeof scAt>, inside: boolean) => {
+    if (!at) return null;
+    const names = at.turns.map((t, j) => ((j === 0 ? at.fresh : !inside && speakerKey(t) !== speakerKey(at.turns[j - 1])) ? scName(t, j) : null)).filter(Boolean);
+    return names.length ? <div className="sc-top">{names}</div> : null;
+  };
+  // The whole Hebrew line with each sentence's speaker: a name where a new one starts mid-line, the words that only
+  // say who speaks ("אמר רב") in gray.
+  const scHe = (at: NonNullable<ReturnType<typeof scAt>>, line: string, cls: string, num: number) => (
+    <div className={`he sc-he ${cls}`}>
+      {heSentences(line).map((x, j) => {
+        const t = at.turns[j], w = x.split(/\s+/).filter(Boolean), k = Math.min(t.intro, w.length - 1);
+        const mid = j > 0 && speakerKey(t) !== speakerKey(at.turns[j - 1]);
+        return <span key={j}>{j > 0 && ' '}{mid && scName(t)}{k > 0 && <><span className="sc-intro">{showHe(w.slice(0, k).join(' '))}</span>{' '}</>}{showHe(w.slice(k).join(' '))}</span>;
+      })}
+      <span className="num">{num}</span>
+    </div>
+  );
+  const scCls = (at: ReturnType<typeof scAt>) => (at ? ` sc sc-c${speakerColor(at.turns[0])}` : '');
   const [nextState, setNextState] = useState<'idle' | 'loading' | 'none'>('idle');
   useLayoutEffect(() => { if (restoring.current) return; setNextSrc(carried()?.next ?? null); setNextState('idle'); carry.current = null; }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   // Coming back: the same amudim, and the same place on the page (again as the page settles).
@@ -1422,15 +1456,18 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       const en = prevSrc.en[i] || (prevSrc.en.length ? undefined : prevSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
                       const pairs = uw ? null : aligned(alPrev, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, prevSrc.enB?.[i], en, settings.ilBy) : null);
+                      const sc = scOn ? scAt(scPrev, line, i) : null;
+                      const scIn = !!sc && !pairs && !(uw && canTranslate && showAll);
                       return (
                         <div key={`p${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(prevSrc?.ref, i + 1)}
                         {settings.lineAi !== 'tap' && <AiNotes kind="move" texts={prevOutline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} />}
-                        <div data-line={`p${i + 1}`} className="line" onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); }); } else { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); } }}>
+                        <div data-line={`p${i + 1}`} className={`line${scCls(sc)}`} onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); }); } else { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); } }}>
+                          {scTop(sc, scIn)}
                           {pairs
                             ? <Interlinear pairs={pairs} heClass="" show={showHe} num={i + 1} />
                             : <>
-                              {uw && canTranslate && showAll ? underGrid(prevSrc.ref, i, line, en) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
+                              {uw && canTranslate && showAll ? underGrid(prevSrc.ref, i, line, en) : scIn && sc ? scHe(sc, line, '', i + 1) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
                               {!uw && canTranslate && showAll && en && <div className="en">{prevSrc.enB?.[i] ? <BoldEn text={prevSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
                             </>}
                           {tgBox(prevTg, i)}
@@ -1510,12 +1547,14 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               const aiHere = lineAi === 'all' || (lineAi === 'tap' && (open.has(i) || (embedded ? picked === i : src.focus === i + 1)));
               const sayHere = sayOn && aiHere;
               const pshIn = aiHere && settings.pshatMode === 'tap' && pshTexts.length > 0 && isOpen && (!!pairs || !!en);
+              const sc = scOn ? scAt(scMain, line, i) : null;
+              const scIn = !!sc && !pairs && !(uw && isOpen) && !heIn(i, line);
               return (
                 <div key={i} style={{ display: 'contents' }}>
                 {mishnahHead(src.ref, i + 1)}
                 {aiHere && <AiNotes kind="move" texts={outline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} names={(outline.byLine[i + 1] ?? []).map((_, k) => moveNames[`${i + 1}:${k}`])} onName={(k, v) => nameMove(i + 1, k, v)} />}
                 {tags.length > 0 && <div className="flow-tags">{tags.map((t, k) => <span key={k} className={`flow-tag t-${t.tone}`}>{t.text}</span>)}</div>}
-                <div data-line={i + 1} className={`line ${open.has(i) ? 'open' : ''} ${src.focus === i + 1 ? 'focus' : ''} ${fl && !marks ? `flow flow-${fl.tone}` : ''}`} onClick={(e) => {
+                <div data-line={i + 1} className={`line ${open.has(i) ? 'open' : ''} ${src.focus === i + 1 ? 'focus' : ''} ${fl && !marks ? `flow flow-${fl.tone}` : ''}${scCls(sc)}`} onClick={(e) => {
                   // In a line that is already open, a tap on a Hebrew word shows its meaning (Settings → Extras).
                   const active = open.has(i) || (embedded ? picked === i : src.focus === i + 1);
                   if (active && settings.wordTap !== false && (e.target as HTMLElement).closest?.('.he')) {
@@ -1525,10 +1564,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   const pc = (e.target as HTMLElement).closest?.('.il-pair') as HTMLElement | null, pk = pc ? Array.from(e.currentTarget.querySelectorAll('.il-pair')).indexOf(pc) : -1;
                   const atEl = pc ?? (e.currentTarget as HTMLElement);
                   if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk, atEl)); } else toggleLine(i, pk, atEl); }}>
+                  {scTop(sc, scIn)}
                   {pairs
                     ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={heIn(i, line)?.phrases(pairs) ?? showHe} num={i + 1} marks={marks}
                         after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />
-                    : uw && isOpen && !isComm ? underGrid(src.ref, i, line, en) : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
+                    : uw && isOpen && !isComm ? underGrid(src.ref, i, line, en) : scIn && sc ? scHe(sc, line, rashi ? 'rashi' : '', i + 1) : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
                   {isComm && ownGists?.ref === src.ref && ownGists.list[i] && <div className="gist"><span>AI summary</span> {ownGists.list[i]}</div>}
                   {settings.notes !== false && (() => {
                     const mine = notes.filter((x) => x.n === i + 1 && x.on !== 'a mark'); // color marks show as color, not as a note here
@@ -1748,15 +1788,18 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       const en = nextSrc.en[i] || (nextSrc.en.length ? undefined : nextSrc.altEn?.[i]);
                       // Under each phrase here too (Nov 7: the amud before and after the chosen one showed the whole line).
                       const pairs = uw ? null : aligned(alNext, line, i + 1, !!(settings.interlinear && canTranslate && showAll && en), settings.interlinear && canTranslate && showAll && en ? pairPhrases(line, nextSrc.enB?.[i], en, settings.ilBy) : null);
+                      const sc = scOn ? scAt(scNext, line, i) : null;
+                      const scIn = !!sc && !pairs && !(uw && canTranslate && showAll);
                       return (
                         <div key={`n${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(nextSrc?.ref, i + 1)}
                         {settings.lineAi !== 'tap' && <AiNotes kind="move" texts={nextOutline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} />}
-                        <div data-line={`n${i + 1}`} className="line" onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); }); } else { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); } }}>
+                        <div data-line={`n${i + 1}`} className={`line${scCls(sc)}`} onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); }); } else { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); } }}>
+                          {scTop(sc, scIn)}
                           {pairs
                             ? <Interlinear pairs={pairs} heClass="" show={showHe} num={i + 1} />
                             : <>
-                              {uw && canTranslate && showAll ? underGrid(nextSrc.ref, i, line, en) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
+                              {uw && canTranslate && showAll ? underGrid(nextSrc.ref, i, line, en) : scIn && sc ? scHe(sc, line, '', i + 1) : <div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>}
                               {!uw && canTranslate && showAll && en && <div className="en">{nextSrc.enB?.[i] ? <BoldEn text={nextSrc.enB[i]} /> : yeshivishEnglish(en)}</div>}
                             </>}
                           {tgBox(nextTg, i)}
