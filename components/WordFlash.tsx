@@ -191,8 +191,8 @@ export default function WordFlash({ refText, he, en, enB, mode0, start, show, on
           )
           : lineMode ? (
             <div key={`lf-${n}`} className={`wf-lf${skip ? ' skip' : ''}`}>
-              <div className="wf-lf-he" dir="rtl">{heWords.map((w, i) => <span key={i} className="wf-fall" style={{ animationDelay: `${skip ? 0 : i * stepHe}s` }}>{w}</span>)}</div>
-              {enToks.length > 0 && <div className="wf-lf-en" dir="ltr">{enToks.map((t, i) => <span key={i} className={`wf-rise${t.b ? ' b' : ''}`} style={{ animationDelay: `${skip ? 0 : enStart + i * stepEn}s` }}>{t.w}</span>)}</div>}
+              <div className={`wf-lf-he${heWords.length > 26 ? ' n-xl' : heWords.length > 18 ? ' n-long' : heWords.length > 10 ? ' n-mid' : ''}`} dir="rtl">{heWords.map((w, i) => <span key={i} className="wf-fall" style={{ animationDelay: `${skip ? 0 : i * stepHe}s` }}>{w}</span>)}</div>
+              {enToks.length > 0 && <div className={`wf-lf-en${enToks.length > 40 ? ' n-long' : ''}`} dir="ltr">{enToks.map((t, i) => <span key={i} className={`wf-rise${t.b ? ' b' : ''}`} style={{ animationDelay: `${skip ? 0 : enStart + i * stepEn}s` }}>{t.w}</span>)}</div>}
             </div>
           )
           : !cur ? <span className="wait-dots"><span /><span /><span /></span>

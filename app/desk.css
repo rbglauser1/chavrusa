@@ -1047,3 +1047,12 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .wf-rise.b { color: var(--ink); font-weight: 600; }
 @keyframes wf-rise { from { opacity: 0; transform: translateY(18px) scale(.96); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
 .wf-lf.skip .wf-fall, .wf-lf.skip .wf-rise { animation-duration: .18s; }
+/* Dec 20 (later): a long line sat too high (centered, it spilled up over the top bar). Now it is centered only when it
+   fits; a long one starts under the bar and the screen scrolls. And a long line comes in smaller. */
+.wf-stage { justify-content: flex-start; overflow-y: auto; overscroll-behavior: contain; padding-top: 18px; padding-bottom: 18px; }
+.wf-stage > :first-child { margin-top: auto; }
+.wf-stage > :last-child { margin-bottom: auto; }
+.wf-lf-he.n-mid { font-size: clamp(26px, 7vw, 38px); }
+.wf-lf-he.n-long { font-size: clamp(23px, 6vw, 32px); }
+.wf-lf-he.n-xl { font-size: clamp(21px, 5.4vw, 28px); }
+.wf-lf-en.n-long { font-size: clamp(16px, 4.3vw, 20px); }
