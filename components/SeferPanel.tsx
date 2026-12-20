@@ -1312,6 +1312,14 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     fromStar.current = true; if (/Learn with me/.test(x.label)) lwmStill.current = true;
     x.run(); window.setTimeout(() => { fromStar.current = false; }, 500);
   } });
+  // Dec 20: started from Aa: from the first line on the screen.
+  const topLineNow = () => { const box = sc(); if (!box) return 0; const top = viewTop(box) + 8; const el = Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []).find((e) => /^\d+$/.test(e.dataset.line ?? '') && e.getBoundingClientRect().bottom > top); return el ? Number(el.dataset.line) - 1 : 0; };
+  useEffect(() => {
+    const a = () => { if (!src || isComm) return; setRv({ upto: topLineNow(), en: false }); setRvAuto(false); };
+    const b = () => { if (!src || isComm) return; setFlashAt(topLineNow() + 1); };
+    window.addEventListener('chavrusa-reveal', a); window.addEventListener('chavrusa-flash', b);
+    return () => { window.removeEventListener('chavrusa-reveal', a); window.removeEventListener('chavrusa-flash', b); };
+  });
   const rvStep = () => {
     if (!rv || !src) return;
     if (!rv.en && canTranslate && (src.en[rv.upto] || src.altEn?.[rv.upto])) { setRv({ ...rv, en: true }); return; }

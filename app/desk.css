@@ -1043,3 +1043,9 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .rv-speed { display: inline-flex; gap: 4px; }
 .rv-speed button { width: 32px; height: 32px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 18px; }
 .rv-done { padding: 0 14px; font: 600 15px var(--f-ui); color: #2E8B57; }
+
+/* Dec 20: Aa: the two focus ways of reading, at the top */
+.ql-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ql-modes button { text-align: left; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); background: color-mix(in srgb, var(--accent) 7%, var(--surface, #fff)); border-radius: 14px; padding: 10px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.ql-modes b { font: 600 14.5px var(--f-ui); color: var(--accent); }
+.ql-modes small { font: 400 11.5px/1.3 var(--f-ui); color: var(--soft); }

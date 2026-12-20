@@ -46,6 +46,11 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
   const layout = s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line';
   return (
     <div ref={box} className="ql" role="dialog" aria-label="Reading options">
+      {/* Dec 20: the two focus ways of reading, right here (they were only in a line's ✦ menu, hard to find). */}
+      <div className="ql-modes">
+        <button onClick={() => { window.dispatchEvent(new Event('chavrusa-reveal')); onClose(); }}><b>✨ Line by line</b><small>One line at a time: the Hebrew, then a tap for its English, then the next line</small></button>
+        <button onClick={() => { window.dispatchEvent(new Event('chavrusa-flash')); onClose(); }}><b>⚡ One word at a time</b><small>A quiet screen: one big word, its meaning, the next word</small></button>
+      </div>
       <button className={`ql-sefaria ${isSefariaLook(s) ? 'on' : ''}`} onClick={() => onSet(sefariaLook(s))}>{isSefariaLook(s) ? '✓ Sefaria look' : 'Make it look like Sefaria'}<small>Taamey Frank · Garamond 18 · bold translation</small></button>
       <Row label="Show" value={en ? 'both' : 'he'} options={[['both', 'Hebrew + English'], ['he', 'Hebrew only']]} onPick={(v) => onSet({ seferEnglish: v === 'both' })} />
       {/* Dec 1: one choice for both: the meforshim and the ✦ AI help (its four headings, Understand, Challenge, Sources,
