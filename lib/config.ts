@@ -577,7 +577,6 @@ export interface Settings {
   ilEn?: 'full' | 'only';   // phrase by phrase: under each phrase Sefaria's full English, or only its word-for-word translation (unset: as the English setting)
   sbs?: boolean; // Nov 29: side by side, as on Sefaria: the Hebrew on the right, the English on the left (by line, sentence or phrase)
   underWord?: 'off' | 'word' | 'phrase'; // Dec 19: in the reader, the Hebrew word by word (or phrase by phrase) with its English right under each piece, read right to left (the AI's taitch, Haiku, kept), like Shnayim Mikra's Targum
-  script?: boolean; // Dec 20: Script view: the Gemara or Mishnah like a play, each speaker's name at the side in his own color (Haiku marks who says each sentence, once per amud, kept)
   enFix?: boolean; // Dec 20: each line's English moved by the AI to the line it belongs to (Sefaria sometimes cuts it in the wrong place); always on in ✨ Line by line
   underSrc?: 'ai' | 'sefaria';            // Dec 19: …whose English: the AI's, word by word; or the library's (Steinsaltz on the Gemara), phrase by phrase
   ilAiAll?: boolean;        // Dec 16: phrase by phrase: every line lined up by the AI (Haiku, once per amud, kept), not only those the free way can't do
