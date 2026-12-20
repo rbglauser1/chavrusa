@@ -14,7 +14,9 @@ export function ViewportFix() {
     // screen really changes (the keyboard, a turn, a zoom): applying it and taking it back on every scroll made the
     // page counter at the bottom flash.
     let bad: { shift: number; h: number } | null = null;
-    const pinned = () => document.querySelector<HTMLElement>('.st-full-ctl, .daf-dock .daf-bar, .min-full-ctl, .gl-full-controls');
+    // Dec 20: the first one that is actually on the screen (a hidden one came first, so the check below never ran and
+    // the amud counter was left floating in the middle of the page).
+    const pinned = () => (Array.from(document.querySelectorAll<HTMLElement>('.st-full-ctl, .daf-dock .daf-bar, .min-full-ctl, .gl-full-controls')) as HTMLElement[]).find((e) => e.getBoundingClientRect().height > 0) ?? null;
     const fit = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -27,6 +29,9 @@ export function ViewportFix() {
         if (bad && Math.abs(vv.height - bad.h) > 40) bad = null; // the screen really changed: measure afresh
         if (bad && Math.abs(shift - bad.shift) <= 4) shift = 0;
         // Only while not zoomed in, and only a real gap (a pixel or two is just rounding).
+        // Dec 20: a big shift belongs only to the keyboard being open; with no typing going on it is a wrong reading.
+        const typing = !!document.activeElement?.matches?.('input, textarea, [contenteditable="true"]');
+        if (!typing && Math.abs(shift) > 90) shift = 0;
         if (vv.scale < 1.05 && Math.abs(shift) > 2) root.style.setProperty('--vv-shift', `${shift}px`);
         else root.style.removeProperty('--vv-shift');
         // And check it: a pinned button must end up on the screen that is seen. If the shift put it below (or above)
