@@ -143,9 +143,10 @@ export default function WordFlash({ refText, he, en, start, show, onClose, onLin
       </div>
       {!done && (
         <div className="wf-foot" onPointerDown={(e) => e.stopPropagation()}>
-          <button className="wf-nav" onClick={back} aria-label="Back">›</button>
-          <button className={`wf-play${auto ? ' on' : ''}`} onClick={() => setAuto((v) => !v)}>{auto ? '❚❚ Pause' : '▶ Play'}</button>
+          {/* Dec 19: ‹ on the left goes on (the way Hebrew reads), › on the right goes back */}
           <button className="wf-nav" onClick={() => { setAuto(false); next(); }} aria-label="Next">‹</button>
+          <button className={`wf-play${auto ? ' on' : ''}`} onClick={() => setAuto((v) => !v)}>{auto ? '❚❚ Pause' : '▶ Play'}</button>
+          <button className="wf-nav" onClick={back} aria-label="Back">›</button>
         </div>
       )}
       <div className="wf-count" aria-live="polite">{count > 0 ? `${count} word${count === 1 ? '' : 's'}` : 'Tap to begin'}</div>
