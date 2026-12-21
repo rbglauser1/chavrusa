@@ -6,7 +6,7 @@ import { fixSpokenName } from '@/lib/nameFix';
 // the phone talks to Google directly over a WebSocket (with a short-lived pass from our server), streams the
 // microphone, plays Gemini's voice, and hands every learning turn to the Chavrusa brain through one tool
 // (ask_backend). The brain's answer goes back as the tool's result, for Gemini to say.
-import { takeVoiceGuide } from '@/lib/voiceGuide';
+import { takeStartHere, takeVoiceGuide } from '@/lib/voiceGuide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasNikud, mildCholam, namesForSpeech, yeshivishTranslit } from '@/lib/hebrew';
 import { voicePhrases } from '@/lib/interlinear';
@@ -428,7 +428,7 @@ export function useGeminiLive(opts: Opts) {
       const q = new URLSearchParams();
       if (sid) q.set('session', sid);
       if (resuming) q.set('resume', '1');
-      else takeVoiceGuide(q); // Learn with me by voice (lib/voiceGuide)
+      else { takeVoiceGuide(q); takeStartHere(q); } // Learn with me by voice; where he is on the page (lib/voiceGuide)
       const res = await fetch(`/api/gemini/live${q.toString() ? `?${q}` : ''}`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (gone()) { teardown(); return; }
@@ -600,26 +600,28 @@ export function useGeminiLive(opts: Opts) {
   const stopReading = useCallback(() => { const r = reading.current; reading.current = null; r?.(false); }, []);
 
   // The learner tapped a line mid-call: go there now.
-  const pointTo = useCallback((ref: string, n: number, he: string, en: string) => {
+  const pointTry = useRef(0);
+  const pointTo = useCallback((ref: string, n: number, he: string, en: string, _enB?: string, _literal?: boolean, before?: string) => {
     bump();
+    const bp = before === undefined ? optsRef.current.bigPicture?.(ref, n) ?? null : null; // Dec 21: Big picture first
+    if (bp) {
+      const t = ++pointTry.current;
+      setS('thinking');
+      void bp.catch(() => '').then((b) => { if (t === pointTry.current) pointToRef.current?.(ref, n, he, en, undefined, undefined, b || ''); });
+      return;
+    }
     const r = reading.current; reading.current = null; r?.(false);
     stopPlayback();
     pending.current.forEach((_s, id) => send({ toolResponse: { functionResponses: [{ id, name: 'ask_backend', response: { result: '(Skip this: the learner just moved to a different place.)' } }] } }));
     pending.current.clear();
     userBuf.current = ''; voiceBuf.current = ''; setHeard('');
-    if (optsRef.current.bigFirst?.()) { // Dec 21: Big picture first: the brain gives the background, then reads it
-      const id = `app_${Date.now()}`;
-      pending.current.set(id, []);
-      setS('thinking');
-      logLine('──', `tapped ${ref} line ${n}: big picture first, asking the brain`);
-      optsRef.current.onRequest(`Learn ${ref} line ${n} with me: first its background and the big picture, then read it.`, id);
-      return;
-    }
     const first = he ? splitPieces(he, en)[0] : null;
     const exact = first ? `${toSpeech(first.he)}${first.en ? ` — ${first.en.slice(0, 900)}` : ''}` : '';
     answering.current = true;
-    appSay(`STOP what you are saying right now. The learner tapped ${ref}, line ${n} in the Sefer: that is where we are now, and it overrides wherever you were. ${exact ? `Read it now, the way a chavrusa reads inside: in your normal lively voice and speed, with feeling, phrase by phrase, the lashon kodesh and then its English, leaving nothing out: TEXT: ${exact} END. Then stop and wait for the learner.` : 'Say in a few words that we are there now, and wait for the learner.'} Do not go back to what you were saying before, and do not go past this line by yourself.`);
+    appSay(`STOP what you are saying right now. The learner tapped ${ref}, line ${n} in the Sefer: that is where we are now, and it overrides wherever you were. ${exact && before ? `FIRST, before reading anything, tell him the background and the big picture of this line, warmly, in your own natural voice (this is your explanation, not the text), saying this: "${before}". THEN ` : ''}${exact ? `Read it now, the way a chavrusa reads inside: in your normal lively voice and speed, with feeling, phrase by phrase, the lashon kodesh and then its English, leaving nothing out: TEXT: ${exact} END. Then stop and wait for the learner.` : 'Say in a few words that we are there now, and wait for the learner.'} Do not go back to what you were saying before, and do not go past this line by yourself.`);
   }, [appSay, send, stopPlayback]);
+  const pointToRef = useRef(pointTo);
+  pointToRef.current = pointTo;
 
   // The quiet clock (same as GPT-Live): pause after the chosen quiet time.
   useEffect(() => {
@@ -648,5 +650,5 @@ export function useGeminiLive(opts: Opts) {
     if (stateRef.current === 'speaking') return;
     send({ clientContent: { turns: [{ role: 'user', parts: [{ text: '[APP] CHECK-IN: he has been quiet for a while. Say ONE short, warm sentence now to check in with him (different from before), then be quiet again.' }] }], turnComplete: true } });
   };
-  return { nudge, freshStart: () => {}, remind, note, state, heard, supported, start, stop, answer, answerWhole, answerPart, answerExact, answerExactPart, read, stopReading, pointTo, pointText: (label: string, he: string, en: string) => pointTo(label, 1, he, en), pauseIn, keepAwake: bump, active: state !== 'off' };
+  return { nudge, freshStart: () => {}, remind, note, state, heard, supported, start, stop, answer, answerWhole, answerPart, answerExact, answerExactPart, read, stopReading, pointTo, pointText: (label: string, he: string, en: string) => pointTo(label, 1, he, en, undefined, undefined, ''), pauseIn, keepAwake: bump, active: state !== 'off' };
 }

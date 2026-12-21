@@ -27,7 +27,7 @@ import { getOfflineText, putText } from '@/lib/offlineStore';
 import { Disclaimer, Help } from '@/components/Modals';
 import { stripNikud } from '@/lib/hebrew';
 import { splitSentences, useVoice } from '@/components/useVoice';
-import { setVoiceGuide } from '@/lib/voiceGuide';
+import { setStartHere, setVoiceGuide } from '@/lib/voiceGuide';
 import { useLive } from '@/components/useLive';
 import { useGeminiLive } from '@/components/useGeminiLive';
 import Notebook from '@/components/Notebook';
@@ -123,13 +123,27 @@ export default function Home() {
   // the voice the moment he says "go on", without waiting for the server. Dropped whenever the place may have moved.
   const nextReady = useRef<{ early: string; at: { base: string; n: number; part?: number }; sid: string } | null>(null);
   const nextTry = useRef(0);
+  // Dec 21: Big picture first (Settings → Learning style): each line's background and big picture, said by the voice
+  // before it reads the line. Kept once per line on the server; fetched ahead with the next piece, so it's usually ready.
+  const bigAsk = useRef(new Map<string, Promise<string>>());
+  const bigGot = useRef(new Map<string, string>());
+  const bigText = (base: string, n: number): Promise<string> => {
+    const k = `${base}:${n}`;
+    let p = bigAsk.current.get(k);
+    if (!p) {
+      p = fetch(`/api/bigpicture?ref=${encodeURIComponent(k)}&say=1`).then((r) => r.json()).then((d) => { const t = typeof d?.text === 'string' ? d.text : ''; if (t) bigGot.current.set(k, t); else bigAsk.current.delete(k); return t; })
+        .catch(() => { bigAsk.current.delete(k); return ''; });
+      bigAsk.current.set(k, p);
+    }
+    return p;
+  };
   const prefetchNext = () => {
     const sid = sessionIdRef.current;
     nextReady.current = null;
-    if (!sid || settingsRef.current.liveEngine === 'gemini' || settingsRef.current.bigFirst) return; // Big picture first: the brain brings each piece
+    if (!sid || settingsRef.current.liveEngine === 'gemini') return;
     const t = ++nextTry.current;
     fetch('/api/live/next', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid }) })
-      .then((r) => r.json()).then((d) => { if (t === nextTry.current && d?.next?.early) nextReady.current = { ...d.next, sid }; }).catch(() => {});
+      .then((r) => r.json()).then((d) => { if (t === nextTry.current && d?.next?.early) { nextReady.current = { ...d.next, sid }; if (settingsRef.current.bigFirst && d.next.at?.base) void bigText(d.next.at.base, d.next.at.n); } }).catch(() => {});
   };
   // "Go on" in any words ("yeah, go ahead", "go further", "next"…): a second one while the first is still coming is
   // the same request (he often says it twice while the voice says "one moment"), not a second step forward.
@@ -166,7 +180,7 @@ export default function Home() {
   const liveErrTimer = useRef(0);
   const showLiveErr = (m: string) => { setLiveErr(m); window.clearTimeout(liveErrTimer.current); liveErrTimer.current = window.setTimeout(() => setLiveErr(''), 12_000); };
   const liveOpts: Parameters<typeof useLive>[0] = {
-    bigFirst: () => !!settingsRef.current.bigFirst,
+    bigPicture: (ref, n) => (settingsRef.current.bigFirst && !/ on /i.test(ref) ? bigText(ref.replace(/:\d+(-\d+)?$/, ''), n) : null),
     onRequest: (text, id) => {
       const dismiss = 'dismiss' in live ? live.dismiss : null; // GPT-Live (Gemini has no such step)
       if (dismiss && isGoOn(text) && ((liveDelegation.current && isGoOn(liveAsked.current)) || liveQueue.current.some((q) => isGoOn(q.text)))) { dismiss(id); return; }
@@ -265,10 +279,13 @@ export default function Home() {
     if (ready && ready.sid === sessionIdRef.current && isGoOn(next.text) && 'readNow' in live && live.active) {
       const body = ready.early.match(/\[\[say\]\]([\s\S]*?)\[\[\/say\]\]/i)?.[1] ?? '';
       if (body) {
-        logLine('BRAIN', `next piece handed at once (ready in advance): ${body.slice(0, 300)}`);
-        live.readNow(next.id, body);
-        earlyHanded.current = next.id;
-        send(next.text, { live: true, handed: { early: ready.early, at: ready.at } });
+        const go = (before: string) => {
+          logLine('BRAIN', `next piece handed at once (ready in advance)${before ? ', its big picture first' : ''}: ${body.slice(0, 300)}`);
+          live.readNow(next.id, body, before || undefined);
+          earlyHanded.current = next.id;
+          send(next.text, { live: true, handed: { early: ready.early, at: ready.at } });
+        };
+        if (settingsRef.current.bigFirst) void bigText(ready.at.base, ready.at.n).then(go); else go('');
         return;
       }
     }
@@ -285,7 +302,21 @@ export default function Home() {
         if (Date.now() - talkTapAt.current < 1200 && live.state === 'connecting') { logLine('──', 'a second tap while connecting: ignored'); return; }
         logLine('──', 'Talk tapped: ending the call');
         live.stop();
-      } else { talkTapAt.current = Date.now(); voice.shutdown(); live.start(); }
+      } else {
+        talkTapAt.current = Date.now(); voice.shutdown();
+        // Dec 21: start exactly where he is on the page: the line he's looking at (the Sefer answers), saved as where
+        // we are (so "go on" goes on from there) and sent with the call's setup.
+        const here = { ref: '', n: 0 } as { ref: string; n: number; source?: SourceData };
+        window.dispatchEvent(new CustomEvent('chavrusa-where', { detail: here }));
+        if (here.ref && here.n > 0) {
+          setStartHere(`${here.ref}:${here.n}`);
+          if (settingsRef.current.bigFirst && !/ on /i.test(here.ref)) void bigText(here.ref, here.n); // ready by the time the call opens
+          const sid = sessionIdRef.current, source = sources.find((x) => x.ref === here.ref) ?? here.source;
+          if (sid) fetch('/api/place', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid, ref: here.ref, n: here.n, ...(source ? { source } : {}) }) }).catch(() => {});
+          logLine('──', `Talk: starting where he is on the page, ${here.ref} line ${here.n}`);
+        }
+        live.start();
+      }
     } else {
       if (live.active) live.stop();
       setConvoMode(!convo);
@@ -971,7 +1002,8 @@ export default function Home() {
         if (liveDelegation.current && 'readNow' in live) {
           const body = String(e.text).match(/\[\[say\]\]([\s\S]*?)\[\[\/say\]\]/i)?.[1] ?? '';
           const lead = String(e.text).split('[[say]]')[0].trim();
-          if (body) { logLine('BRAIN', `next piece handed at once: ${body.slice(0, 300)}`); live.readNow(liveDelegation.current, `${lead ? `${lead} ` : ''}${body}`); earlyHanded.current = liveDelegation.current; }
+          const bpAt = e.at && typeof e.at.base === 'string' && settingsRef.current.bigFirst ? bigGot.current.get(`${e.at.base}:${e.at.n}`) ?? '' : '';
+          if (body) { logLine('BRAIN', `next piece handed at once: ${body.slice(0, 300)}`); live.readNow(liveDelegation.current, `${lead ? `${lead} ` : ''}${body}`, bpAt || undefined); earlyHanded.current = liveDelegation.current; }
         }
         break;
       }

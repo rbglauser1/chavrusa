@@ -1,7 +1,7 @@
 'use client';
 import { clearVoicePeer, sayText, setVoicePeer } from '@/lib/voiceLevel';
 import { fixSpokenName } from '@/lib/nameFix';
-import { takeVoiceGuide } from '@/lib/voiceGuide';
+import { takeStartHere, takeVoiceGuide } from '@/lib/voiceGuide';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { heReadNote, voiceHe, type HeRead } from '@/lib/hebrew';
 import { splitPieces } from '@/lib/pieces';
@@ -117,7 +117,7 @@ export function useLive(opts: {
   onTurn?: (learner: string, said: string) => void; // the voice finished a turn (anything it said): for coach notes
   checkOn?: () => boolean; // catch skipped words: compare what the voice said with the text it was given
   checkHeOn?: () => boolean; // catch skipped Hebrew: look for each Hebrew phrase in what the voice said (English letters)
-  bigFirst?: () => boolean; // Dec 21: Big picture first: a tapped line goes to the brain (background first), not straight to the voice
+  bigPicture?: (ref: string, n: number) => Promise<string> | null; // Dec 21: Big picture first: the background said before a line is read (null: off)
   autoGo?: () => number;   // keep going by itself: seconds of quiet after a piece before going on (0 = wait for the learner)
   onAside?: (learner: string, voice: string) => void; // an exchange the voice handled by itself (not sent to the brain)              // the current learning session (so the voice knows the style, place and requests)                  // while paused, reconnect when the learner starts talking
 }) {
@@ -451,23 +451,24 @@ export function useLive(opts: {
   }, [send]);
   // The learner pointed to a line mid-call: go there now (the line's words are given, so nothing is said from memory).
   // enB: the line's English with Sefaria's bold marked (to line the phrases up by); literal: only its bold words are read.
-  const pointTo = useCallback((ref: string, n: number, he: string, en: string, enB?: string, literal?: boolean) => {
+  const pointTry = useRef(0);
+  const pointTo = useCallback((ref: string, n: number, he: string, en: string, enB?: string, literal?: boolean, before?: string) => {
     bump();
+    // Dec 21: Big picture first: the line's background and big picture (kept once per line) is fetched, then handed
+    // with the line, to be said before it is read. The place stays exactly the line he tapped.
+    const bp = before === undefined ? optsRef.current.bigPicture?.(ref, n) ?? null : null;
+    if (bp) {
+      const t = ++pointTry.current;
+      logLine('──', `big picture first: getting the background of ${ref} line ${n}`);
+      setS('thinking');
+      void bp.catch(() => '').then((b) => { if (t === pointTry.current && pc.current) pointToRef.current?.(ref, n, he, en, enB, literal, b || ''); });
+      return;
+    }
     // The tap overrides everything: stop a read-through, and drop any answer still on its way (closing it for the voice).
     const r = reading.current; reading.current = null; r?.(false);
     pending.current.forEach((id) => { if (!isAppId(id)) send({ type: 'session.commentary.append', delegation_id: id, content: '(Skip this: the learner just moved to a different place.)' }); });
     pending.current.clear(); partial.current.clear(); exactTold.current.clear();
     userBuf.current = ''; voiceBuf.current = ''; setHeard('');
-    // Dec 21: Big picture first: the line isn't handed to the voice to read at once; the brain gives its background and
-    // big picture first, then reads it.
-    if (optsRef.current.bigFirst?.()) {
-      const id = `app_${Date.now()}`;
-      logLine('──', `tapped ${ref} line ${n}: big picture first, asking the brain`);
-      pending.current.add(id);
-      setS('thinking');
-      optsRef.current.onRequest(`Learn ${ref} line ${n} with me: first its background and the big picture, then read it.`, id);
-      return;
-    }
     setS('speaking');
     const first = he ? splitPieces(he, en)[0] : null; // a long line: its first piece ("next" goes on)
     // Phrase by phrase (each Hebrew phrase, then its English), as the brain's readings are: given as one block (all
@@ -484,7 +485,7 @@ export function useLive(opts: {
     const gist = READS === 'gist' && first?.en ? first.en.slice(0, 900) : '';
     answering.current = true;
     handed.current = { text: exact, at: Date.now() };
-    for (const c of chunks(g(`STOP what you are saying right now. The learner tapped ${ref}, line ${n} in the Sefer: that is where we are now, and it overrides wherever you were. ${gist ? `He reads it himself. In English it says: "${gist}". In a sentence or two, give the gist of it in your own words (do not read it), then stop and wait for the learner.` : exact ? `Read it now, the way a chavrusa reads inside: ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'} and your lively voice, at the speed and with the pauses set in your instructions, with feeling, ${READS === 'english' ? 'the English only (he reads the lashon kodesh himself)' : 'phrase by phrase, the lashon kodesh and then its English'}, leaving nothing out: ${exact}. Then stop and wait for the learner.` : 'Say in a few words that we are there now, and wait for the learner.'} Do not go back to what you were saying before, and do not go past this line by yourself.`))) send({ type: 'session.instructions.append', delegation_id: null, content: c });
+    for (const c of chunks(g(`STOP what you are saying right now. The learner tapped ${ref}, line ${n} in the Sefer: that is where we are now, and it overrides wherever you were. ${before && !gist ? `FIRST, before reading anything, tell him the background and the big picture of this line, warmly, in your own natural voice (this is your explanation, not the text), saying this: "${before}". THEN ` : ''}${gist ? `He reads it himself. In English it says: "${gist}". In a sentence or two, give the gist of it in your own words (do not read it), then stop and wait for the learner.` : exact ? `Read it now, the way a chavrusa reads inside: ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'} and your lively voice, at the speed and with the pauses set in your instructions, with feeling, ${READS === 'english' ? 'the English only (he reads the lashon kodesh himself)' : 'phrase by phrase, the lashon kodesh and then its English'}, leaving nothing out: ${exact}. Then stop and wait for the learner.` : 'Say in a few words that we are there now, and wait for the learner.'} Do not go back to what you were saying before, and do not go past this line by yourself.`))) send({ type: 'session.instructions.append', delegation_id: null, content: c });
     if (exact) { toCheck(`⟪${exact}⟫`); for (const c of textChunks(exact)) send({ type: 'session.commentary.append', delegation_id: null, content: g(c) }); }
   }, [send]);
   pointToRef.current = pointTo;
@@ -546,7 +547,7 @@ export function useLive(opts: {
   // brain writes the explanation; that is held until the voice has read the piece to its end (explainAfter), so
   // nothing new arrives in the middle of a reading (that made it stop, pivot, or jump to the next line).
   const early = useRef<{ id: string; text: string; at: number; from: number } | null>(null);
-  const readNow = useCallback((delegationId: string, body: string) => {
+  const readNow = useCallback((delegationId: string, body: string, before?: string) => {
     if (!pending.current.has(delegationId)) return;
     const ex = forSpeech(body.replace(/\s*\|\s*/g, ' … '));
     if (!ex) return;
@@ -559,7 +560,7 @@ export function useLive(opts: {
     toCheck(`⟪${ex}⟫`);
     early.current = { id: delegationId, text: ex, at: Date.now(), from: voiceAll.current.length };
     logLine('AUTO', 'reading the next piece at once; the explanation follows when it has been read');
-    send({ type: 'session.instructions.append', delegation_id: delegationId, content: `For this result: the text between ⟪ and ⟫ is the next piece of the text itself. Read it now, the way a chavrusa reads inside, ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'}: every phrase in order to the end, each lashon kodesh phrase and then its English. Then stop: what comes after the reading follows in a moment.` });
+    send({ type: 'session.instructions.append', delegation_id: delegationId, content: `For this result: the text between ⟪ and ⟫ is the next piece of the text itself. ${before ? `FIRST, before reading anything, tell him the background and the big picture of this line, warmly, in your own natural voice (this is your explanation, not the text), saying this: "${before}". THEN ` : ''}Read it now, the way a chavrusa reads inside, ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'}: every phrase in order to the end, each lashon kodesh phrase and then its English. Then stop: what comes after the reading follows in a moment.` });
     for (const c of textChunks(ex)) send({ type: 'session.commentary.append', delegation_id: delegationId, content: g(c) });
   }, [send]);
   const explainAfter = useCallback((delegationId: string, text: string) => {
@@ -951,7 +952,7 @@ export function useLive(opts: {
       const q = new URLSearchParams();
       if (sid) q.set('session', sid);
       if (resuming) q.set('resume', '1');
-      else takeVoiceGuide(q); // Learn with me by voice (lib/voiceGuide)
+      else { takeVoiceGuide(q); takeStartHere(q); } // Learn with me by voice; where he is on the page (lib/voiceGuide)
       if (retry === 'silent') q.set('plain', '1');
       const res = await fetch(`/api/live/session${q.toString() ? `?${q}` : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/sdp' }, body: offer.sdp ?? '' });
       const data = await res.json().catch(() => ({}));

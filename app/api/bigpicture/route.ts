@@ -73,6 +73,14 @@ async function makeRead(base: string, n: number): Promise<{ text: string }> {
 export async function GET(req: NextRequest) {
   const m = String(req.nextUrl.searchParams.get('ref') ?? '').match(/^(.+):(\d+)$/);
   if (!m || / on /i.test(m[1]) || /^Mine /.test(m[1])) return NextResponse.json({ error: 'Nothing to say here.' }, { status: 400 });
+  // Dec 21: ?say=1: the spoken big picture as text (the same one the 🔊 button records), for the live voice to say
+  // before it reads the line (Settings → Learning style → Big picture first).
+  if (req.nextUrl.searchParams.get('say') === '1') {
+    try {
+      const nusach = (await getSettings()).nusach === 'sephardi' ? 'sephardi' : 'ashkenaz';
+      return NextResponse.json(await keep(`bigpicture-v1-${nusach}`, `${m[1]}:${m[2]}`, () => makeText(m[1], Number(m[2]), nusach), (x) => !x.text));
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   try { return NextResponse.json(await keep('bigpicture-read-v1', `${m[1]}:${m[2]}`, () => makeRead(m[1], Number(m[2])), (x) => !x.text)); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }

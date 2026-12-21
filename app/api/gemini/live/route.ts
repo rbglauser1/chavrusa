@@ -1,3 +1,5 @@
+import { approvedList } from '@/lib/db';
+import { getText } from '@/lib/sefaria';
 import { NextRequest, NextResponse } from 'next/server';
 import { outOfCredit } from '@/lib/credits';
 import { GEMINI_LIVE, GEMINI_VOICES, styleById, styleCard, forNusach } from '@/lib/config';
@@ -74,16 +76,23 @@ export async function POST(req: NextRequest) {
       // though we had learned well into the amud). Only a real tap, or a different place, moves where we start.
       const herePlace = currentPlace(history, sources);
       const realTap = (x: { data?: { tappedAt?: number } | null; ref: string }) => !!x.data?.tappedAt || !herePlace || herePlace.base !== x.ref;
-      const tapped = [...sources].reverse().find((x) => x.data?.focus);
-      if (tapped && realTap(tapped) && (!lastAt || tapped.created_at > lastAt)) {
-        const n = tapped.data.focus as number;
-        const he = tapped.data.he[n - 1] ?? '';
-        const en = englishFor(tapped.data.en[n - 1] ?? tapped.data.altEn?.[n - 1] ?? '', tapped.data.enB?.[n - 1], s.translate, false, he);
+      const tapped0 = [...sources].reverse().find((x) => x.data?.focus);
+      // Dec 21: the call starts exactly where he is on the page (the line he's looking at, sent with Talk: ?here=ref:n),
+      // ahead of an older tap or where the last call left off.
+      const hereM = String(req.nextUrl.searchParams.get('here') ?? '').match(/^(.+):(\d+)$/);
+      let hereData: { he: string[]; en: string[]; enB?: string[]; altEn?: string[] } | null = hereM ? ([...sources].reverse().find((x) => x.ref === hereM[1])?.data ?? null) : null;
+      if (hereM && !hereData) { const t = await getText(hereM[1], await approvedList()).catch(() => null); if (t && t.verdict.allowed && t.he.length) hereData = t; }
+      const tapped = hereM && hereData && hereData.he[Number(hereM[2]) - 1] ? { ref: hereM[1], data: { ...hereData, focus: Number(hereM[2]) } } : null;
+      if (tapped || (tapped0 && realTap(tapped0) && (!lastAt || tapped0.created_at > lastAt))) {
+        const tp = tapped ?? tapped0!;
+        const n = tp.data.focus as number;
+        const he = tp.data.he[n - 1] ?? '';
+        const en = englishFor(tp.data.en[n - 1] ?? tp.data.altEn?.[n - 1] ?? '', tp.data.enB?.[n - 1], s.translate, false, he);
         // Phrase by phrase, the lashon kodesh spelled out first (log of Nov 6, 12:29 AM: given the whole line and then
         // a long English, Gemini read only the English, and Sefaria's full English though "just the literal" was chosen).
         // Sephardi: the Hebrew letters themselves (Gemini reads them with Israeli Sephardi pronunciation); Ashkenaz: spelled out the yeshivish way.
         const phrases = voicePhrases(he).map((x) => (s.nusach === 'sephardi' ? namesForSpeech(x) : mildCholam(yeshivishTranslit(namesForSpeech(x), false), yeshivishTranslit(namesForSpeech(x), true))));
-        pointed = `The learner has chosen where to learn: ${tapped.ref}, line ${n}. Start right there. Read it inside, the way a chavrusa does: FIRST the lashon kodesh, every word, out loud, exactly as spelled here, phrase by phrase: ⟪${phrases.join(' … ')}⟫ THEN its English: "${clip(en, 600)}". Never skip the lashon kodesh and never give only the English. Then stop, and wait for him. Do not go past this line by yourself.`;
+        pointed = `The learner has chosen where to learn: ${tp.ref}, line ${n}. Start right there. Read it inside, the way a chavrusa does: FIRST the lashon kodesh, every word, out loud, exactly as spelled here, phrase by phrase: ⟪${phrases.join(' … ')}⟫ THEN its English: "${clip(en, 600)}". Never skip the lashon kodesh and never give only the English. Then stop, and wait for him. Do not go past this line by yourself.`;
       }
     } catch { /* the call still works without it */ }
   }

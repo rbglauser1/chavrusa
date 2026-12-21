@@ -1,3 +1,5 @@
+import { approvedList } from '@/lib/db';
+import { getText } from '@/lib/sefaria';
 import { englishFor } from '@/lib/literal';
 import { voiceGuide } from '@/lib/voiceGuide';
 import { NextRequest, NextResponse } from 'next/server';
@@ -94,20 +96,27 @@ export async function POST(req: NextRequest) {
       // though we had learned well into the amud). Only a real tap, or a different place, moves where we start.
       const herePlace = currentPlace(history, sources);
       const realTap = (x: { data?: { tappedAt?: number } | null; ref: string }) => !!x.data?.tappedAt || !herePlace || herePlace.base !== x.ref;
-      const tapped = [...sources].reverse().find((x) => x.data?.focus);
-      if (tapped && realTap(tapped) && !plainOpen && (!lastAt || tapped.created_at > lastAt)) {
-        const n = tapped.data.focus as number;
-        const he = tapped.data.he[n - 1] ?? '';
+      const tapped0 = [...sources].reverse().find((x) => x.data?.focus);
+      // Dec 21: the call starts exactly where he is on the page (the line he's looking at, sent with Talk: ?here=ref:n),
+      // ahead of an older tap or where the last call left off.
+      const hereM = String(req.nextUrl.searchParams.get('here') ?? '').match(/^(.+):(\d+)$/);
+      let hereData: { he: string[]; en: string[]; enB?: string[]; altEn?: string[] } | null = hereM ? ([...sources].reverse().find((x) => x.ref === hereM[1])?.data ?? null) : null;
+      if (hereM && !hereData) { const t = await getText(hereM[1], await approvedList()).catch(() => null); if (t && t.verdict.allowed && t.he.length) hereData = t; }
+      const tapped = hereM && hereData && hereData.he[Number(hereM[2]) - 1] && !plainOpen ? { ref: hereM[1], data: { ...hereData, focus: Number(hereM[2]) } } : null;
+      if (tapped || (tapped0 && realTap(tapped0) && !plainOpen && (!lastAt || tapped0.created_at > lastAt))) {
+        const tp = tapped ?? tapped0!;
+        const n = tp.data.focus as number;
+        const he = tp.data.he[n - 1] ?? '';
         // The English as the learner chose it (Settings → Voice: the literal words, when Sefaria marks them).
-        const en = englishFor(tapped.data.en[n - 1] ?? tapped.data.altEn?.[n - 1] ?? '', tapped.data.enB?.[n - 1], s.translate, false, he);
+        const en = englishFor(tp.data.en[n - 1] ?? tp.data.altEn?.[n - 1] ?? '', tp.data.enB?.[n - 1], s.translate, false, he);
         const reads = s.voiceReads ?? 'all';
-        point = { ref: tapped.ref, n, he, en, enB: tapped.data.enB?.[n - 1], literal: !!s.translate && s.translate !== 'full' };
+        point = { ref: tp.ref, n, he, en, enB: tp.data.enB?.[n - 1], literal: !!s.translate && s.translate !== 'full' };
         const enLine = en ? clip(namesForSpeechEn(en), 600) : '';
         pointed = reads === 'gist'
-          ? `The learner has chosen where to learn: ${tapped.ref}, line ${n}. He reads it himself. In English it says: "${enLine}". In a sentence or two, give the gist of this line in your own words (do not read it), then stop and wait. Do not go past this line by yourself.`
+          ? `The learner has chosen where to learn: ${tp.ref}, line ${n}. He reads it himself. In English it says: "${enLine}". In a sentence or two, give the gist of this line in your own words (do not read it), then stop and wait. Do not go past this line by yourself.`
           : reads === 'english'
-            ? `The learner has chosen where to learn: ${tapped.ref}, line ${n}. He reads the lashon kodesh himself. Read its English now, as the text: "${enLine}". Then stop and wait. Do not go past this line by yourself.`
-            : `The learner has chosen where to learn: ${tapped.ref}, line ${n}. Start right there. The line reads: ${voiceHe(he, s.heRead)}${en ? ` — in English: "${enLine}"` : ''}. Say it phrase by phrase (lashon kodesh, then English), every phrase to the end of the line, then stop and wait. Do not go past this line by yourself.`;
+            ? `The learner has chosen where to learn: ${tp.ref}, line ${n}. He reads the lashon kodesh himself. Read its English now, as the text: "${enLine}". Then stop and wait. Do not go past this line by yourself.`
+            : `The learner has chosen where to learn: ${tp.ref}, line ${n}. Start right there. The line reads: ${voiceHe(he, s.heRead)}${en ? ` — in English: "${enLine}"` : ''}. Say it phrase by phrase (lashon kodesh, then English), every phrase to the end of the line, then stop and wait. Do not go past this line by yourself.`;
       }
     } catch { /* the call still works without it */ }
   }

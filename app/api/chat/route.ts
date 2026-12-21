@@ -157,10 +157,7 @@ export async function POST(req: NextRequest) {
           const p = splitRef(ref);
           return p.n <= 1 && (part ?? 1) <= 1 ? p.base : null;
         };
-        // Dec 21: Big picture first: a line or a place the app would read by itself (free) goes to the brain instead, so
-        // its background and big picture come before the reading.
-        const bigSkip = spoken && !!settings.bigFirst && !!(routed?.line || routed?.source);
-        if (routed?.reply && routed.then !== 'ai' && !bigSkip) {
+        if (routed?.reply && routed.then !== 'ai') {
           const introBase = wantsIntro ? introBaseAt(routed.line?.ref ?? routed.source?.ref, routed.line?.part) : null;
           const introText = introBase && !introSaid(introBase) ? await introSoon(introBase) : '';
           if (introText) routed.reply = `${introText}\n\n${routed.reply}`;
@@ -331,7 +328,7 @@ export async function POST(req: NextRequest) {
               if (b2 && sec2?.he.length) { nb = b2; nx = nextPiece({ base: b2, he: sec2.he, en: sec2.en }, { n: 0 }) ?? null; }
             }
             const sx = nb === place.base ? sec : await section(nb, sources, approved);
-            if (nx && settings.voiceReads !== 'gist' && settings.liveEngine !== 'gemini' && !lamdan && !introFor && !settings.bigFirst) { // Big picture first: the brain brings it, background first
+            if (nx && settings.voiceReads !== 'gist' && settings.liveEngine !== 'gemini' && !lamdan && !introFor) {
               // The English as he chose it; phrase by phrase when the line can be cut into phrases.
               const enB = sx?.enB?.[nx.n - 1];
               // The lashon kodesh phrase by phrase, then the English of the whole piece. (Pairing each phrase with its
@@ -341,7 +338,7 @@ export async function POST(req: NextRequest) {
               const enLine = nx.en ? namesForSpeechEn(englishFor(nx.en, enB, settings.translate, !!nx.part, nx.he)) : '';
               const body = `${hePh.map((x) => voiceHe(x, settings.heRead)).join(' | ')}${enLine ? ` | ${enLine}` : ''}`;
               early = `${nb !== place.base ? `${nb}. ` : ''}[[say]]${body}[[/say]]`;
-              send({ type: 'early', text: early });
+              send({ type: 'early', text: early, at: { base: nb, n: nx.n } });
               readNext = `\n\n[ALREADY BEING READ: the learner said to go on, and the app has already handed the voice the next piece, ${nb} line ${nx.n}${nx.part ? ` part ${nx.part}` : ''}, which it is reading aloud right now:\n${stripNikud(nx.he)}${nx.en ? `\n    ${nx.en}` : ''}\nDo not read it again and write no [[say]] block. Write only what comes after the reading in your style (the explanation, and a question if your style asks one), starting right in, as if continuing straight after the reading.]`;
               nextAt = { base: nb, n: nx.n, ...(nx.part ? { part: nx.part } : {}) };
             } else if (nx) {

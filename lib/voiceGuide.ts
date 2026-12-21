@@ -9,6 +9,10 @@ import { setSitting } from './focus';
 type Pending = { mode: 'ask' | 'learn' | 'sit' | 'pickup'; at: string; what?: string; text?: string };
 let pending: Pending | null = null;
 export function setVoiceGuide(g: Pending | null) { pending = g; }
+// Dec 21: Talk starts the call exactly where he is on the page (?here=ref:n); used once, by the next call's setup.
+let here: string | null = null;
+export function setStartHere(at: string | null) { here = at; }
+export function takeStartHere(q: URLSearchParams) { if (here && !q.has('guide')) q.set('here', here); here = null; }
 /** Added to the call's setup address; used once (a later call is an ordinary one). */
 export function takeVoiceGuide(q: URLSearchParams) {
   if (!pending) { setSitting(false); return; }

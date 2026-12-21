@@ -1306,6 +1306,26 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     x.run(); window.setTimeout(() => { fromStar.current = false; }, 500);
   } });
   // Dec 20: started from Aa: from the first line on the screen.
+  // Dec 21: Talk asks where he is on the page, to start the call exactly there: the line he tapped if it's on the
+  // screen, else the first line at the top of the screen (in this amud, or the one above or below it).
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent).detail as { ref?: string; n?: number; source?: SourceData };
+      const box = sc();
+      if (!src || isComm || !box || !bodyRef.current) return;
+      const vis = (el: Element | null | undefined) => { const r = el?.getBoundingClientRect(); return !!r && r.height > 0 && r.bottom > viewTop(box) + 8 && r.top < window.innerHeight - 120; };
+      if (src.focus && vis(bodyRef.current.querySelector(`.sefer-flow [data-line="${src.focus}"]`))) { d.ref = src.ref; d.n = src.focus; d.source = src; return; }
+      const top = viewTop(box) + 8;
+      const el = (Array.from(bodyRef.current.querySelectorAll<HTMLElement>('.sefer-flow [data-line]')) as HTMLElement[]).find((x) => x.getBoundingClientRect().bottom > top);
+      const m = (el?.dataset.line ?? '').match(/^([pn]?)(\d+)$/);
+      if (!m) return;
+      const s2 = m[1] === 'p' ? prevSrc : m[1] === 'n' ? nextSrc : src;
+      if (!s2) return;
+      d.ref = s2.ref; d.n = Number(m[2]); d.source = s2;
+    };
+    window.addEventListener('chavrusa-where', on);
+    return () => window.removeEventListener('chavrusa-where', on);
+  });
   const topLineNow = () => { const box = sc(); if (!box) return 0; const top = viewTop(box) + 8; const el = (Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]).find((e) => /^\d+$/.test(e.dataset.line ?? '') && e.getBoundingClientRect().bottom > top); return el ? Number(el.dataset.line) - 1 : 0; };
   useEffect(() => {
     const a = () => { if (!src || isComm) return; setFlashMode('line'); setFlashAt(topLineNow() + 1); };
