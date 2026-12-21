@@ -144,11 +144,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const windowOn = settings.focusMode === 'window' && !!sources[selected] && !showLib;
   useEffect(() => {
     if (!windowOn) return;
-    const dark = settings.windowDark ?? 5, night = settings.theme === 'midnight';
-    const a = Math.min(0.92, (0.16 + dark * 0.072) * (night ? 1.35 : 1));
-    tintStatus(shaded(night ? [0, 0, 0] : [20, 20, 18], a));
+    const dark = settings.windowDark ?? 5;
+    const a = Math.min(0.92, 0.16 + dark * 0.072);
+    tintStatus(shaded([20, 20, 18], a));
     return () => tintStatus(null);
-  }, [windowOn, settings.windowDark, settings.theme, settings.paper]);
+  }, [windowOn, settings.windowDark, settings.paper]);
   // Open the Library only when the page asks anew; not again whenever the Sefer comes back on screen (review, Nov 11:
   // it reopened over the text after Settings and on resume).
   useEffect(() => {
@@ -182,7 +182,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // as a tap on a line of this amud (before, it took a second tap).
   const pickAfter = useRef<{ ref: string; i: number } | null>(null);
   useEffect(() => {
-    setOpen(new Set()); setComm({}); setXOpen(new Set()); setCOpen(new Set()); setHOpen(new Set()); setEOpen(new Set()); setHeartOpen(new Set()); setWordOn(null); setSOpen(new Set()); setIOpen(new Set()); setBOpen(null); setTopOpen(null);
+    setOpen(new Set()); setComm({}); setXOpen(new Set()); setCOpen(new Set()); setHeartOpen(new Set()); setWordOn(null); setIOpen(new Set()); setBOpen(null); setTopOpen(null);
     const want = pickAfter.current;
     // Nov 26: coming back from Settings (or a redraw): the line he had tapped, and the lines he had opened, stay so.
     let back: { p?: number | null; o?: number[] } | null = null;
@@ -314,14 +314,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // what Sefaria links to each line of this amud / perek (fetched once per amud / perek; free).
   const [xOpen, setXOpen] = useState<Set<number>>(new Set());
   const [cOpen, setCOpen] = useState<Set<number>>(new Set()); // the line chats open
-  const [eOpen, setEOpen] = useState<Set<number>>(new Set()); // "Where else in Shas" open on these lines
   const [heartOpen, setHeartOpen] = useState<Set<number>>(new Set()); // "Learn by heart" open on these lines
   const flowEl = useCallback(() => bodyRef.current?.querySelector('.sefer-flow') as HTMLElement | null, []);
-  const [hOpen, setHOpen] = useState<Set<number>>(new Set()); // "From the sugya to the halacha" open on these lines
   const [listenOpen, setListenOpen] = useState(false); // "Listen to the daf" at the top of the Sefer
   const closeWord = useCallback(() => setWordOn(null), []);
   const [wordOn, setWordOn] = useState<{ i: number; w: string; raw: string; at: DOMRect } | null>(null); // a word tapped for its meaning
-  const [sOpen, setSOpen] = useState<Set<number>>(new Set());
   const [iOpen, setIOpen] = useState<Set<number>>(new Set());
   // "Where it goes" (Nov 16): Sources, Elsewhere, Halacha and the map for a line, in one box with tabs.
   const [wOpen, setWOpen] = useState<number | null>(null);
@@ -728,7 +725,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         // open under the lines (Explain, the line's chat, Sources, Ideas…), so reopening the app comes back right here.
         if (s2 === src && n) {
           const arr = (x: Set<number>) => Array.from(x);
-          try { localStorage.setItem('chavrusa-spot', JSON.stringify({ ref: src.ref, line: n, off: Math.round(top - el.getBoundingClientRect().top), x: arr(xOpen), c: arr(cOpen), s: arr(sOpen), i: arr(iOpen), e: arr(eOpen), h: arr(hOpen), b: bOpen, at: Date.now() })); } catch { /* */ }
+          try { localStorage.setItem('chavrusa-spot', JSON.stringify({ ref: src.ref, line: n, off: Math.round(top - el.getBoundingClientRect().top), x: arr(xOpen), c: arr(cOpen), i: arr(iOpen), b: bOpen, at: Date.now() })); } catch { /* */ }
         }
       }, 800);
     }
@@ -766,10 +763,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const set = (a?: number[]) => new Set((a ?? []).filter((k) => k >= 0 && k < src.he.length));
     if (s0.x?.length) setXOpen(set(s0.x));
     if (s0.c?.length) setCOpen(set(s0.c));
-    if (s0.s?.length) setSOpen(set(s0.s));
     if (s0.i?.length) setIOpen(set(s0.i));
-    if (s0.e?.length) setEOpen(set(s0.e));
-    if (s0.h?.length) setHOpen(set(s0.h));
     if (s0.b) setBOpen(s0.b);
     const put = () => {
       const box = sc(), el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${s0.line}"]`);
@@ -933,33 +927,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // The amud buttons, also at the top of the amud before and after this one (Nov 11: scrolled up into 6a, there were
   // none). On another amud, a tap first makes it the one in front, then opens (the source sheet opens at once).
   const [sheetFor, setSheetFor] = useState<SourceData | null>(null); // the source sheet, shown inside the app
-  const pendingAmud = useRef<{ ref: string; what: 'map' | 'review' | 'listen' } | null>(null);
-  useEffect(() => {
-    const p = pendingAmud.current;
-    if (!p || src?.ref !== p.ref) return;
-    pendingAmud.current = null;
-    window.setTimeout(() => { if (p.what === 'map') setMapOpen(true); else if (p.what === 'review') setReviewOpen(true); else setListenOpen(true); }, 300);
-  }, [src?.ref]);
-  const hubOn = settings.aiHub !== false;
-  const amudRow = (s2: SourceData, main: boolean) => {
-    if (hubOn) return null; // the ✦ has them (AiHub)
-    const show = (settings.sugyaMap || settings.review || settings.listenDaf !== false || settings.sourceSheet !== false || (main && amudButtons.length > 0)) && !/:\d+(-\d+)?$/.test(s2.ref) && !/^Mine /.test(s2.ref);
-    if (!show) return null;
-    const open = (what: 'map' | 'review' | 'listen') => {
-      if (main) { if (what === 'map') setMapOpen(true); else if (what === 'review') setReviewOpen(true); else setListenOpen((o) => !o); return; }
-      pendingAmud.current = { ref: s2.ref, what };
-      void onOpenExact?.(s2.ref);
-    };
-    return (
-      <div className="smap-btns">
-        {settings.sugyaMap && <button className="smap-btn" onClick={() => open('map')}>🗺 {kind === 'tanakh' || kind === 'mishnah' ? 'Perek map' : 'Sugya map'}</button>}
-        {settings.review && <button className="smap-btn" onClick={() => open('review')}>✓ Review questions</button>}
-        {settings.sourceSheet !== false && kind !== 'none' && <button className="smap-btn" onClick={() => setSheetFor(s2)}>📄 Source sheet</button>}
-        {settings.listenDaf !== false && kind !== 'none' && <button className={`smap-btn ${main && listenOpen ? 'on' : ''}`} onClick={() => open('listen')}>🎧 Listen</button>}
-        {main && amudButtons.map((b) => <button key={b.id} className={`smap-btn ${topOpen === b.id ? 'on' : ''}`} onClick={() => setTopOpen(topOpen === b.id ? null : b.id)}><span className="ai-star">✦</span> {b.name}</button>)}
-      </div>
-    );
-  };
   const [noteText, setNoteText] = useState('');
   const [noteAudio, setNoteAudio] = useState<string | null>(null); // a voice note recorded in the box (VoiceNote)
   const loadNotes = () => { if (settings.notes !== false && src?.ref) fetch(`/api/notes?ref=${encodeURIComponent(src.ref)}`).then((r) => r.json()).then((d) => setNotes(d.notes ?? [])).catch(() => {}); else setNotes([]); };
@@ -1373,7 +1340,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     return () => { window.removeEventListener('chavrusa-reveal', a); window.removeEventListener('chavrusa-flash', b); };
   });
   const lineActs = (i: number) => () => ({ line: hubMain(i).filter((x) => !/Ask about this line/.test(x.label)).map(starWrap), page: hubMore(i).map(starWrap) });
-  const hub = hubOn && src && !showLib && (aiX || hubAmud.length > 0)
+  const hub = src && !showLib && (aiX || hubAmud.length > 0)
     ? <>
         {/* Nov 27: the floating terracotta ✦ is gone: its choices are in the ✦ at the end of each line (lineActs). */}
         {peekAt != null && <MapPeek refText={src.ref} line={peekAt} onGo={goLine} onFull={() => { setMapOpen(true); toAmud(); }} onClose={() => setPeekAt(null)} />}
@@ -1503,7 +1470,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                 {prevSrc ? (
                   <>
                     <div className="next-head"><span className="he">{prevSrc.heRef}</span> <small>{prevSrc.ref} · before this {sectionWord(src.ref)}</small></div>
-                    {amudRow(prevSrc, false)}
                     {introBox(prevIntro)}
                     {prevSrc.he.map((line, i) => {
                       const en = prevSrc.en[i] || (prevSrc.en.length ? undefined : prevSrc.altEn?.[i]);
@@ -1540,7 +1506,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               <small>{src.ref}{src.translation ? ` · Translation: ${src.translation}` : ''}</small>
             </div>
             <div ref={amudTop} />
-            {src && amudRow(src, true)}
             {sheetFor && <SheetView src={sheetFor} opts={{ withMap: !!settings.sugyaMap, nikud: !!settings.nikud, lines: rel?.ref === sheetFor.ref ? rel.lines : undefined }} onClose={() => setSheetFor(null)} />}
             {settings.marks !== false && src && !isComm && <Marks refText={src.ref} box={flowEl} />}
             {listenOpen && src && <ListenBox refText={src.ref.replace(/:\d+(-\d+)?$/, '')} heRef={src.heRef} onClose={() => setListenOpen(false)} />}
@@ -1659,30 +1624,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                           <MachlokesHint lineRef={partRef(i)} nice={nice} onOpen={(t) => { const x = lineComms(i).find((y) => y.title === t || nice(y.title) === t); if (x) openLinked(i, x); }} />
                         )}
                         {/* Nov 27: Big picture is in the line's ✦ now (one button: read, hear, talk). */}
-                        {aiX && !hubOn && settings.explainLine !== false && (
-                          <button className={`comm-btn ai ${xOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setXOpen, i)}><span className="ai-star">✦</span> Explain</button>
-                        )}
-                        {aiX && !hubOn && settings.lineChat !== false && (
-                          <button className={`comm-btn ai ${cOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setCOpen, i)}><span className="ai-star">✦</span> Back and forth</button>
-                        )}
-                        {lineX && !hubOn && settings.lineSources !== false && rel?.ref === src.ref && sourcesCount(rel.lines[partNum(i)]) > 0 && (
-                          <button className={`comm-btn ${sOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setSOpen, i)}>Sources ({sourcesCount(rel.lines[partNum(i)])})</button>
-                        )}
-                        {lineX && !hubOn && settings.elsewhere !== false && (kind === 'gemara' || kind === 'mishnah') && rel?.ref === src.ref && (rel.lines[partNum(i)]?.parallels.length ?? 0) > 0 && (
-                          <button className={`comm-btn ${eOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setEOpen, i)}>⇄ Elsewhere ({rel.lines[partNum(i)].parallels.length})</button>
-                        )}
-                        {lineX && !hubOn && settings.byHeart !== false && (kind === 'mishnah' || /^Pirkei Avot/.test(src.ref) || (kind === 'tanakh' && settings.byHeart === true)) && (
-                          <button className={`comm-btn ${heartOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setHeartOpen, i)}>🧠 By heart</button>
-                        )}
-                        {lineX && !hubOn && settings.halachaTrail !== false && (kind === 'gemara' || kind === 'mishnah') && rel?.ref === src.ref && (rel.lines[partNum(i)]?.halacha.length ?? 0) > 0 && (
-                          <button className={`comm-btn ${hOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setHOpen, i)}>⚖ Halacha</button>
-                        )}
-                        {lineX && !hubOn && settings.lineSources !== false && rel?.ref === src.ref && hasIdeas(rel.lines[partNum(i)]) && (
-                          <button className={`comm-btn ai ${iOpen.has(i) ? 'on' : ''}`} onClick={() => flipIn(setIOpen, i)}><span className="ai-star">✦</span> Ideas</button>
-                        )}
-                        {aiX && !hubOn && lineButtons.map((b) => (
-                          <button key={b.id} className={`comm-btn ai ${bOpen === `${i}|${b.id}` ? 'on' : ''}`} onClick={() => setBOpen(bOpen === `${i}|${b.id}` ? null : `${i}|${b.id}`)}><span className="ai-star">✦</span> {b.name}</button>
-                        ))}
                         {conns === null && !fallback.length && i === 0 && connState === 'loading' && <span className="muted comm-note">Finding commentaries…</span>}
                         {conns === null && i === 0 && connState === 'failed' && (
                           <button className="comm-btn more" onClick={() => setConnTry((n) => n + 1)}>Couldn't load commentaries · try again</button>
@@ -1709,15 +1650,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   {iOpen.has(i) && rel?.ref === src.ref && rel.lines[partNum(i)] && (
                     <IdeasBox groups={rel.lines[partNum(i)]} lineRef={partRef(i)} onClose={() => flipIn(setIOpen, i)} />
                   )}
-                  {eOpen.has(i) && rel?.ref === src.ref && rel.lines[partNum(i)] && (
-                    <Elsewhere items={rel.lines[partNum(i)].parallels} lineRef={partRef(i)} onClose={() => flipIn(setEOpen, i)}
-                      onOpen={onOpenExact ? (r) => { const m = r.match(/^(.*?):(\d+)(?:-\d+)?$/); void (m ? onOpenExact(m[1], Number(m[2])) : onOpenExact(r)); } : undefined} />
-                  )}
                   {heartOpen.has(i) && <ByHeart he={src.he[i]} nikud={!!settings.nikud} onClose={() => flipIn(setHeartOpen, i)} />}
-                  {hOpen.has(i) && rel?.ref === src.ref && rel.lines[partNum(i)] && (
-                    <HalachaTrail halacha={rel.lines[partNum(i)].halacha} lineLabel={`${partRef(i)}`} onClose={() => flipIn(setHOpen, i)}
-                      onOpen={onOpenExact ? (r) => { const m = r.match(/^(.*?):(\d+)(?:-\d+)?$/); void (m ? onOpenExact(m[1], Number(m[2])) : onOpenExact(r)); } : undefined} />
-                  )}
                   {wOpen === i && (() => {
                     const c = whereCounts(i);
                     const L = rel?.ref === src.ref ? rel.lines[partNum(i)] : undefined;
@@ -1745,10 +1678,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       </div>
                     );
                   })()}
-                  {sOpen.has(i) && rel?.ref === src.ref && rel.lines[partNum(i)] && (
-                    <SourcesBox groups={rel.lines[partNum(i)]} tanakh={rel.tanakh} onClose={() => flipIn(setSOpen, i)}
-                      onOpen={onOpenExact ? (r) => { const m = r.match(/^(.*?):(\d+)(?:-\d+)?$/); void (m ? onOpenExact(m[1], Number(m[2])) : onOpenExact(r)); } : undefined} />
-                  )}
                   {(Object.entries(comm) as [string, Comm][]).filter(([k]) => k.startsWith(`${i}:`)).sort(([a], [b]) => commRank(a) - commRank(b)).map(([k, c]) => {
                     const label = k.slice(k.indexOf(':') + 1);
                     return (
@@ -1834,7 +1763,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                 {nextSrc ? (
                   <>
                     <div className="next-head"><span className="he">{nextSrc.heRef}</span> <small>{nextSrc.ref} · the text continues</small></div>
-                    {amudRow(nextSrc, false)}
                     {introBox(nextIntro)}
                     {nextSrc.he.map((line, i) => {
                       const en = nextSrc.en[i] || (nextSrc.en.length ? undefined : nextSrc.altEn?.[i]);
@@ -1889,7 +1817,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       </div>
       {hub}
       {settings.focusMode === 'window' && src && !showLib && typeof document !== 'undefined' && createPortal(
-        <div className="read-window" aria-hidden="true"><div style={windowHole(settings.windowSize ?? 5, settings.windowDark ?? 5, settings.theme === 'midnight')} /></div>, document.body)}
+        <div className="read-window" aria-hidden="true"><div style={windowHole(settings.windowSize ?? 5, settings.windowDark ?? 5, false)} /></div>, document.body)}
     </aside>
   );
 }

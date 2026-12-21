@@ -1,16 +1,11 @@
 'use client';
 import { baseStatus } from '@/lib/statusTint';
 import { setNameFix } from '@/lib/nameFix';
-import Thinking from '@/components/Thinking';
 import { englishFor } from '@/lib/literal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { logLine } from '@/lib/callLog';
-import { colorOf, styleCard, allStyles, DEFAULT_SETTINGS, FONTS_COMM, FONTS_EN, FONTS_HE, fontStack, fontItalic, fontHeavy, fontWeight, Look, MODELS, Provider, SAVER_IDLE_SEC, Settings, styleById, Tier, TIER_LABELS } from '@/lib/config';
+import { colorOf, styleCard, DEFAULT_SETTINGS, FONTS_COMM, FONTS_EN, FONTS_HE, fontStack, fontItalic, fontHeavy, fontWeight, SAVER_IDLE_SEC, Settings } from '@/lib/config';
 import type { SessionRow, SourceData } from '@/lib/db';
-import { Formatted } from '@/components/Message';
-import { guidedPalette } from '@/lib/guided';
-import { isExperience } from '@/lib/experiences';
-import ExperienceNav from '@/components/ExperienceNav';
 import { LaunchNav } from '@/components/LaunchHome';
 import Review from '@/components/Review';
 import Bechina from '@/components/Bechina';
@@ -25,7 +20,6 @@ import CallScreen from '@/components/CallScreen';
 import UpdateBar from '@/components/UpdateBar';
 import { getOfflineText, putText } from '@/lib/offlineStore';
 import { Disclaimer, Help } from '@/components/Modals';
-import { stripNikud } from '@/lib/hebrew';
 import { splitSentences, useVoice } from '@/components/useVoice';
 import { setStartHere, setVoiceGuide } from '@/lib/voiceGuide';
 import { useLive } from '@/components/useLive';
@@ -51,27 +45,6 @@ type Item =
 
 // What each reply cost and why the AI was (or wasn't) used.
 type Usage = { ai: boolean; model?: string; reason: string; usd?: number; lookups?: number };
-function cents(usd: number): string {
-  const c = usd * 100;
-  return c < 0.1 ? 'under 0.1¢' : c < 1 ? `${c.toFixed(2)}¢` : `${c.toFixed(1)}¢`;
-}
-function UsageLine({ u }: { u: Usage }) {
-  return (
-    <div className={`usage ${u.ai ? 'ai' : 'free'}`}>
-      {u.ai
-        ? <>AI · {u.model} · {cents(u.usd ?? 0)}{u.lookups ? ` · ${u.lookups} lookup${u.lookups > 1 ? 's' : ''}` : ''} · <span className="why">{u.reason}</span></>
-        : <>No AI · free · <span className="why">{u.reason}</span></>}
-    </div>
-  );
-}
-
-const STARTERS = [
-  { title: "Today's Daf Yomi", sub: 'Learn the daf together', he: 'דף', prompt: "Let's learn today's Daf Yomi." },
-  { title: 'Suggest a sugya', sub: 'Your chavrusa picks one and tells you why', he: 'סוגיא', prompt: 'Pick a good sugya for us to learn today, and tell me in one line why.' },
-  { title: 'This week’s parsha', sub: 'Start from a question on the parsha', he: 'פרשה', prompt: "Let's learn something on this week's parsha." },
-  { title: 'I have a topic', sub: 'Type it below', he: 'נושא', prompt: '' },
-];
-
 export default function Home() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [loaded, setLoaded] = useState(false);
@@ -89,9 +62,7 @@ export default function Home() {
   const [inlineComm, setInlineComm] = useState<{ main: string; line: number; title: string; ref: string; he: string[]; en: string[]; key: number } | null>(null);
   const [selected, setSelected] = useState(0);
   const [seferOpen, setSeferOpen] = useState(false);
-  const [pinCollapsed, setPinCollapsed] = useState(true);
   const [seenDisclaimer, setSeenDisclaimer] = useState(false);
-  const [quick, setQuick] = useState<'style' | 'model' | null>(null);
   const [requests, setRequests] = useState<{ id: string; content: string }[]>([]); // learner's requests for this session
   const requestsRef = useRef<{ id: string; content: string }[]>([]);
   requestsRef.current = requests;
@@ -160,7 +131,6 @@ export default function Home() {
   const preStreamed = useRef(false); // something before the [[say]] block was already spoken
   // Read-through (say over the pesukim / shnayim mikra): where we are, while it's running.
   const readingRef = useRef<{ mode: string; base: string; next: number; id: number } | null>(null);
-  const [readingOn, setReadingOn] = useState(false);
   // Open the Sefer straight into the Library (from the top bar or the start screen).
   const [libReq, setLibReq] = useState(0);
   const [textTick, setTextTick] = useState(0); // Quiet chat: go to its Text tab
@@ -357,10 +327,6 @@ export default function Home() {
     void fetch('/api/daysummary', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: here?.ref ?? '', n: here?.focus ?? 1, transcript: said }) })
       .then((r) => r.json()).then((d) => { if (d.note) window.dispatchEvent(new Event('chavrusa-notes')); }).catch(() => {});
   }, [live.active]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Blank screen during a voice conversation (purely verbal). "Show screen" peeks for the rest of this call.
-  const [peek, setPeek] = useState(false);
-  useEffect(() => { if (!talking) setPeek(false); }, [talking]);
-  const blank = !!settings.blankCall && talking && !peek;
 
   function setConvoMode(on: boolean) {
     convoRef.current = on;
@@ -369,11 +335,6 @@ export default function Home() {
     else voice.stopAll();
   }
 
-  async function sayAloud(text: string) {
-    const ok = await voice.speak(text);
-    if (ok && convoRef.current) voice.listen();
-  }
-  const [pulse, setPulse] = useState(false);
   const [drawer, setDrawer] = useState<'sessions' | 'settings' | null>(null);
   // The new main screen (Settings → Main screen): it opens first every time; 'learn' is the text and the chavrusa.
   const [view, setView] = useState<'home' | 'learn' | 'recent' | 'themes' | 'settings'>('home');
@@ -465,27 +426,20 @@ export default function Home() {
   const busyRef = useRef(false);
   useEffect(() => { busyRef.current = busy; }, [busy]);
   const [status, setStatus] = useState('');
-  const [sessionUsd, setSessionUsd] = useState(0);
   const [isWide, setIsWide] = useState(false);
-  const threadRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const warned = useRef(false);
 
-  const designPreviewOnly = useRef(false);
   // ---------- Load ----------
   useEffect(() => {
-    const requestedLook = new URLSearchParams(window.location.search).get('preview-look');
-    const previewLook = isExperience(requestedLook) || requestedLook === 'clay' || requestedLook === 'chatgpt' ? requestedLook : null;
-    designPreviewOnly.current = !!previewLook;
     try {
       const kept = localStorage.getItem('chavrusa_settings');
-      if (kept) { setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(kept), ...(previewLook ? { theme: previewLook } : {}) }); setReady(true); }
+      if (kept) { setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(kept), theme: 'clay' }); setReady(true); }
     } catch { /* storage unavailable */ }
     const fallback = window.setTimeout(() => setReady(true), 2500); // never stay blank
     fetch('/api/settings').then((r) => r.json()).then((s) => {
       window.clearTimeout(fallback);
       setReady(true);
-      if (s && !s.error) { setSettings(previewLook ? { ...s, theme: previewLook } : s); try { localStorage.setItem('chavrusa_settings', JSON.stringify(s)); } catch { /* optional */ } }
+      if (s && !s.error) { setSettings(s); try { localStorage.setItem('chavrusa_settings', JSON.stringify(s)); } catch { /* optional */ } }
       else setItems([{ kind: 'error', text: `Could not reach the database: ${s?.error ?? 'unknown error'}` }]);
       setLoaded(true);
     }).catch((e) => { window.clearTimeout(fallback); setReady(true); if (navigator.onLine !== false) setItems([{ kind: 'error', text: `Could not load settings: ${String(e)}` }]); setLoaded(true); }); // offline: the settings kept on the phone are used, quietly
@@ -542,9 +496,7 @@ export default function Home() {
     if (settings === DEFAULT_SETTINGS) return; // not loaded yet: keep the look the page opened with
     const root = document.documentElement;
     root.dataset.look = settings.theme;
-    if(settings.theme==='guided-learning') root.dataset.guidedPalette=guidedPalette(settings.guidedPalette); else delete root.dataset.guidedPalette;
-    if (isExperience(settings.theme)) root.dataset.experience = settings.theme; else delete root.dataset.experience;
-    try { if (!designPreviewOnly.current) document.cookie = `ui=${settings.theme}|${Math.round(settings.heSize)}|${Math.round(settings.enSize)}|${settings.rashiScript ? 'on' : 'off'}|${Math.round(settings.commSize ?? 20)}|${settings.fonts?.[settings.theme]?.en ?? ''}|${settings.fonts?.[settings.theme]?.he ?? ''}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => colorOf(settings, p)).join('.')}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => (settings.bold?.[p] ? 'b' : '-')).join('')}|${settings.fonts?.[settings.theme]?.comm ?? ''}|${guidedPalette(settings.guidedPalette)}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
+    try { document.cookie = `ui=${settings.theme}|${Math.round(settings.heSize)}|${Math.round(settings.enSize)}|${settings.rashiScript ? 'on' : 'off'}|${Math.round(settings.commSize ?? 20)}|${settings.fonts?.[settings.theme]?.en ?? ''}|${settings.fonts?.[settings.theme]?.he ?? ''}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => colorOf(settings, p)).join('.')}|${(['he', 'en', 'comm', 'intro'] as const).map((p) => (settings.bold?.[p] ? 'b' : '-')).join('')}|${settings.fonts?.[settings.theme]?.comm ?? ''}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
     root.dataset.paper = settings.paper ?? 'look';
     root.dataset.tex = settings.paperTex ?? 'off'; // Nov 17: paper texture
     try { document.cookie = `tex=${settings.paperTex ?? 'off'}; path=/; max-age=31536000; samesite=lax`; } catch { /* optional */ }
@@ -599,9 +551,8 @@ export default function Home() {
     root.dataset.commfont = cf === 'rashi' ? 'rashi' : cf === 'same' ? 'same' : 'chosen';
     const cs = fontStack(FONTS_COMM, cf);
     if (cf !== 'rashi' && cf !== 'same' && cs) root.style.setProperty('--f-comm', cs); else root.style.removeProperty('--f-comm');
-  }, [settings.guidedPalette, settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide, settings.explainAt, settings.sayLayout, settings.sbs, settings.phCenter, settings.interlinear, settings.ilBy]);
+  }, [settings.theme, settings.heSize, settings.enSize, settings.commSize, settings.aiSize, settings.aiHeFont, settings.aiLang, settings.spelling, settings.lwTone, settings.lwLook, settings.lwDeepTogether, settings.customTone, settings.customTones, settings.customToneId, settings.homeBg, settings.rashiScript, settings.fonts, settings.enMark, settings.colors, settings.bold, settings.heSpacing, settings.enBold, settings.ilEn, settings.justify, settings.partGap, settings.sideMargin, settings.paper, settings.paperTex, settings.sayHide, settings.explainAt, settings.sayLayout, settings.sbs, settings.phCenter, settings.interlinear, settings.ilBy]);
 
-  useEffect(() => { threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: 'smooth' }); }, [items, status]);
 
   const [lastBump, setLastBump] = useState(0); // Nov 29: Shnayim Mikra (an overlay) moved the last place
   useEffect(() => { const on = () => setLastBump((v) => v + 1); window.addEventListener('chavrusa-last', on); return () => window.removeEventListener('chavrusa-last', on); }, []);
@@ -651,7 +602,7 @@ export default function Home() {
 
   // Keep this phone's copy of the settings current, for the next time the app opens.
   useEffect(() => {
-    if (!loaded || designPreviewOnly.current) return;
+    if (!loaded) return;
     try { localStorage.setItem('chavrusa_settings', JSON.stringify(settings)); } catch { /* optional */ }
   }, [settings, loaded]);
 
@@ -660,7 +611,6 @@ export default function Home() {
     if (patch.ui === 'home') { setDrawer(null); setView('home'); }
     else if (patch.ui === 'classic') setView('learn');
     setSettings((s) => ({ ...s, ...patch }));
-    if (designPreviewOnly.current && 'theme' in patch) { const { theme: _theme, ...rest } = patch; if (!Object.keys(rest).length) return; patch = rest; }
     // One save at a time, in order: two changes made in quick succession used to race on the server, and the
     // second could write back the settings as they were before the first.
     saveChain.current = saveChain.current.then(() => fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }).then(() => undefined, () => undefined));
@@ -736,7 +686,6 @@ export default function Home() {
     setSources(at >= 0 ? (d.sources as SourceData[]).map((x, k) => (k === at ? { ...x, focus: pl!.line } : x)) : d.sources);
     setSelected(at >= 0 ? at : Math.max(0, d.sources.length - 1));
     sessionIdRef.current = id;
-    setSessionUsd(d.sessionUsd ?? 0);
     setRequests(Array.isArray(d.requests) ? d.requests : []);
     setSeferOpen(isWide && d.sources.length > 0);
     warned.current = false;
@@ -749,7 +698,6 @@ export default function Home() {
   async function readLoop() {
     const st = readingRef.current;
     if (!st) return;
-    setReadingOn(true);
     try {
       while (readingRef.current === st) {
         const calling = live.active;
@@ -777,10 +725,9 @@ export default function Home() {
       }
     } finally {
       if (readingRef.current === st) readingRef.current = null;
-      setReadingOn(false);
+     
     }
   }
-  function stopReadThrough() { readingRef.current = null; live.stopReading(); setReadingOn(false); }
 
   // The learner tapped a line in the Sefer: learn from there. Saved to the session (so the Chavrusa and a new
   // call start there), and if a call is going, the voice is told right away.
@@ -812,7 +759,7 @@ export default function Home() {
   function pointAt(src: SourceData, n: number) {
     // The tap wins: drop what was waiting and any read-through; an answer still being written isn't spoken.
     if (live.active) { liveQueue.current = []; liveDelegation.current = null; }
-    if (readingRef.current) { readingRef.current = null; setReadingOn(false); }
+    if (readingRef.current) { readingRef.current = null; }
     showSource({ ...src, focus: n }); // also the next amud / perek shown under the text: it becomes its own tab
     const sid = sessionIdRef.current;
     nextReady.current = null; nextTry.current++;
@@ -823,9 +770,7 @@ export default function Home() {
   }
 
   function newSession() {
-    setDrawer(null); setSessionId(null); setItems([]); setSources([]); setSelected(0); setSessionUsd(0); setRequests([]);
-    warned.current = false;
-    setTimeout(() => inputRef.current?.focus(), 50);
+    setDrawer(null); setSessionId(null); setItems([]); setSources([]); setSelected(0);    warned.current = false;
   }
 
   // Clear the whole list: one tap arms it, a second tap (within a few seconds) clears. No pop-up.
@@ -876,7 +821,6 @@ export default function Home() {
       return [...s, src];
     });
     if (window.matchMedia('(min-width: 1000px)').matches) setSeferOpen(true);
-    setPulse(true); setTimeout(() => setPulse(false), 2500);
   }
 
   // Fetch a source straight from Sefaria, without the AI. Returns an error message, or null when shown.
@@ -885,7 +829,7 @@ export default function Home() {
       const res = await fetch('/api/text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, direct, sessionId: sessionIdRef.current }) });
       const d = await res.json();
       if (d.session?.id) { sessionIdRef.current = d.session.id; setSessionId(d.session.id); refreshSessions(); }
-      if (d.source) { showSource(d.source); if (!direct) setPinCollapsed(false); return null; }
+      if (d.source) { showSource(d.source); return null; }
       return d.message ?? null;
     } catch (e) { return (e as Error).message; }
   }
@@ -1051,7 +995,6 @@ export default function Home() {
         break;
       }
       case 'cost':
-        setSessionUsd(e.sessionUsd);
         if (settings.costWarnUsd && e.sessionUsd > settings.costWarnUsd && !warned.current) {
           warned.current = true;
           setItems((it) => [...it, { kind: 'event', text: `This session has passed $${settings.costWarnUsd}.` }]);
@@ -1065,12 +1008,6 @@ export default function Home() {
     }
   }
 
-  const style = styleById(settings.style, settings.customStyles);
-  const blend = settings.blend ? styleById(settings.blend, settings.customStyles) : null;
-  const model = MODELS[settings.provider][settings.tier];
-  const replies = items.filter((x): x is Extract<Item, { kind: 'assistant' }> => x.kind === 'assistant' && !!x.usage);
-  const allTurns = replies.length;
-  const aiTurns = replies.filter((x) => x.usage?.ai).length;
   const showSefer = settings.display !== 'off' && seferOpen;
   const current = sources[selected];
   // Fresh start (Settings → Voice): in a call, when the learning moves to a new Mishnah, amud or perek, or moves on
@@ -1090,8 +1027,6 @@ export default function Home() {
     freshAt.current.key = mainKey;
     lastLine.current = lineKey;
   }, [mainKey, lineKey, live.active, live.state]); // eslint-disable-line react-hooks/exhaustive-deps
-  const look: Look = settings.theme;
-  const showPin = settings.pinBar !== false && settings.display !== 'off' && !!current && !(isWide && showSefer);
   // Back (the phone's or browser's) steps back inside the app (lib/back): away from Home → Home; Settings opened from
   // learning → back to learning; and it closes Help, the driving screen and the side drawers.
   useBackLayer(view !== 'home', () => setView('home'));
@@ -1104,17 +1039,7 @@ export default function Home() {
   useBackLayer(callX, () => setCallX(false));
   useBackLayer(drawer !== null, () => setDrawer(null));
   const newUI = true; // one main screen for everyone: it opens first, and learning happens in Classic or Quiet chat
-  // The new main screen always learns in Quiet chat. Otherwise: Quiet chat, or the classic screen, which is now
-  // just the Sefer (Library, Talk, the text) with no separate conversation screen.
-  const layoutEff = 'quiet' as 'quiet' | 'sefer'; // Quiet chat is the only screen
-  const seferHome = layoutEff === 'sefer' && settings.display !== 'off';
-  const quietSefer = layoutEff === 'quiet' && settings.display !== 'off'; // Quiet chat carries the Sefer in its Text tab
-  const minimal = !seferHome; // Quiet chat (or, with the text off, the voice-only screen)
-  const isCommentary = (ref: string) => /^(Rashi|Tosafot|Tosafos|Rashbam|Ran|Rosh) on /i.test(ref);
-
-  useEffect(() => {
-    if (view === 'learn' && isExperience(settings.theme)) window.scrollTo({ top: 0 });
-  }, [view, settings.theme]);
+  const quietSefer = settings.display !== 'off'; // the learning screen carries the Sefer (not when the text is off: voice only)
 
   const [discussionRequested, setDiscussionRequested] = useState(false);
   const acknowledgeDiscussion = useCallback(() => setDiscussionRequested(false), []);
@@ -1136,10 +1061,7 @@ export default function Home() {
     setView('learn');
     window.setTimeout(() => toggleTalk(), 0);
   };
-  const experienceNav = (look === 'clay' || look === 'chatgpt') ? (<LaunchNav dockOnly={view !== 'home'} view={view} notebook={notebook} onHome={() => { setNotebook(false); setView('home'); }} onLibrary={() => { setNotebook(false); setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setNotebook(false); setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)} fiveLen={settings.fiveLen ?? 5} talkOn={talking} onTalk={voice.supported ? deskTalk : undefined} onGuide={() => { setView('home'); window.setTimeout(() => window.dispatchEvent(new Event('chavrusa-guide')), 200); }}/>) : <ExperienceNav look={look} view={view}
-    onHome={() => setView('home')} onLearn={() => { if(look==='sand-teal'||look==='guided-learning'||look==='paper-ink'||look==='midnight-sefer') void resumeLearning(); else { setView('learn'); setTextTick((n) => n + 1); } }}
-    onLibrary={() => { setView('learn'); openLibrary(); setTextTick((n) => n + 1); }}
-    onNotebook={() => setNotebook(true)} onThemes={() => setView('themes')} onReview={() => setSandReview(true)} onSettings={() => {setSettingsFrom(view==='learn'?'learn':'home');setView('settings');}} />;
+  const experienceNav = <LaunchNav dockOnly={view !== 'home'} view={view} notebook={notebook} onHome={() => { setNotebook(false); setView('home'); }} onLibrary={() => { setNotebook(false); setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setNotebook(false); setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)} fiveLen={settings.fiveLen ?? 5} talkOn={talking} onTalk={voice.supported ? deskTalk : undefined} onGuide={() => { setView('home'); window.setTimeout(() => window.dispatchEvent(new Event('chavrusa-guide')), 200); }}/>;
 
   if (!ready) return <div className="app boot" aria-busy="true" />;
 
@@ -1171,7 +1093,7 @@ export default function Home() {
         {/* Nov 18: Candlelight behind Home: the candle and steam footage of the Midnight Sefer look, at the edges. */}
         {/* Nov 19: My photo, placed where the learner put it */}
         {view === 'home' && settings.homeBg === 'own' && <HomePhotoLayer />}
-        {view === 'home' && settings.homeBg === 'candle' && (settings.theme === 'clay' || settings.theme === 'chatgpt') && (
+        {view === 'home' && settings.homeBg === 'candle' && (
           <div className="hb-candle" aria-hidden="true">
             <LoopVideo id="steam" className="hb-steam" poster="/media/midnight-steam.webp" src="/media/midnight-steam-loop.mp4" />
             <LoopVideo id="flame" className="hb-flame" poster="/media/midnight-candle.webp" src="/media/midnight-candle-loop.mp4" />
@@ -1184,7 +1106,6 @@ export default function Home() {
         <UpdateBar busy={live.active} />
         {view === 'home' && (
           <HomeScreen
-            look={settings.theme}
             busy={busy}
             cont={cont}
             onContinue={() => void homeContinue()}
@@ -1243,8 +1164,6 @@ export default function Home() {
         {faceEl}
       {loaded && !settings.disclaimer2 && !seenDisclaimer && (
           <Disclaimer
-            look={settings.theme}
-            onLook={(l) => updateSettings({ theme: l })}
             onAccept={() => {
               setSeenDisclaimer(true);
               try { localStorage.setItem('chavrusa_disclaimer2', '1'); } catch { /* storage unavailable */ }
@@ -1257,17 +1176,15 @@ export default function Home() {
   }
 
   return (
-    <div className={`app ${minimal ? 'is-min' : ''} ${seferHome ? 'is-sefer-home' : ''}`}>
+    <div className="app is-min">
       {experienceNav}
         {sandReviewPanel}{bechinaPanel}{shnayim && <ShnayimMikra start={shnayim.start} end={shnayim.end} title={shnayim.title} settings={settings} onSettings={updateSettings} onClose={() => setShnayim(null)} />}
       {quickTalkCard}
       {settings.driveMode && view === 'learn' && !driving && <button className="drive-fab" onClick={() => setDriving(true)} aria-label="Driving mode">🚗</button>}
       {driving && <DriveMode live={live} place={sources[selected]?.ref ?? ''} onExit={() => setDriving(false)} />}
       {callX && !driving && live.active && <CallScreen live={live} src={sources[selected] ?? null} nikud={!!settings.nikud} onText={() => setCallX(false)} />}
-      {seferHome ? null : minimal ? (
         <div className="main">
           <Minimal
-            layout="quiet"
             discussionRequested={discussionRequested}
             onDiscussionOpened={acknowledgeDiscussion}
             settings={settings}
@@ -1279,15 +1196,12 @@ export default function Home() {
             setInput={setInput}
             send={(t) => { spokeLast.current = false; if (!live.active) voice.unlock(); send(t); }}
             talk={{ supported: voice.supported, on: talking, state: live.active ? live.state : convo ? voice.state : 'off', heard: live.heard, toggle: toggleTalk, resume: () => { setLiveErr(''); live.start(); }, error: liveErr }}
-            pointAt={pointAt}
             learnThis={learnFromPage}
-            inlineComm={inlineComm}
             onMenu={() => (newUI ? setView('home') : setDrawer('sessions'))}
             onSettings={() => { if (newUI) { setSettingsFrom('learn'); setView('settings'); } else setDrawer('settings'); }}
             onLibrary={() => { setTextTick((n) => n + 1); openLibrary(); }} // the text area must stay up once the Library has opened (it acknowledges and clears libReq)
             onSefer={() => { if (quietSefer) setTextTick((n) => n + 1); else { setSeferOpen(true); setLibReq(0); } }}
             onNewSession={newSession}
-            starters={STARTERS}
             textTick={quietSefer ? textTick + libReq : undefined}
             onToggle={quietSefer ? updateSettings : undefined}
             onSet={updateSettings}
@@ -1309,267 +1223,8 @@ export default function Home() {
             ) : undefined}
           />
         </div>
-      ) : (
-      <div className="main">
-        <header className="topbar">
-          <button className="icon-btn" onClick={() => setDrawer('sessions')} aria-label="Sessions">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </button>
-          <div className="brand">חברותא</div>
-          <div className="spacer" />
-          {settings.display !== 'off' && (
-            <button className="icon-btn" onClick={openLibrary} aria-label="Library" title="Library">
-              <span aria-hidden="true" style={{ fontSize: 18 }}>📚</span>
-              <span className="hide-mobile">Library</span>
-            </button>
-          )}
-          {settings.display !== 'off' && (
-            <button className={`icon-btn ${showSefer ? 'active' : ''} ${pulse ? 'pulse' : ''}`} onClick={() => { setSeferOpen((v) => !v); setLibReq(0); }} aria-label="Sefer">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M2 5c3-1.5 6-1.5 10 1 4-2.5 7-2.5 10-1v14c-3-1.5-6-1.5-10 1-4-2.5-7-2.5-10-1z" /><path d="M12 6v14" /></svg>
-              <span className="hide-mobile">Sefer</span>
-              {sources.length > 0 && <span className="badge">{sources.length}</span>}
-            </button>
-          )}
-          <button className="icon-btn" onClick={() => setDrawer('settings')} aria-label="Settings">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
-          </button>
-          <div className="hero-ref" aria-hidden={!current}>
-            <div className="big">{current ? current.heRef : 'חברותא'}</div>
-            <div className="sub">{current ? current.ref : 'Your learning partner'}</div>
-          </div>
-        </header>
 
-        <div className="modebar">
-          {/* Talk comes first, so it's always in view without scrolling. */}
-          {voice.supported && (
-            <button className={`chip talk ${talking ? 'live' : ''}`} onClick={toggleTalk} aria-pressed={talking}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-              {talking ? 'End talk' : 'Talk'}
-            </button>
-          )}
-          <button className={`chip accent ${quick === 'style' ? 'open' : ''}`} aria-expanded={quick === 'style'} onClick={() => setQuick((q) => (q === 'style' ? null : 'style'))}>
-            {style.short}{blend ? ` + ${blend.short}` : ''} · {settings.leads === 'learner' ? 'You lead' : 'Chavrusa leads'}
-          </button>
-          <button className={`chip ${quick === 'model' ? 'open' : ''}`} aria-expanded={quick === 'model'} onClick={() => setQuick((q) => (q === 'model' ? null : 'model'))}>{TIER_LABELS[settings.tier]} · {model.label}</button>
-          <button className="chip" onClick={() => updateSettings({ nusach: settings.nusach === 'ashkenaz' ? 'sephardi' : 'ashkenaz' })}>
-            {settings.nusach === 'ashkenaz' ? 'Ashkenaz' : 'Sephardi'}
-          </button>
-          <span className="spacer" />
-          <span className="cost" title={`Cost of this session so far. The AI answered ${aiTurns} of ${allTurns} replies; the rest were free.`}>${sessionUsd.toFixed(sessionUsd < 1 ? 3 : 2)}{allTurns > 0 && <span className="cost-ai"> · AI {aiTurns}/{allTurns}</span>}</span>
-        </div>
-
-        {requests.length > 0 && (
-          <div className="reqbar" aria-label="Your requests for this session">
-            <span className="req-label">This session:</span>
-            {requests.map((r) => (
-              <span key={r.id} className="req" title={r.content}>
-                <span className="req-text">{r.content}</span>
-                <button aria-label={`Cancel: ${r.content}`} onClick={async () => {
-                  setRequests((list) => list.filter((x) => x.id !== r.id));
-                  await fetch(`/api/memory?id=${r.id}`, { method: 'DELETE' });
-                }}>×</button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {quick === 'model' && (
-          <div className="quick" role="dialog" aria-label="Choose model">
-            <div className="quick-row">
-              {(['anthropic', 'openai'] as Provider[]).map((p) => (
-                <button key={p} className={`quick-opt ${settings.provider === p ? 'on' : ''}`} onClick={() => updateSettings({ provider: p })}>{p === 'anthropic' ? 'Claude' : 'OpenAI'}</button>
-              ))}
-            </div>
-            <div className="quick-list">
-              {(['basic', 'middle', 'top'] as Tier[]).map((t) => (
-                <button key={t} className={`quick-item ${settings.tier === t ? 'on' : ''}`} onClick={() => { updateSettings({ tier: t }); setQuick(null); }}>
-                  <b>{TIER_LABELS[t]}</b>
-                  <span>{MODELS[settings.provider][t].label} · {t === 'basic' ? 'quick review, lowest cost' : t === 'middle' ? 'everyday learning' : 'iyun and long reasoning, highest cost'}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {quick === 'style' && (
-          <div className="quick" role="dialog" aria-label="Choose style">
-            <div className="quick-row">
-              <button className={`quick-opt ${settings.leads === 'learner' ? 'on' : ''}`} onClick={() => updateSettings({ leads: 'learner' })}>I explain first</button>
-              <button className={`quick-opt ${settings.leads === 'chavrusa' ? 'on' : ''}`} onClick={() => updateSettings({ leads: 'chavrusa' })}>Chavrusa explains first</button>
-            </div>
-            <div className="quick-list">
-              {allStyles(settings.customStyles).map((st) => (
-                <button key={st.id} className={`quick-item ${settings.style === st.id ? 'on' : ''}`} onClick={() => { updateSettings({ style: st.id, blend: null }); setQuick(null); }}>
-                  <b>{st.name}</b><span>{st.blurb}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {showPin && !blank && (
-          <section className={`pin ${pinCollapsed ? 'collapsed' : ''}`} aria-label="Current source">
-            <div className="pin-inner">
-              <div className="pin-head">
-                <span className="ref">{current.heRef}</span>
-                <span className="en-ref">{current.ref}</span>
-                <button onClick={() => setPinCollapsed((v) => !v)}>{pinCollapsed ? 'Show text' : 'Hide'}</button>
-                <button onClick={() => setSeferOpen(true)}>Open</button>
-                <button className="pin-close" aria-label="Remove this box (you can bring it back in Settings, Display)" title="Remove this box" onClick={() => { updateSettings({ pinBar: false }); setItems((it) => [...it, { kind: 'event', text: 'The text box is hidden. To bring it back: Settings → Display → Text box at the top. The full text is always in the Sefer (📖).' }]); }}>✕</button>
-              </div>
-              <div className="pin-text">
-                <div className={`he ${isCommentary(current.ref) ? 'rashi' : ''}`}>
-                  {current.he.map((line, i) => {
-                    const t = settings.nikud ? line : stripNikud(line);
-                    if (i === 0 && (look === 'daf' || look === 'cream')) {
-                      const sp = t.indexOf(' ');
-                      return <span key={i}><span className="first">{sp > 0 ? t.slice(0, sp) : t}</span>{sp > 0 ? t.slice(sp) : ''} </span>;
-                    }
-                    return <span key={i}>{t} </span>;
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {blank && (
-          <div className="blank-call" aria-label="Voice only">
-            <div className="blank-note">Voice only. The screen stays blank.</div>
-            <button className="blank-peek" onClick={() => setPeek(true)}>Show screen</button>
-          </div>
-        )}
-        <div className="thread" ref={threadRef} style={blank ? { display: 'none' } : undefined}>
-          <div className="thread-inner">
-            {items.length === 0 && (
-              <div className="welcome">
-                <div className="shalom">שלום</div>
-                <p>What would you like to learn? Pick a starting point or just type. You can change how your chavrusa learns with you at any time, just by asking.</p>
-                <div className="starters">
-                  {settings.display !== 'off' && (
-                    <button className="starter" onClick={openLibrary}>
-                      <b>Browse the library</b><span>Pick any sefer, perek or daf from Sefaria</span><i>ספרייה</i>
-                    </button>
-                  )}
-                  {STARTERS.map((s) => (
-                    <button key={s.title} className="starter" onClick={() => (s.prompt ? send(s.prompt) : inputRef.current?.focus())}>
-                      <b>{s.title}</b><span>{s.sub}</span><i>{s.he}</i>
-                    </button>
-                  ))}
-                </div>
-                <p style={{ fontSize: 14 }}><a href="/guide">How we learn</a> · <a href="#" onClick={(e) => { e.preventDefault(); setHelp(true); }}>What can I ask for?</a></p>
-              </div>
-            )}
-            {items.map((it, i) => {
-              if (it.kind === 'user' || it.kind === 'assistant') {
-                const me = it.kind === 'user';
-                return (
-                  <div key={i} className={`turn ${me ? 'me' : 'them'}`}>
-                    <span className="bar" aria-hidden="true" />
-                    <span className="letter" aria-hidden="true">{me ? 'א' : 'ח'}</span>
-                    <div>
-                      <div className="name">{me ? 'You' : 'Chavrusa'}</div>
-                      <div className="say"><Formatted text={it.text} /></div>
-                      {!me && it.kind === 'assistant' && !!it.refs?.length && settings.display !== 'off' && (
-                        <div className="refs">
-                          {it.refs.map((r) => (
-                            <span key={r.ref} className="ref-chip">
-                              <button onClick={() => { const idx = sources.findIndex((x) => x.ref === r.ref); if (idx >= 0) setSelected(idx); setSeferOpen(true); }}>
-                                <span className="he-mini" dir="rtl">{r.heRef}</span> · Read inside
-                              </button>
-                              <a href={r.url} target="_blank" rel="noreferrer" aria-label={`Open ${r.ref} on Sefaria`}>Sefaria ↗</a>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      {!me && it.kind === 'assistant' && it.usage && <UsageLine u={it.usage} />}
-                      {!me && voice.supported && !live.active && (
-                        <button className="listen" onClick={() => { voice.unlock(); sayAloud(it.text); }} aria-label="Listen to this reply">
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
-                          Listen
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              }
-              if (it.kind === 'event') return <div key={i} className="event">{it.text}</div>;
-              return <div key={i} className="error">{it.text}</div>;
-            })}
-            {busy && <div className="status"><span className="dots"><span /><span /><span /></span>{status}</div>}
-          </div>
-        </div>
-
-        {live.active && (
-          <div className="voicebar" role="status">
-            <span className={`orb ${live.state === 'listening' ? 'listening' : live.state === 'speaking' ? 'speaking' : 'idle'}`} aria-hidden="true" />
-            <span className="vtext" dir="auto">
-              {live.state === 'paused' ? (settings.liveWake ? 'Paused to save cost. Just start talking, or tap Resume.' : 'Paused to save cost. Tap Resume to continue.')
-                : live.pauseIn ? `Pausing in ${live.pauseIn}s… say something to keep going`
-                : live.state === 'connecting' ? 'Connecting…'
-                : live.heard && !blank ? `“${live.heard.slice(-120)}”`
-                : live.state === 'thinking' ? (status || 'Looking into it…')
-                : readingOn ? 'Reading… just talk to stop'
-                : live.state === 'speaking' ? 'Speaking… just talk to interrupt'
-                : 'Listening… just talk'}
-            </span>
-            {live.state === 'paused' && <button className="btn primary" onClick={() => live.start()}>Resume</button>}
-            {live.pauseIn && live.state !== 'paused' && <button className="btn" onClick={() => live.keepAwake()}>Stay</button>}
-            {readingOn && <button className="btn" onClick={stopReadThrough}>Stop reading</button>}
-            <button className="btn" onClick={() => live.stop()}>End</button>
-          </div>
-        )}
-
-        {convo && (
-          <div className="voicebar" role="status">
-            <span className={`orb ${voice.state}`} style={{ ['--lvl' as string]: String(voice.level) }} aria-hidden="true" />
-            <span className="vtext">
-              {voice.state === 'listening' ? 'Listening… pause or tap Done when you finish'
-                : voice.state === 'transcribing' ? 'Got it…'
-                : voice.state === 'speaking' ? 'Speaking… tap to interrupt'
-                : busy ? (status && status !== 'Thinking…' ? status : <Thinking />) : 'Ready'}
-            </span>
-            {voice.state === 'listening' && <button className="btn primary" onClick={() => voice.stopListening()}>Done</button>}
-            {voice.state === 'speaking' && <button className="btn" onClick={() => { voice.stopSpeaking(); voice.listen(); }}>Interrupt</button>}
-            {voice.state === 'idle' && !busy && <button className="btn" onClick={() => voice.listen()}>Speak</button>}
-            <button className="btn" onClick={() => setConvoMode(false)}>End</button>
-          </div>
-        )}
-
-        <div className="composer" style={blank ? { display: 'none' } : undefined}>
-          <div className="composer-inner">
-            <textarea
-              ref={inputRef}
-              rows={1}
-              placeholder={voice.state === 'listening' ? 'Listening…' : voice.state === 'transcribing' ? 'Writing down what you said…' : 'Your answer or question…'}
-              value={input}
-              onChange={(e) => { setInput(e.target.value); e.target.style.height = 'auto'; e.target.style.height = `${e.target.scrollHeight}px`; }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && isWide) { e.preventDefault(); spokeLast.current = false; if (!live.active) voice.unlock(); send(input); } }}
-              dir="auto"
-            />
-            {voice.supported && !convo && (
-              <button
-                className={`mic ${voice.state}`}
-                onClick={() => { voice.unlock(); if (voice.state === 'listening') voice.stopListening(); else if (voice.state === 'idle') voice.listen(); }}
-                disabled={voice.state === 'transcribing' || busy}
-                aria-label={voice.state === 'listening' ? 'Stop recording' : 'Speak'}
-                style={{ ['--lvl' as string]: String(voice.level) }}
-              >
-                {voice.state === 'listening'
-                  ? <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></svg>
-                  : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>}
-              </button>
-            )}
-            <button className="send" disabled={!input.trim() || busy} onClick={() => { spokeLast.current = false; if (!live.active) voice.unlock(); send(input); }} aria-label="Send">
-              {look === 'daf' || look === 'cream' ? 'שלח' : look === 'techelet' ? 'Send' : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-      )}
-
-      {((showSefer && !quietSefer) || seferHome) && (
+      {showSefer && !quietSefer && (
         <SeferPanel
           sources={sources} selected={selected} onSelect={setSelected}
           onClose={() => { setSeferOpen(false); setLibReq(0); }}
@@ -1582,7 +1237,6 @@ export default function Home() {
           onOpenRef={(q) => openRef(q, true)}
           onOpenExact={openExact}
           inlineComm={inlineComm}
-          home={seferHome ? { onMenu: () => setView('home'), onSettings: () => { setSettingsFrom('learn'); setView('settings'); } } : null}
         />
       )}
 
@@ -1621,8 +1275,6 @@ export default function Home() {
         {faceEl}
       {loaded && !settings.disclaimer2 && !seenDisclaimer && (
         <Disclaimer
-          look={settings.theme}
-          onLook={(l) => updateSettings({ theme: l })}
           onAccept={() => {
             setSeenDisclaimer(true);
             try { localStorage.setItem('chavrusa_disclaimer2', '1'); } catch { /* storage unavailable */ }

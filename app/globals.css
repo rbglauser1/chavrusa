@@ -4,7 +4,7 @@
 /* Three looks share one layout; each look only redefines these tokens and a few signature details.
    daf: a page of Gemara. shtender: white oak, like a beis medrash shtender. techelet: bright and modern. */
 
-:root, [data-look='daf'] {
+:root {
   --bg: #eceee8;
   --surface: #f4f5f1;
   --surface-2: #e2e5de;
@@ -29,56 +29,6 @@
   color-scheme: light;
 }
 
-[data-look='shtender'] {
-  --bg: #241812;
-  --surface: #2f2019;
-  --surface-2: #3b2a21;
-  --ink: #ecdfc6;
-  --soft: #a8957a;
-  --rule: rgba(201, 162, 90, 0.22);
-  --accent: #c9a25a;
-  --accent-ink: #241812;
-  --accent-soft: rgba(201, 162, 90, 0.14);
-  --me: #d9cbb0;
-  --src-bg: linear-gradient(180deg, #f3e6c9, #e9d8b3);
-  --src-ink: #2a1c16;
-  --src-rule: rgba(120, 80, 30, 0.25);
-  --danger: #e58b6f;
-  --scrim: rgba(0, 0, 0, 0.55);
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-  --f-body: 'Alegreya', Georgia, serif;
-  --f-ui: 'Alegreya', Georgia, serif;
-  --f-he: 'David Libre', 'Frank Ruhl Libre', serif;
-  --f-brand: 'David Libre', serif;
-  --radius: 10px;
-  color-scheme: dark;
-}
-
-[data-look='techelet'] {
-  --bg: #fbfcfd;
-  --surface: #ffffff;
-  --surface-2: #eef2f8;
-  --ink: #172030;
-  --soft: #6a7486;
-  --rule: #e1e6ee;
-  --accent: #234a8a;
-  --accent-ink: #ffffff;
-  --accent-soft: #e7eef8;
-  --me: #6a7486;
-  --src-bg: #e7eef8;
-  --src-ink: #172030;
-  --src-rule: #234a8a;
-  --danger: #b4322a;
-  --scrim: rgba(23, 32, 48, 0.4);
-  --shadow: 0 14px 34px rgba(23, 32, 48, 0.16);
-  --f-body: 'Rubik', system-ui, sans-serif;
-  --f-ui: 'Rubik', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif;
-  --f-brand: 'Rubik', sans-serif;
-  --radius: 14px;
-  color-scheme: light;
-}
-
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
@@ -89,7 +39,6 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
-[data-look='shtender'] body { background: radial-gradient(120% 60% at 50% -10%, #573824 0%, #241812 60%, #1b120d 100%) fixed; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--accent); }
@@ -105,15 +54,7 @@ a { color: var(--accent); }
 /* ---------- Shell ---------- */
 .app { display: flex; height: 100dvh; overflow: hidden; }
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-
-.topbar {
-  display: flex; align-items: center; gap: 4px;
-  padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top));
-  padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));
-  border-bottom: 1px solid var(--rule);
-}
 .brand { font-family: var(--f-brand); font-size: 26px; font-weight: 700; color: var(--accent); margin: 0 6px; }
-.spacer { flex: 1; }
 .icon-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: 40px; height: 40px; padding: 0 10px; border-radius: var(--radius);
@@ -121,39 +62,17 @@ a { color: var(--accent); }
 }
 .icon-btn:hover { background: var(--accent-soft); }
 .icon-btn.active { border-color: var(--rule); }
-.badge { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 6px; font-family: var(--f-ui); }
-.pulse { animation: pulse 1.2s ease-out 2; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 10px transparent; } }
 
 /* Techelet: the header becomes a blue band with the current daf set large. */
-.hero-ref { display: none; }
-[data-look='techelet'] .topbar { background: var(--accent); color: #fff; border-bottom: 0; flex-wrap: wrap; padding-bottom: 14px; }
-[data-look='techelet'] .brand { color: #fff; font-size: 20px; font-weight: 600; }
-[data-look='techelet'] .icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
-[data-look='techelet'] .icon-btn.active { border-color: rgba(255, 255, 255, 0.35); }
-[data-look='techelet'] .badge { background: #fff; color: var(--accent); }
-[data-look='techelet'] .hero-ref { display: block; flex-basis: 100%; padding: 6px 6px 0; }
-[data-look='techelet'] .hero-ref .big { font-family: var(--f-he); font-size: 40px; font-weight: 700; line-height: 1.1; direction: rtl; text-align: right; }
-[data-look='techelet'] .hero-ref .sub { font-size: 13px; opacity: 0.8; text-align: right; }
-
-.modebar {
-  display: flex; align-items: center; gap: 8px; padding: 8px 16px;
-  padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
-  border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--soft); overflow-x: auto; white-space: nowrap; font-family: var(--f-ui);
-}
 .chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
   background: transparent; border: 1px solid var(--rule); color: var(--ink); font-size: 13px; font-family: var(--f-ui);
 }
 .chip.accent { border-color: var(--accent); color: var(--accent); }
-[data-look='daf'] .chip { border-radius: 2px; font-style: italic; }
 .cost { font-variant-numeric: tabular-nums; }
 
 /* The learner's requests for this session */
-.reqbar { display: flex; align-items: center; gap: 6px; padding: 6px 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); overflow-x: auto; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); font-size: 12px; }
-.req-label { color: var(--soft); white-space: nowrap; }
 .req { display: inline-flex; align-items: center; gap: 2px; max-width: 260px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); white-space: nowrap; }
-.req-text { overflow: hidden; text-overflow: ellipsis; }
 .req button { border: 0; background: none; color: var(--soft); font-size: 15px; line-height: 1; padding: 2px 6px; }
 
 /* Voice picker with samples */
@@ -172,41 +91,12 @@ a { color: var(--accent); }
 /* Quick menus under the mode bar */
 .chip.open { background: var(--accent-soft); }
 .quick { border-bottom: 1px solid var(--rule); background: var(--surface); padding: 10px 16px 12px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); max-height: 55vh; overflow-y: auto; font-family: var(--f-ui); box-shadow: var(--shadow); position: relative; z-index: 5; }
-.quick-row { display: flex; gap: 6px; margin-bottom: 8px; }
-.quick-opt { flex: 1; padding: 8px; border-radius: var(--radius); border: 1px solid var(--rule); background: transparent; font-size: 14px; color: var(--soft); }
-.quick-opt.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
-.quick-list { display: grid; }
-.quick-item { display: grid; gap: 1px; text-align: left; padding: 9px 6px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); }
-.quick-item:last-child { border-bottom: 0; }
-.quick-item b { font-weight: 600; font-size: 15px; }
-.quick-item span { font-size: 13px; color: var(--soft); }
-.quick-item.on b { color: var(--accent); }
-.quick-item.on b::after { content: '  ✓'; }
 
 /* ---------- Pinned source (the daf in front of you) ---------- */
 .pin { flex-shrink: 0; border-bottom: 1px solid var(--rule); }
-.pin-head { display: flex; align-items: baseline; gap: 10px; padding: 10px 18px 0; }
-.pin-head .ref { font-family: var(--f-he); font-weight: 700; font-size: 20px; color: var(--accent); direction: rtl; white-space: nowrap; }
-.pin-head .pin-close { margin-left: 4px; font-size: 15px; opacity: .8; padding: 4px 2px; }
-.pin-head .en-ref { font-size: 12px; color: var(--soft); font-family: var(--f-ui); }
-.pin-head button { margin-left: auto; background: none; border: 0; color: var(--accent); font-size: 13px; font-family: var(--f-ui); padding: 4px 0; }
-.pin-text { max-height: 22vh; overflow-y: auto; padding: 6px 18px 12px; }
-.pin-text .he { font-size: calc(var(--he-size, 22px) - 3px); text-align: justify; color: var(--src-ink); }
-.pin.collapsed .pin-text { display: none; }
-
-[data-look='daf'] .pin { margin: 0 14px; border-bottom: 1px solid var(--rule); border-top: 0; }
-[data-look='daf'] .pin-text .he .first { font-size: 1.45em; font-weight: 700; color: var(--accent); }
-[data-look='shtender'] .pin { border-bottom: 0; padding: 12px 14px 4px; }
-[data-look='shtender'] .pin-inner { background: var(--src-bg); color: var(--src-ink); border-radius: 4px 4px 12px 12px; box-shadow: var(--shadow), inset 0 0 0 1px var(--src-rule); }
-[data-look='shtender'] .pin-head .ref { color: #7a5a2c; font-size: 15px; }
-[data-look='shtender'] .pin-head .en-ref { color: #8a6d45; }
-[data-look='shtender'] .pin-head button { color: #7a5a2c; }
-[data-look='techelet'] .pin { background: var(--src-bg); border-bottom: 3px solid var(--src-rule); }
-[data-look='techelet'] .pin-head .ref { display: none; }
 
 /* ---------- Conversation ---------- */
 .thread { flex: 1; overflow-y: auto; padding: 18px 0 8px; }
-.thread-inner { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
 
 .turn { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
 .turn .say p { margin: 0 0 8px; }
@@ -217,21 +107,8 @@ a { color: var(--accent); }
 .turn.me .say { color: var(--me); }
 
 /* Daf: a Hebrew initial marks who is speaking, like a gloss in the margin. */
-[data-look='daf'] .turn .letter { display: block; font-family: var(--f-he); font-weight: 700; color: var(--accent); width: 16px; line-height: 1.55; }
-[data-look='daf'] .turn.me .letter { color: var(--soft); }
-[data-look='daf'] .turn.me .say { font-style: italic; }
 /* Shtender: two voices across the table, names in small italics. */
-[data-look='shtender'] .turn { grid-template-columns: 1fr; gap: 2px; }
-[data-look='shtender'] .turn .name { display: block; font-size: 12px; font-style: italic; color: var(--soft); }
-[data-look='shtender'] .turn.them .say { color: #f0d9a8; font-size: 1.04em; }
-[data-look='shtender'] .turn.me { text-align: right; }
-[data-look='shtender'] .turn.me .say { text-align: left; display: inline-block; justify-self: end; max-width: 88%; }
 /* Techelet: each turn is a band with a colored bar. */
-[data-look='techelet'] .thread-inner { gap: 0; }
-[data-look='techelet'] .turn { grid-template-columns: 4px 1fr; gap: 14px; padding: 14px 0; }
-[data-look='techelet'] .turn + .turn { border-top: 1px solid var(--rule); }
-[data-look='techelet'] .turn .bar { display: block; border-radius: 2px; background: var(--accent); }
-[data-look='techelet'] .turn.me .bar { background: #c4ccd8; }
 
 .event { align-self: center; font-size: 12px; color: var(--soft); border: 1px solid var(--rule); padding: 3px 12px; border-radius: 999px; font-family: var(--f-ui); margin: 6px 0; }
 .status { color: var(--soft); font-size: 14px; display: flex; align-items: center; gap: 8px; padding: 6px 0; font-family: var(--f-ui); }
@@ -245,49 +122,23 @@ a { color: var(--accent); }
 .welcome .shalom { font-family: var(--f-he); font-size: 44px; font-weight: 700; color: var(--accent); line-height: 1; }
 .welcome p { color: var(--soft); margin: 0; max-width: 52ch; }
 .starters { display: grid; gap: 0; border-top: 1px solid var(--rule); }
-.starter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; text-align: left; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--ink); }
-.starter b { font-weight: 600; }
-.starter span { grid-column: 1; color: var(--soft); font-size: 14px; }
-.starter i { grid-row: 1 / span 2; grid-column: 2; font-style: normal; color: var(--accent); font-family: var(--f-he); font-size: 18px; }
-.starter:hover b { color: var(--accent); }
 
 /* ---------- Composer ---------- */
-.composer { padding: 10px 14px; padding-bottom: max(12px, env(safe-area-inset-bottom)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
-.composer-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: flex-end; gap: 10px; }
-.composer textarea { flex: 1; border: 0; outline: none; resize: none; background: transparent; padding: 10px 0; max-height: 180px; font-size: 16px; font-family: var(--f-body); }
-.composer textarea::placeholder { color: var(--soft); }
 .send { height: 42px; min-width: 42px; padding: 0 14px; border-radius: var(--radius); border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex-shrink: 0; font-family: var(--f-ui); font-weight: 600; }
 .send:disabled { opacity: 0.35; cursor: default; }
-[data-look='daf'] .composer-inner { border-top: 1px solid var(--ink); }
-[data-look='daf'] .composer textarea { font-style: italic; }
-[data-look='daf'] .send { background: none; color: var(--accent); font-family: var(--f-he); font-size: 17px; font-weight: 700; padding: 0 4px; }
-[data-look='shtender'] .composer-inner { border: 1px solid var(--rule); border-radius: 999px; padding: 4px 4px 4px 18px; align-items: center; }
-[data-look='shtender'] .send { border-radius: 50%; padding: 0; width: 42px; }
-[data-look='techelet'] .composer-inner { background: #183563; color: #fff; border-radius: var(--radius); padding: 4px 6px 4px 16px; align-items: center; }
-[data-look='techelet'] .composer textarea::placeholder { color: rgba(255, 255, 255, 0.65); }
-[data-look='techelet'] .send { background: #fff; color: #183563; }
 
 /* Quoted passages from a source, inside the conversation */
 .quote { margin: 10px 0 12px; padding: 12px 16px; border-inline-start: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent-soft); display: grid; gap: 6px; }
 .quote .q-he { font-family: var(--f-he); font-size: calc(var(--he-size, 22px) - 2px); line-height: 1.7; text-align: right; color: var(--ink); }
 .quote .q-en { font-family: var(--f-body); font-size: 1em; line-height: 1.55; color: var(--ink); }
-[data-look='shtender'] .quote { background: var(--src-bg); color: var(--src-ink); border-inline-start-color: #a0782f; }
-[data-look='shtender'] .quote .q-he, [data-look='shtender'] .quote .q-en { color: #2a1c16; }
-[data-look='daf'] .quote { background: transparent; border-inline-start-width: 2px; }
 
 /* Go to box in the Sefer panel */
 .goto { display: flex; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
 .goto input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--bg); font-family: var(--f-ui); font-size: 15px; }
-[data-look='shtender'] .goto input { background: rgba(255, 255, 255, 0.5); }
 .goto-msg { padding: 6px 14px 0; font-size: 13px; color: var(--danger); font-family: var(--f-ui); }
 
 /* Source buttons under an answer */
 .refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.ref-chip { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; font-family: var(--f-ui); font-size: 13px; }
-.ref-chip button { background: transparent; border: 0; padding: 4px 10px; color: var(--accent); }
-.ref-chip a { padding: 4px 10px; border-left: 1px solid var(--rule); color: var(--soft); text-decoration: none; }
-.ref-chip button:hover, .ref-chip a:hover { background: var(--accent-soft); }
-.he-mini { font-family: var(--f-he); font-size: 15px; }
 
 /* ---------- Voice ---------- */
 .chip.talk { border-color: var(--accent); color: var(--accent); }
@@ -296,19 +147,7 @@ a { color: var(--accent); }
 .mic.listening { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 0 0 calc(var(--lvl, 0) * 10px) color-mix(in srgb, var(--danger) 30%, transparent); }
 .mic.transcribing { opacity: 0.5; }
 .mic:disabled { opacity: 0.4; cursor: default; }
-[data-look='techelet'] .mic { border-color: rgba(255, 255, 255, 0.35); color: #fff; }
-.voicebar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); border-top: 1px solid var(--rule); font-family: var(--f-ui); font-size: 14px; background: var(--accent-soft); }
-.voicebar .vtext { flex: 1; min-width: 0; color: var(--ink); }
-.voicebar .btn { padding: 6px 12px; font-size: 13px; }
-.orb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); flex-shrink: 0; transform: scale(calc(0.7 + var(--lvl, 0) * 0.8)); transition: transform 0.08s linear; }
-.orb.listening { background: var(--danger); }
-.orb.speaking { animation: breathe 1.4s ease-in-out infinite; }
-.orb.transcribing, .orb.idle { opacity: 0.6; }
 /* Voice-only call: an empty, calm screen with the call controls at the bottom. */
-.blank-call { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 16px; min-height: 40vh; }
-.blank-note { color: var(--soft); font-family: var(--f-ui); font-size: 13px; opacity: .7; }
-.blank-peek { background: none; border: 0; color: var(--accent); font-family: var(--f-ui); font-size: 13px; padding: 6px; opacity: .8; }
-@keyframes breathe { 50% { transform: scale(1.25); } }
 .listen { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 2px 0; color: var(--soft); font-size: 13px; font-family: var(--f-ui); }
 .listen:hover { color: var(--accent); }
 /* Under each reply: was the AI used, which model, what it cost, and why. */
@@ -317,12 +156,9 @@ a { color: var(--accent); }
 .usage.free::before { background: #3fa66b; opacity: 1; }
 .usage.ai::before { background: #d08a2c; opacity: 1; }
 .usage .why { font-style: italic; }
-.cost-ai { opacity: .75; }
-@media (prefers-reduced-motion: reduce) { .orb.speaking { animation: none; } }
 
 /* ---------- Sefer panel ---------- */
 .sefer { position: relative; width: 44%; max-width: 620px; min-width: 380px; border-left: 1px solid var(--rule); background: var(--surface); display: flex; flex-direction: column; }
-[data-look='shtender'] .sefer { background: var(--src-bg); color: var(--src-ink); --soft: #7a6448; --rule: rgba(120, 80, 30, 0.25); --accent: #7a5a2c; --accent-soft: rgba(122, 90, 44, 0.12); --ink: #2a1c16; }
 .sefer-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); }
 .sefer-head h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
 .sefer-tabs { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; border-bottom: 1px solid var(--rule); }
@@ -385,26 +221,6 @@ table.costs th { color: var(--soft); }
 table.costs td.n, table.costs th.n { text-align: right; }
 
 /* Look picker: three miniature previews */
-.looks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.look { display: grid; gap: 6px; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); }
-.look .mini { height: 120px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule); display: flex; flex-direction: column; }
-.look.on .mini { box-shadow: 0 0 0 2px var(--accent); }
-.look b { font-size: 13px; }
-.look small { font-size: 11px; color: var(--soft); line-height: 1.35; }
-.mini .m-head { height: 22px; }
-.mini .m-src { margin: 6px 8px; height: 30px; border-radius: 3px; }
-.mini .m-line { height: 5px; margin: 4px 8px 0; border-radius: 3px; }
-.mini.daf { background: #eceee8; }
-.mini.daf .m-head { border-bottom: 1px solid #c9cec6; }
-.mini.daf .m-src { background: repeating-linear-gradient(180deg, #1c211e 0 2px, transparent 2px 6px); opacity: 0.55; }
-.mini.daf .m-line { background: #2d3b6b; opacity: 0.5; }
-.mini.shtender { background: radial-gradient(120% 80% at 50% 0%, #573824, #241812); }
-.mini.shtender .m-src { background: linear-gradient(#f3e6c9, #e9d8b3); }
-.mini.shtender .m-line { background: #c9a25a; opacity: 0.7; }
-.mini.techelet { background: #fbfcfd; }
-.mini.techelet .m-head { background: #234a8a; height: 34px; }
-.mini.techelet .m-src { background: #e7eef8; margin: 0; border-radius: 0; border-bottom: 2px solid #234a8a; }
-.mini.techelet .m-line { background: #234a8a; opacity: 0.35; }
 
 .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
 .modal-card { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 16px; max-width: 540px; width: 100%; padding: 24px; box-shadow: var(--shadow); max-height: 90dvh; overflow-y: auto; font-family: var(--f-ui); }
@@ -418,53 +234,6 @@ table.costs td.n, table.costs th.n { text-align: right; }
 
 
 /* ---------- Midnight: navy and gold, modern sans, round ח badge, dark quote boxes ---------- */
-[data-look='midnight'] {
-  --bg: #0e1320;
-  --surface: #151c2b;
-  --surface-2: #1b2334;
-  --ink: #ece8dd;
-  --soft: #98a1b3;
-  --rule: #263047;
-  --accent: #d4a94f;
-  --accent-ink: #1a1408;
-  --accent-soft: rgba(212, 169, 79, 0.12);
-  --me: #ece8dd;
-  --src-bg: #1b2334;
-  --src-ink: #ece8dd;
-  --src-rule: #263047;
-  --danger: #e2786b;
-  --scrim: rgba(0, 0, 0, 0.55);
-  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-  --f-body: 'Assistant', system-ui, sans-serif;
-  --f-ui: 'Assistant', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif;
-  --f-brand: 'Frank Ruhl Libre', serif;
-  --radius: 16px;
-  color-scheme: dark;
-}
-[data-look='midnight'] body { font-size: calc(var(--en-size, 16px) + 1px); }
-[data-look='midnight'] .brand { font-size: 30px; }
-[data-look='midnight'] .chip { border-radius: 14px; padding: 6px 14px; }
-[data-look='midnight'] .turn { grid-template-columns: 44px 1fr; gap: 14px; }
-[data-look='midnight'] .turn .letter { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--surface); font-family: var(--f-he); font-weight: 700; color: var(--accent); font-size: 20px; }
-[data-look='midnight'] .turn.me { grid-template-columns: 1fr; justify-items: end; }
-[data-look='midnight'] .turn.me .letter { display: none; }
-[data-look='midnight'] .turn.me > div { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; }
-[data-look='midnight'] .turn.me .say { background: var(--surface-2); border-radius: 18px 18px 4px 18px; padding: 10px 16px; max-width: 85%; color: var(--ink); }
-[data-look='midnight'] .turn .say strong { color: var(--accent); }
-[data-look='midnight'] .turn .say p { line-height: 1.65; }
-[data-look='midnight'] .quote { background: #1a2131; border-inline-start: 4px solid var(--accent); border-radius: 0 14px 14px 0; padding: 14px 18px; }
-[data-look='midnight'] .quote { background: rgba(212, 169, 79, 0.08); border-inline-start-width: 3px; }
-[data-look='midnight'] .quote .q-he { font-size: calc(var(--he-size, 22px) - 1px); }
-[data-look='midnight'] .quote .q-en { font-family: 'Crimson Pro', Georgia, serif; font-size: 1.22em; line-height: 1.5; }
-[data-look='midnight'] .pin { background: var(--surface); }
-[data-look='midnight'] .composer-inner { border: 1px solid var(--rule); background: var(--surface); border-radius: 28px; padding: 6px 6px 6px 18px; align-items: center; }
-[data-look='midnight'] .send { border-radius: 14px; width: 52px; height: 46px; padding: 0; }
-[data-look='midnight'] .mic { border: 0; }
-.mini.midnight { background: #0e1320; }
-.mini.midnight .m-head { border-bottom: 1px solid #263047; }
-.mini.midnight .m-src { background: #1a2131; border-left: 3px solid #d4a94f; }
-.mini.midnight .m-line { background: #ece8dd; opacity: 0.55; }
 
 /* ---------- Style lab ---------- */
 .lab { max-width: 1200px; margin: 0 auto; padding-block: 16px 60px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); font-family: var(--f-ui); height: 100dvh; overflow-y: auto; }
@@ -484,10 +253,8 @@ table.costs td.n, table.costs th.n { text-align: right; }
 @media (max-width: 999px) {
   .sefer { position: fixed; inset: 0; z-index: 45; width: 100%; max-width: none; min-width: 0; border-left: 0; }
   .sefer-head { padding-top: max(12px, env(safe-area-inset-top)); }
-  .hide-mobile { display: none; }
 }
-@media (max-width: 420px) { .looks { gap: 8px; } .look .mini { height: 90px; } }
-@media (prefers-reduced-motion: reduce) { .pulse, .dots span { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dots span { animation: none; } }
 
 /* The line the learner is on, in the Sefer panel. */
 .sefer .line.focus { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 8px; box-shadow: inset 3px 0 0 var(--accent); }
@@ -581,156 +348,19 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sefer .next-load { width: 100%; }
 
 /* ---------- New looks to try: Yerushalayim stone, Leather Shas, Vilna green, Ink and paper ---------- */
-[data-look='stone'] {
-  --bg: #ece3d2; --surface: #f6f0e4; --surface-2: #e3d7c1;
-  --ink: #2a241c; --soft: #6e5f48; --rule: #d3c19c;
-  --accent: #8a6a2f; --accent-ink: #fbf6ec; --accent-soft: rgba(138, 106, 47, 0.12);
-  --me: #6e5f48; --src-bg: #f6f0e4; --src-ink: #2a241c; --src-rule: #c9b48a;
-  --danger: #a3361f; --scrim: rgba(42, 36, 28, 0.35); --shadow: 0 12px 30px rgba(60, 45, 20, 0.16);
-  --f-body: 'Crimson Pro', Georgia, serif; --f-ui: 'Assistant', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif; --f-brand: 'Frank Ruhl Libre', serif;
-  --radius: 8px; color-scheme: light;
-}
-[data-look='stone'] .topbar { background: var(--surface-2); border-bottom: 1px solid var(--rule); }
-[data-look='stone'] .brand { color: #5a4520; }
-[data-look='stone'] .pin-inner { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
-[data-look='stone'] .quote { background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: 0; }
-[data-look='stone'] .turn .say strong { color: #5a4520; }
-
-[data-look='leather'] {
-  --bg: #2a1215; --surface: #3a171b; --surface-2: #4a2025;
-  --ink: #f0e2be; --soft: #c2a883; --rule: rgba(201, 162, 74, 0.3);
-  --accent: #c9a24a; --accent-ink: #2a1215; --accent-soft: rgba(201, 162, 74, 0.14);
-  --me: #e8d6ae; --src-bg: #f3e9d2; --src-ink: #2a1a12; --src-rule: #c9a24a;
-  --danger: #f0907a; --scrim: rgba(0, 0, 0, 0.55); --shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-  --f-body: 'Crimson Pro', Georgia, serif; --f-ui: 'Assistant', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif; --f-brand: 'Frank Ruhl Libre', serif;
-  --radius: 10px; color-scheme: dark;
-}
-[data-look='leather'] .topbar { background: #3a171b; border-bottom: 1px solid #8c6a2a; }
-[data-look='leather'] .brand { color: #e9d49a; }
-
-[data-look='vilna'] {
-  --bg: #0f2620; --surface: #143129; --surface-2: #1b3d33;
-  --ink: #ede6cc; --soft: #a9b49c; --rule: rgba(212, 180, 92, 0.26);
-  --accent: #d4b45c; --accent-ink: #0f2620; --accent-soft: rgba(212, 180, 92, 0.14);
-  --me: #e2dcc0; --src-bg: #f2eedf; --src-ink: #1c241f; --src-rule: #b79a4c;
-  --danger: #f0907a; --scrim: rgba(0, 0, 0, 0.55); --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-  --f-body: 'Spectral', Georgia, serif; --f-ui: 'Spectral', Georgia, serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif; --f-brand: 'Frank Ruhl Libre', serif;
-  --radius: 8px; color-scheme: dark;
-}
-[data-look='vilna'] .topbar { background: #143129; border-bottom: 1px solid #7c6a33; }
-[data-look='vilna'] .brand { color: #e4cf8e; }
 
 /* The two dark looks: the text itself sits on a cream page, like a real sefer, in the pinned line and the Sefer. */
-[data-look='leather'] .pin-inner, [data-look='vilna'] .pin-inner { background: var(--src-bg); color: var(--src-ink); border: 1px solid var(--src-rule); border-radius: 10px; }
-[data-look='leather'] .pin-inner .pin-head, [data-look='vilna'] .pin-inner .pin-head { color: var(--src-ink); }
-[data-look='leather'] .quote, [data-look='vilna'] .quote { background: var(--src-bg); color: var(--src-ink); border-inline-start: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 16px; }
-[data-look='leather'] .quote .q-he, [data-look='vilna'] .quote .q-he, [data-look='leather'] .quote .q-en, [data-look='vilna'] .quote .q-en { color: var(--src-ink); }
-[data-look='leather'] .sefer { --bg: #f3e9d2; --surface: #f8f0dd; --surface-2: #eadcbc; --ink: #2a1a12; --soft: #6b4e2e; --rule: #d9c398; --accent: #7a2a30; --accent-ink: #fff8ea; --accent-soft: rgba(122, 42, 48, 0.1); background: var(--bg); color: var(--ink); }
-[data-look='vilna'] .sefer { --bg: #f2eedf; --surface: #f8f5ea; --surface-2: #e6e0c9; --ink: #1c241f; --soft: #4f5a4e; --rule: #d3caa6; --accent: #1f5a48; --accent-ink: #f8f5ea; --accent-soft: rgba(31, 90, 72, 0.1); background: var(--bg); color: var(--ink); }
-
-[data-look='ink'] {
-  --bg: #f7f7f5; --surface: #ffffff; --surface-2: #efefec;
-  --ink: #111111; --soft: #6b6b66; --rule: #e2e2de;
-  --accent: #111111; --accent-ink: #ffffff; --accent-soft: rgba(17, 17, 17, 0.06);
-  --me: #6b6b66; --src-bg: #ffffff; --src-ink: #111111; --src-rule: #b8892b;
-  --danger: #b4322a; --scrim: rgba(17, 17, 17, 0.35); --shadow: 0 12px 30px rgba(17, 17, 17, 0.12);
-  --f-body: 'Assistant', system-ui, sans-serif; --f-ui: 'Assistant', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif; --f-brand: 'Frank Ruhl Libre', serif;
-  --radius: 6px; color-scheme: light;
-}
-[data-look='ink'] .topbar { background: #ffffff; border-bottom: 1px solid var(--rule); }
-[data-look='ink'] .pin-inner { background: #ffffff; border: 1px solid var(--rule); border-inline-start: 3px solid #b8892b; border-radius: 0; }
-[data-look='ink'] .quote { background: #ffffff; border: 1px solid var(--rule); border-inline-start: 3px solid #b8892b; border-radius: 0; }
-[data-look='ink'] .turn .say strong { color: #8a6418; }
-[data-look='ink'] .sefer .line.focus, [data-look='ink'] .comm { border-inline-start-color: #b8892b; }
 
 /* Previews in the look picker */
-.mini.stone { background: #ece3d2; }
-.mini.stone .m-head { background: #e3d7c1; border-bottom: 1px solid #c9b48a; }
-.mini.stone .m-src { background: #f6f0e4; border: 1px solid #d6c39b; }
-.mini.stone .m-line { background: #8a6a2f; opacity: 0.6; }
-.mini.leather { background: #2a1215; }
-.mini.leather .m-head { background: #3a171b; border-bottom: 1px solid #8c6a2a; }
-.mini.leather .m-src { background: #f3e9d2; border: 1px solid #c9a24a; }
-.mini.leather .m-line { background: #c9a24a; opacity: 0.75; }
-.mini.vilna { background: #0f2620; }
-.mini.vilna .m-head { background: #143129; border-bottom: 1px solid #7c6a33; }
-.mini.vilna .m-src { background: #f2eedf; border: 1px solid #b79a4c; }
-.mini.vilna .m-line { background: #d4b45c; opacity: 0.7; }
-.mini.ink { background: #f7f7f5; }
-.mini.ink .m-head { background: #ffffff; border-bottom: 1px solid #e2e2de; }
-.mini.ink .m-src { background: #ffffff; border: 1px solid #e2e2de; border-left: 3px solid #b8892b; }
-.mini.ink .m-line { background: #111111; opacity: 0.5; }
-[data-look='leather'] .pin-head .ref, [data-look='leather'] .pin-head .en-ref, [data-look='leather'] .pin-head button { color: #7a2a30; }
-[data-look='vilna'] .pin-head .ref, [data-look='vilna'] .pin-head .en-ref, [data-look='vilna'] .pin-head button { color: #1f5a48; }
 
 /* ---------- Fonts, layout and texture for the new looks ---------- */
 /* Yerushalayim stone: a real limestone surface (soft layered tones and a fine grain), carved cards, Bellefair titles. */
-[data-look='stone'] {
-  --f-body: 'Cormorant Garamond', 'Crimson Pro', Georgia, serif; --f-ui: 'Assistant', system-ui, sans-serif; --f-brand: 'Bellefair', 'Frank Ruhl Libre', serif;
-  --stone-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .38 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --stone-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .25 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
-[data-look='stone'] body {
-  background-color: #e9dfcb;
-  background-image: var(--stone-grain), var(--stone-veins),
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(255, 250, 238, 0.75), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 80%, rgba(196, 170, 122, 0.35), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 60% 40%, rgba(222, 205, 170, 0.5), transparent 70%);
-  background-attachment: fixed;
-  font-size: calc(var(--en-size, 16px) + 2px);
-}
-[data-look='stone'] .topbar { background: rgba(214, 196, 160, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid rgba(138, 106, 47, 0.35); box-shadow: 0 1px 0 rgba(255, 250, 238, 0.6); }
-[data-look='stone'] .brand { font-weight: 400; font-size: 30px; letter-spacing: .5px; color: #6a4f22; }
-[data-look='stone'] .pin-inner { background: rgba(250, 245, 234, 0.82); box-shadow: inset 0 1px 3px rgba(90, 69, 32, 0.18), 0 1px 0 rgba(255, 255, 255, 0.7); border: 1px solid rgba(138, 106, 47, 0.28); }
-[data-look='stone'] .turn { grid-template-columns: 1fr; }
-[data-look='stone'] .turn.them .say { background: rgba(250, 245, 234, 0.72); border: 1px solid rgba(138, 106, 47, 0.22); border-radius: 12px; padding: 12px 16px; box-shadow: inset 0 1px 2px rgba(90, 69, 32, 0.12); }
-[data-look='stone'] .turn.me { justify-items: end; }
-[data-look='stone'] .turn.me .say { background: rgba(138, 106, 47, 0.12); border-radius: 12px 12px 3px 12px; padding: 9px 14px; max-width: 85%; color: var(--ink); font-style: italic; }
-[data-look='stone'] .sefer { background: rgba(247, 241, 229, 0.9); }
-[data-look='stone'] .composer-inner { background: rgba(250, 245, 234, 0.85); border: 1px solid rgba(138, 106, 47, 0.3); border-radius: 14px; padding: 6px 6px 6px 14px; align-items: center; }
 
 /* Leather Shas: EB Garamond, a gold-tooled header like the spine of a Shas, the chavrusa's words on cream pages. */
-[data-look='leather'] { --f-body: 'EB Garamond', Georgia, serif; --f-ui: 'EB Garamond', Georgia, serif; --f-brand: 'Bellefair', 'Frank Ruhl Libre', serif; }
-[data-look='leather'] body { background-color: #2a1215; background-image: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(122, 42, 48, 0.55), transparent 70%); background-attachment: fixed; font-size: calc(var(--en-size, 16px) + 1px); }
-[data-look='leather'] .topbar { border-bottom: 0; box-shadow: inset 0 -1px 0 #c9a24a, inset 0 -4px 0 #3a171b, inset 0 -5px 0 rgba(201, 162, 74, 0.55); padding-bottom: 14px; }
-[data-look='leather'] .brand { font-weight: 400; font-size: 30px; letter-spacing: 1px; color: #e9d49a; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); }
-[data-look='leather'] .turn { grid-template-columns: 1fr; }
-[data-look='leather'] .turn.them .say { background: #f3e9d2; color: #2a1a12; border-radius: 4px; padding: 14px 18px; box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.5), 0 8px 22px rgba(0, 0, 0, 0.35); }
-[data-look='leather'] .turn.them .say strong { color: #7a2a30; }
-[data-look='leather'] .turn.me { justify-items: end; }
-[data-look='leather'] .turn.me .say { color: #e8d6ae; font-style: italic; border-inline-end: 2px solid #c9a24a; padding: 2px 12px; max-width: 85%; text-align: right; }
-[data-look='leather'] .composer-inner { border: 1px solid rgba(201, 162, 74, 0.5); border-radius: 6px; background: #3a171b; padding: 6px 6px 6px 14px; align-items: center; }
 
 /* Vilna green: Libre Baskerville, brass double rules, the chavrusa's words on cream pages, your words in green. */
-[data-look='vilna'] { --f-body: 'Libre Baskerville', Georgia, serif; --f-ui: 'Libre Baskerville', Georgia, serif; --f-brand: 'David Libre', 'Frank Ruhl Libre', serif; }
-[data-look='vilna'] body { font-size: calc(var(--en-size, 16px) - 1px); background-color: #0f2620; background-image: radial-gradient(ellipse 90% 60% at 50% 110%, rgba(212, 180, 92, 0.08), transparent 70%); background-attachment: fixed; }
-[data-look='vilna'] .topbar { border-bottom: 3px double #b79a4c; }
-[data-look='vilna'] .brand { font-size: 28px; color: #e4cf8e; }
-[data-look='vilna'] .turn { grid-template-columns: 1fr; }
-[data-look='vilna'] .turn.them .say { background: #f2eedf; color: #1c241f; border: 3px double #b79a4c; border-radius: 2px; padding: 12px 16px; line-height: 1.7; }
-[data-look='vilna'] .turn.them .say strong { color: #1f5a48; }
-[data-look='vilna'] .turn.me { justify-items: end; }
-[data-look='vilna'] .turn.me .say { background: #1f5a48; color: #f2eedf; border-radius: 14px 14px 2px 14px; padding: 9px 14px; max-width: 85%; }
-[data-look='vilna'] .composer-inner { border: 1px solid #b79a4c; border-radius: 4px; background: #143129; padding: 6px 6px 6px 14px; align-items: center; }
 
 /* Ink and paper: Inter, lots of white space, the brand set large, a single gold rule marking the chavrusa. */
-[data-look='ink'] { --f-body: 'Inter', system-ui, sans-serif; --f-ui: 'Inter', system-ui, sans-serif; }
-[data-look='ink'] .topbar { padding-top: max(14px, env(safe-area-inset-top)); padding-bottom: 14px; }
-[data-look='ink'] .brand { font-size: 32px; font-weight: 700; color: #111; letter-spacing: -0.5px; }
-[data-look='ink'] .thread-inner { gap: 26px; }
-[data-look='ink'] .turn { grid-template-columns: 3px 1fr; gap: 16px; }
-[data-look='ink'] .turn .bar { display: block; background: #b8892b; }
-[data-look='ink'] .turn.me { grid-template-columns: 1fr; justify-items: end; }
-[data-look='ink'] .turn.me .bar { display: none; }
-[data-look='ink'] .turn.me .say { background: #111; color: #fff; border-radius: 18px 18px 4px 18px; padding: 10px 16px; max-width: 85%; }
-[data-look='ink'] .turn.them .say { line-height: 1.7; letter-spacing: -0.1px; }
-[data-look='ink'] .composer-inner { border: 1px solid #111; border-radius: 999px; padding: 4px 4px 4px 18px; align-items: center; background: #fff; }
-[data-look='ink'] .send { border-radius: 50%; width: 42px; height: 42px; padding: 0; background: #111; color: #fff; }
-[data-look='stone'] .turn.me > div, [data-look='leather'] .turn.me > div, [data-look='vilna'] .turn.me > div, [data-look='ink'] .turn.me > div { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; max-width: 100%; }
 
 /* ---------- Layered textures ---------- */
 :root {
@@ -747,45 +377,13 @@ table.costs td.n, table.costs th.n { text-align: right; }
 }
 
 /* Leather Shas: pebbled leather with creases, worn lighter in the middle and darker at the edges. */
-[data-look='leather'] body {
-  background-color: #2a1215;
-  background-image:
-    var(--tx-grain-dark), var(--tx-crease),
-    radial-gradient(ellipse 75% 55% at 50% 35%, rgba(140, 52, 58, 0.55), transparent 70%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-  background-size: 220px 220px, 600px 600px, auto, auto;
-}
-[data-look='leather'] .topbar { background-color: #3a171b; background-image: var(--tx-grain-dark), linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent); }
 /* Cream pages: parchment fibers and a soft warm patina. */
-[data-look='leather'] .turn.them .say, [data-look='vilna'] .turn.them .say,
-[data-look='leather'] .pin-inner, [data-look='vilna'] .pin-inner,
-[data-look='leather'] .quote, [data-look='vilna'] .quote,
-[data-look='leather'] .sefer, [data-look='vilna'] .sefer {
-  background-image: var(--tx-parchment), radial-gradient(ellipse 90% 80% at 30% 20%, rgba(255, 252, 240, 0.6), transparent 70%), radial-gradient(ellipse 80% 70% at 85% 90%, rgba(170, 130, 70, 0.14), transparent 70%);
-}
 
 /* Vilna green: woven baize like an old reading table, with lamplight falling on it. */
-[data-look='vilna'] body {
-  background-color: #0f2620;
-  background-image:
-    var(--tx-grain-dark),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(232, 200, 120, 0.16), transparent 70%),
-    radial-gradient(ellipse 130% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
-  background-size: 220px 220px, auto, auto, auto, auto;
-}
-[data-look='vilna'] .topbar { background-color: #143129; background-image: var(--tx-grain-dark); }
 
 /* Ink and paper: fine paper fibers and a faint warm tone, still crisp. */
-[data-look='ink'] body { background-color: #f7f7f5; background-image: var(--tx-paper), radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 252, 244, 0.9), transparent 70%); }
-[data-look='ink'] .sefer, [data-look='ink'] .pin-inner { background-image: var(--tx-paper); }
 
 /* Stone: a third layer, tiny pits in the limestone. */
-[data-look='stone'] body { background-image: var(--stone-grain), var(--tx-mottle-light), var(--stone-veins),
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(255, 250, 238, 0.75), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 80%, rgba(196, 170, 122, 0.35), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 60% 40%, rgba(222, 205, 170, 0.5), transparent 70%); }
 .fp { display: grid; gap: 6px; }
 .fp-cur, .fp-opt { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 10px 12px; color: var(--ink); cursor: pointer; }
 .fp-cur { grid-template-columns: 1fr auto; }
@@ -800,26 +398,6 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sefer .prev-sec { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--rule); }
 
 /* Ink and stone: light grey limestone (layered tones, veins and grain) under crisp black ink and a gold line. */
-[data-look='ink'] {
-  --bg: #e9e8e4; --surface: rgba(255, 255, 255, 0.82); --surface-2: #e1e0db; --rule: #d3d1ca;
-  --grey-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .36 0 0 0 0 .34 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grey-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .48 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-  --grey-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .98 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-}
-[data-look='ink'] body {
-  background-color: #e6e5e1;
-  background-image: var(--grey-grain), var(--grey-mottle), var(--grey-veins),
-    radial-gradient(ellipse 70% 50% at 15% 8%, rgba(255, 255, 255, 0.8), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 85%, rgba(150, 148, 140, 0.25), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 60% 45%, rgba(215, 213, 207, 0.55), transparent 70%);
-  background-attachment: fixed;
-}
-[data-look='ink'] .topbar { background: rgba(240, 239, 235, 0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid rgba(17, 17, 17, 0.12); }
-[data-look='ink'] .pin-inner { background: rgba(255, 255, 255, 0.82); box-shadow: inset 0 1px 3px rgba(40, 40, 36, 0.12), 0 1px 0 rgba(255, 255, 255, 0.8); }
-[data-look='ink'] .turn.them .say { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(17, 17, 17, 0.08); border-radius: 10px; padding: 12px 16px; box-shadow: inset 0 1px 2px rgba(40, 40, 36, 0.08); }
-[data-look='ink'] .sefer { background: rgba(250, 250, 248, 0.92); background-image: none; }
-[data-look='ink'] .composer-inner { background: rgba(255, 255, 255, 0.88); }
-.mini.ink { background: #e6e5e1; }
 .sefer .daf-bar { position: sticky; bottom: 8px; margin: 18px 0 0; width: max-content; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--rule); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); z-index: 5; font-family: var(--f-ui); }
 .sefer .daf-bar button { background: none; border: none; color: var(--accent); font-size: 20px; line-height: 1; width: 34px; height: 30px; border-radius: 999px; cursor: pointer; }
 .sefer .daf-bar button:disabled { opacity: 0.3; }
@@ -828,10 +406,6 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sefer .daf-now small { font-size: 12px; color: var(--soft); }
 
 /* Panels over the conversation (the Sefer, drawers) must be solid: nothing showing through from behind. */
-[data-look='ink'] { --surface: #fbfbf9; }
-[data-look='ink'] .sefer { background-color: #f8f8f6; background-image: var(--tx-paper); }
-[data-look='stone'] .sefer { background-color: #f4eee2; }
-[data-look='stone'] .drawer, [data-look='ink'] .drawer, [data-look='stone'] .modal-card, [data-look='ink'] .modal-card { background-color: var(--surface); }
 
 /* The daf counter: small, low, out of the way. In full screen it sits in the corner, level with Talk and Exit. */
 .sefer .daf-bar { bottom: 2px; margin: 12px 0 0; gap: 0; padding: 1px 2px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.14); opacity: 0.92; }
@@ -842,20 +416,6 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sefer.full .daf-bar { position: fixed; left: 14px; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; z-index: 61; }
 
 /* Ink and stone, lighter: a pale grey stone, softer veins and grain. */
-[data-look='ink'] {
-  --bg: #f3f2ef; --surface-2: #ebeae6; --rule: #dcdad4;
-  --grey-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .4 0 0 0 0 .38 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grey-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .6 0 0 0 0 .58 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
-[data-look='ink'] body {
-  background-color: #f1f0ed;
-  background-image: var(--grey-grain), var(--grey-mottle), var(--grey-veins),
-    radial-gradient(ellipse 75% 55% at 15% 8%, rgba(255, 255, 255, 0.9), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 85%, rgba(170, 168, 160, 0.12), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 55% 45%, rgba(255, 255, 255, 0.45), transparent 70%);
-}
-[data-look='ink'] .topbar { background: rgba(248, 247, 244, 0.7); }
-.mini.ink { background: #f1f0ed; }
 /* The counter sits in the bottom-left corner of the Sefer, the same low spot as in full screen. */
 .sefer .daf-bar, .sefer.full .daf-bar { position: absolute; left: 14px; bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; z-index: 61; }
 .sefer.full .daf-bar { position: fixed; }
@@ -873,91 +433,23 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .min { position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 720px; width: 100%; margin: 0 auto; color: var(--ink); font-family: var(--f-ui); }
 .min .he { font-family: var(--f-he); }
-.min-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
-.min-icon { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; }
-.min-icon:hover { background: var(--accent-soft); }
-.min-place { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 0; background: transparent; color: var(--ink); cursor: pointer; padding: 4px 8px; min-width: 0; }
-.min-place .he { font-size: 18px; font-weight: 500; }
-.min-place small { font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--soft); }
-.min-place.left { align-items: flex-start; padding-left: 0; }
-.min-brand { font-family: var(--f-brand); font-size: 22px; font-weight: 700; flex: 1; }
-.min-pill { border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); padding: 6px 14px; font-size: 15px; cursor: pointer; }
-.min-menu { position: absolute; right: 14px; top: calc(100% - 4px); z-index: 30; display: flex; flex-direction: column; min-width: 240px; padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--shadow); }
-.min-menu button, .min-menu a { text-align: left; padding: 12px 14px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; border-radius: 10px; text-decoration: none; cursor: pointer; }
-.min-menu button:hover, .min-menu a:hover { background: var(--accent-soft); }
-.min-rule { height: 1px; margin: 0 22px; background: var(--rule); }
-.min-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 8px; }
 
 /* The text */
 .min-text { display: flex; flex-direction: column; gap: 14px; }
-.min-line { display: flex; flex-direction: column; gap: 8px; transition: opacity .25s; }
-.min-line.dim { opacity: 0.38; }
-.min-line.on { padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.min-he { all: unset; cursor: pointer; display: block; direction: rtl; text-align: justify; font-family: var(--f-he); font-size: var(--he-size, 24px); line-height: 1.8; color: var(--ink); }
-.min-he.rashi { font-size: var(--comm-size, 20px); }
-.min-en { margin: 0; font-family: var(--f-body); font-size: var(--en-size, 16px); line-height: 1.55; color: var(--soft); }
-.min-comm { margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
-.min-comm p { margin: 4px 0 0; font-size: var(--comm-size, 20px); line-height: 1.7; text-align: justify; }
-.min-comm-title { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
 
 /* The conversation */
-.min-thread { display: flex; flex-direction: column; gap: 18px; }
-.min-them { font-family: var(--f-body); font-size: calc(var(--en-size, 16px) + 2px); line-height: 1.6; }
-.min-them p { margin: 0 0 8px; } .min-them p:last-child { margin-bottom: 0; }
-.min-them .quote { background: none; border: 0; border-radius: 0; padding: 0 0 12px; margin: 4px 0 10px; box-shadow: inset 0 -1px 0 var(--rule); }
-.min-me { align-self: flex-end; max-width: 82%; text-align: right; font-family: var(--f-body); font-style: italic; font-size: calc(var(--en-size, 16px) + 1px); line-height: 1.5; color: var(--soft); }
-.min-event { align-self: center; font-size: 12px; color: var(--soft); text-align: center; }
-.min-error { align-self: center; font-size: 13px; color: var(--danger); text-align: center; }
 
 /* Caption, controls, status (The page) */
-.min-caption { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 28px 4px; }
-.min-grip { display: block; width: 36px; height: 4px; border-radius: 2px; background: var(--rule); }
-.min-caption-text { text-align: center; font-family: var(--f-body); font-style: italic; font-size: calc(var(--en-size, 16px) + 1px); line-height: 1.45; color: var(--ink); max-height: 4.4em; overflow: hidden; }
-.min-controls { display: flex; align-items: center; justify-content: center; gap: 30px; padding: 12px 0 4px; }
-.min-step { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.min-step:disabled { opacity: .35; }
-.min-talk { width: 74px; height: 74px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px var(--accent-soft); cursor: pointer; transition: transform .15s; }
-.min-talk.live { animation: minbreath 2.4s ease-in-out infinite; }
-@keyframes minbreath { 0%, 100% { box-shadow: 0 0 0 8px var(--accent-soft); } 50% { box-shadow: 0 0 0 16px var(--accent-soft); } }
-.min-status { text-align: center; font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--soft); padding: 6px 20px max(18px, env(safe-area-inset-bottom)); min-height: 14px; }
-.min-status.overlay { position: absolute; left: 0; right: 0; bottom: 74px; padding: 0 20px; pointer-events: none; }
 
 /* The conversation sheet (The page) */
-.min-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
-.min-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 720px; margin: 0 auto; height: 82dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: var(--shadow); padding: 0 22px; }
-.min-sheet .min-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 0 12px; }
-.min-grip-btn { all: unset; cursor: pointer; align-self: center; padding: 12px 40px; }
 
 /* Typing */
-.min-compose { display: flex; gap: 10px; align-items: center; padding: 8px 18px max(18px, env(safe-area-inset-bottom)); }
-.min-compose input { flex: 1; min-width: 0; height: 48px; border-radius: 24px; border: 1px solid var(--rule); padding: 0 18px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
-.min-compose input:focus { outline: none; border-color: var(--accent); }
-.min-round { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.min-round.live { animation: minbreath 2.4s ease-in-out infinite; }
 
 /* Chips (Quiet chat, Shtender) */
-.min-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 22px 2px; }
-.min-chips.tight { padding: 10px 0 0; }
-.min-chips button { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
-.min-chips button.he { font-size: 15px; }
 
 /* Welcome */
-.min-welcome { display: flex; flex-direction: column; gap: 10px; padding-top: 6vh; }
-.min-welcome h1 { margin: 0; font-size: 56px; font-weight: 700; }
-.min-welcome p { margin: 0 0 14px; color: var(--soft); font-family: var(--f-body); font-size: 19px; }
-.min-starters { display: flex; flex-direction: column; }
-.min-starters button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 0; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
-.min-starters button:last-child { border-bottom: 1px solid var(--rule); }
-.min-starters i { font-style: normal; color: var(--soft); font-size: 17px; }
 
 /* C · Shtender */
-.min-shtender .min-top { flex: 0 0 56%; min-height: 0; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 24px 12px; background: var(--surface); border-bottom: 1px solid var(--rule); }
-.min-shtender .min-top .min-text { flex: 1; min-height: 0; overflow-y: auto; padding-top: 8px; }
-.min-top-head { position: relative; display: flex; align-items: center; justify-content: space-between; }
-.min-shtender .min-bottom { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 24px 8px; }
-.min-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px max(18px, env(safe-area-inset-bottom)); }
-.min-talk-pill { height: 50px; padding: 0 26px; border-radius: 25px; border: 0; background: var(--ink); color: var(--bg); font: inherit; font-size: 15px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
-.min-talk-pill.live { background: var(--accent); color: var(--accent-ink); }
 
 /* On a wide screen the Sefer can still sit beside the minimal layout. */
 .app.is-min .main { align-items: stretch; }
@@ -968,17 +460,11 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .sefer .move, .min .move { font-size: calc(var(--en-size, 16px) + 1px); font-weight: 500; line-height: 1.45; margin: 18px 0 8px; }
 
 /* ---------- Sefer only: the Sefer is the whole app, the chavrusa in a small dock below ---------- */
-.app.is-sefer-home { flex-direction: column; height: 100dvh; }
 .sefer.home { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; width: 100%; max-width: 900px; min-width: 0; margin: 0 auto; border: 0; }
 .sefer.home .sefer-head { padding-top: max(10px, env(safe-area-inset-top)); }
 .sefer.home .daf-bar { position: absolute; left: 12px; bottom: 10px; }
 .sefer.full.home { position: fixed; inset: 0; z-index: 60; max-width: none; }
 .sefer.full.home .daf-bar { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); }
-.min-dock { flex: none; width: 100%; max-width: 900px; margin: 0 auto; background: var(--surface); border-top: 1px solid var(--rule); font-family: var(--f-ui); color: var(--ink); }
-.min-dock .min-caption { padding: 8px 22px 0; }
-.min-dock .min-caption-text { max-height: 2.9em; font-size: var(--en-size, 16px); }
-.min-status.inline { padding: 0; min-height: 0; }
-.min-dock .min-compose { padding-top: 8px; }
 .home-empty { text-align: center; padding: 10vh 10px 0; }
 .home-empty p { font-size: 17px; line-height: 1.6; color: var(--soft); }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -992,21 +478,16 @@ table.costs td.n, table.costs th.n { text-align: right; }
 .min-tabs { display: flex; gap: 4px; margin: 0 22px 6px; padding: 3px; border-radius: 999px; background: var(--accent-soft); align-self: center; }
 .min-tabs button { border: 0; background: transparent; color: var(--soft); font: inherit; font-size: 13px; padding: 7px 18px; border-radius: 999px; cursor: pointer; }
 .min-tabs button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-.min-sefer { flex: 1; min-height: 0; display: flex; }
 .sefer.embedded { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 0; width: 100%; max-width: none; min-width: 0; border: 0; background: transparent; }
 .sefer.embedded .sefer-tabs, .sefer.embedded .sefer-tools { border-bottom: 0; padding-left: 22px; padding-right: 22px; }
 .sefer.embedded .sefer-tools .toggle { font-size: 12px; padding: 4px 10px; }
 .sefer.embedded .sefer-body { padding-left: 22px; padding-right: 22px; }
 .sefer.embedded .daf-bar { position: absolute; left: 14px; bottom: 8px; }
 .sefer.embedded .line.focus { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.min-quiet .min-caption { padding: 8px 26px 2px; }
-.min-quiet .min-caption-text { max-height: 2.9em; font-size: var(--en-size, 16px); }
 
 /* Quiet chat's text: just the text. Its options are in the ⋯ menu; no toolbars, tabs of sources, page buttons or title block. */
 .sefer.embedded .sefer-tabs, .sefer.embedded .sefer-tools, .sefer.embedded .page-turn, .sefer.embedded .lib-trail, .sefer.embedded .sefer-title, .sefer.embedded .alt-note { display: none; }
 .sefer.embedded .sefer-body { padding-top: 6px; }
-.min-check { float: right; color: var(--soft); font-size: 13px; }
-.min-menu-rule { display: block; height: 1px; margin: 4px 8px; background: var(--rule); }
 
 /* No line down the left side of the text: the line you're on is just softly shaded; steps and commentaries without a side rule. */
 .sefer .line.focus { box-shadow: none; border-radius: 10px; }
@@ -1020,114 +501,37 @@ table.costs td.n, table.costs th.n { text-align: right; }
 /* Quiet chat's text: nothing marks the line you're on — no shading, no box, no side line. */
 .sefer.embedded .line.focus, .sefer.embedded .line.open { background: none; box-shadow: none; }
 .sefer.embedded .comm { background: none; padding-left: 0; padding-right: 0; }
-.min-them .quote, [data-look] .min-them .quote { border: 0; border-inline-start: 0; background: none; border-radius: 0; padding: 0 0 12px; }
 /* Quiet chat: a small, quiet top line. */
-.min-quiet .min-head { padding: max(8px, env(safe-area-inset-top)) 14px 4px; gap: 4px; }
-.min-quiet .min-brand { font-size: 16px; font-weight: 600; }
-.min-quiet .min-pill { padding: 3px 10px; font-size: 13px; border-color: transparent; }
-.min-quiet .min-pill .he { font-size: 14px; }
-.min-quiet .min-icon { width: 36px; height: 36px; }
-.min-quiet .min-icon svg { width: 18px; height: 18px; }
 
 /* Quiet chat: Talk and a small keyboard; the casual conversation. */
-.min-bar.quiet { justify-content: space-between; padding-top: 6px; }
-.min-typing { display: flex; align-items: center; gap: 4px; padding-right: 10px; }
-.min-typing .min-compose { flex: 1; padding-right: 4px; }
-.min-thread.casual { gap: 12px; }
-.min-them-group { display: flex; flex-direction: column; gap: 8px; max-width: 92%; }
-.min-them-group .c-say { font-family: var(--f-body); font-size: calc(var(--en-size, 16px) + 1px); line-height: 1.55; }
-.min-them-group .c-say p { margin: 0 0 6px; } .min-them-group .c-say p:last-child { margin: 0; }
-.min-them-group .c-he { margin: 4px 0 0; font-family: var(--f-he); font-size: var(--he-size, 22px); line-height: 1.7; text-align: right; }
-.min-them-group .c-en { margin: 0; font-family: var(--f-body); font-style: italic; font-size: var(--en-size, 16px); line-height: 1.5; color: var(--soft); }
 /* Quiet chat: one low row at the bottom. */
-.min-row { display: flex; align-items: center; gap: 6px; padding: 4px 12px max(6px, env(safe-area-inset-bottom)); }
-.min-row-chips { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.min-row-chips::-webkit-scrollbar { display: none; }
-.min-row-chips button { flex: none; height: 32px; padding: 0 11px; border-radius: 16px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
-.min-round.small { width: 40px; height: 40px; }
-.min-status.slim { padding: 2px 20px 0; }
-.min-quiet .min-caption { padding: 6px 24px 0; }
-.min-quiet .min-typing .min-compose { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 
 /* Ink and stone: a touch more layering, still a light stone. */
-[data-look='ink'] {
-  --grey-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .38 0 0 0 0 .36 0 0 0 .27 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grey-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .56 0 0 0 0 .56 0 0 0 0 .54 0 0 0 .75 -.24'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
-[data-look='ink'] body {
-  background-image: var(--grey-grain), var(--grey-mottle), var(--grey-veins),
-    radial-gradient(ellipse 75% 55% at 12% 6%, rgba(255, 255, 255, 0.85), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 30%, rgba(160, 158, 150, 0.14), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 85% 88%, rgba(150, 148, 140, 0.18), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 25% 70%, rgba(175, 172, 165, 0.12), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 55% 45%, rgba(255, 255, 255, 0.4), transparent 70%);
-}
 
 /* Quiet chat: no shading on a line under your finger (touch keeps :hover). */
 .sefer.embedded .line:hover { background: none; }
 .sefer.embedded .sefer-body { touch-action: manipulation; }
 /* Quiet chat, full screen: just the text, with exit and Talk at the bottom right. */
-.min-quiet.full .min-sefer { padding-top: env(safe-area-inset-top); }
-.min-quiet.full .sefer.embedded .sefer-body { padding-bottom: 76px; }
 .min-full-ctl { position: fixed; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; z-index: 40; }
 .min-full-ctl .min-exit { width: 40px; height: 40px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--rule); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--soft); }
 
 /* Full screen: the text runs all the way to the top and slides under a soft, blurred edge (like the Claude app). */
-.min-quiet.full { position: fixed; inset: 0; height: auto; max-width: none; }
-.min-quiet.full .min-sefer { padding-top: 0; }
-.min-quiet.full .sefer.embedded .sefer-body { padding-top: calc(env(safe-area-inset-top) + 14px); max-width: 720px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 .min-full-veil { position: fixed; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 22px); z-index: 35; pointer-events: none;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 80%, transparent), color-mix(in srgb, var(--bg) 0%, transparent));
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent); mask-image: linear-gradient(to bottom, #000 55%, transparent); }
 
 /* Yerushalayim stone, lighter: less brown, a paler limestone (same bronze accent). */
-[data-look='stone'] {
-  --bg: #f2ede3; --surface: #f9f6ef; --surface-2: #ebe4d7; --rule: #ddd2bd; --src-bg: #f9f6ef; --src-rule: #d4c7ad;
-  --soft: #72664f;
-  --stone-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .44 0 0 0 0 .39 0 0 0 0 .3 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --stone-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .56 0 0 0 0 .5 0 0 0 0 .4 0 0 0 .8 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
-[data-look='stone'] body {
-  background-color: #f0eadf;
-  background-image: var(--stone-grain), var(--tx-mottle-light), var(--stone-veins),
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(255, 252, 245, 0.8), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 80%, rgba(200, 186, 160, 0.26), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 60% 40%, rgba(232, 222, 204, 0.45), transparent 70%);
-}
-[data-look='stone'] .topbar { background: rgba(232, 223, 207, 0.55); }
-[data-look='stone'] .sefer { background-color: #f7f3eb; }
-.mini.stone { background: #f2ede3; }
 
 /* Yerushalayim stone, light but with its layers and contours back. */
-[data-look='stone'] {
-  --stone-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .36 0 0 0 0 .29 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --stone-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .36 0 0 0 1 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-  --stone-beds: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .007' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .57 0 0 0 0 .48 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
-}
-[data-look='stone'] body {
-  background-image: var(--stone-grain), var(--tx-mottle-light), var(--stone-veins), var(--stone-beds),
-    radial-gradient(ellipse 70% 50% at 15% 8%, rgba(255, 252, 245, 0.8), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 85% 28%, rgba(196, 184, 160, 0.22), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 90% 85%, rgba(190, 176, 150, 0.3), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 20% 65%, rgba(200, 188, 165, 0.2), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 60% 45%, rgba(255, 252, 245, 0.35), transparent 70%);
-}
 
 /* Quiet chat: the text sits right on the stone in every look (no flat panel), and the daf counter is solid. */
 [data-look] .sefer.embedded { background: transparent; background-image: none; }
 .sefer.embedded .daf-bar { opacity: 1; background: var(--surface); }
 
 /* Full screen keeps the same frame as Quiet chat, so Talk stays exactly where it was. */
-.min-quiet.full { position: relative; inset: auto; height: 100dvh; max-width: 720px; }
-.min-quiet.full .sefer.embedded .sefer-body { padding-bottom: 40px; }
 
 /* Full screen: the words run right up to the top edge and fade out softly as they leave. */
-.min-quiet.full .sefer.embedded .sefer-body {
-  padding-top: calc(env(safe-area-inset-top) + 10px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(env(safe-area-inset-top) + 34px));
-  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(env(safe-area-inset-top) + 34px));
-}
 /* Quiet chat: the daf counter sits in the bottom row, level with Talk (after the keyboard). */
 .daf-dock .daf-bar {
   position: fixed; z-index: 45; margin: 0; width: max-content; display: flex; align-items: center; gap: 0; padding: 1px 2px;
@@ -1144,16 +548,6 @@ body[data-hide-daf] .daf-dock { display: none; }
 
 /* Full screen in Quiet chat: the page itself scrolls (not a box inside it), so Safari slides the words up under its top edge. */
 body[data-full] .app, body[data-full] .main { height: auto; min-height: 100dvh; overflow: visible; display: block; }
-body[data-full] .min-quiet.full { height: auto; min-height: 100dvh; display: block; }
-body[data-full] .min-quiet.full .min-sefer { display: block; }
-body[data-full] .min-quiet.full .sefer.embedded { display: block; overflow: visible; }
-body[data-full] .min-quiet.full .sefer.embedded .sefer-body {
-  overflow: visible; padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: 110px;
-  -webkit-mask-image: none; mask-image: none;
-}
-body[data-full] .min-quiet.full .min-row {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 720px; box-sizing: border-box; z-index: 44;
-}
 /* Daf counter in the bottom row: a little larger, still level with Talk. */
 .daf-dock .daf-bar { bottom: calc(max(6px, env(safe-area-inset-bottom)) + 4px); padding: 2px 3px; }
 .daf-dock .daf-bar button { font-size: 19px; width: 30px; height: 28px; }
@@ -1162,75 +556,32 @@ body[data-full] .min-quiet.full .min-row {
 .daf-dock .daf-now small { font-size: 12.5px; }
 
 /* Full screen: nothing spans the bottom edge (Safari turns a full-width bottom bar into a solid strip). Only Talk, same spot. */
-body[data-full] .min-quiet.full .min-row { left: auto; right: max(0px, calc(50% - 360px)); transform: none; width: auto; max-width: none; }
-body[data-full] .min-quiet.full .min-row > .min-icon, body[data-full] .min-quiet.full .min-row-chips { display: none; }
 
 /* Ink and stone, a touch whiter: brighter base, same grain and veins, softer grey patches. */
-[data-look='ink'] { --bg: #f7f7f5; --surface-2: #f0efec; --rule: #e0ded9; }
-[data-look='ink'] body {
-  background-color: #f6f6f4;
-  background-image: var(--grey-grain), var(--grey-mottle), var(--grey-veins),
-    radial-gradient(ellipse 80% 60% at 12% 6%, rgba(255, 255, 255, 0.95), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 30%, rgba(160, 158, 150, 0.1), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 85% 88%, rgba(150, 148, 140, 0.13), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 25% 70%, rgba(175, 172, 165, 0.09), transparent 70%),
-    radial-gradient(ellipse 65% 55% at 55% 45%, rgba(255, 255, 255, 0.5), transparent 70%);
-}
-[data-look='ink'] .topbar { background: rgba(250, 250, 248, 0.7); }
-.mini.ink { background: #f6f6f4; }
-[data-look='ink'] {
-  --grey-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .52 0 0 0 0 .5 0 0 0 .95 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-}
 
 /* Ink and stone, lighter still: whiter base, paler veins and patches (the contours stay, just softer). */
-[data-look='ink'] {
-  --bg: #fafaf9; --surface-2: #f3f2f0; --rule: #e4e2de;
-  --grey-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .014' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .62 0 0 0 0 .6 0 0 0 .7 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
-  --grey-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .45 0 0 0 0 .43 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-[data-look='ink'] body {
-  background-color: #f9f9f8;
-  background-image: var(--grey-grain), var(--grey-mottle), var(--grey-veins),
-    radial-gradient(ellipse 80% 60% at 12% 6%, rgba(255, 255, 255, 0.95), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 88% 30%, rgba(170, 168, 160, 0.06), transparent 70%),
-    radial-gradient(ellipse 60% 60% at 85% 88%, rgba(160, 158, 150, 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 25% 70%, rgba(180, 177, 170, 0.06), transparent 70%),
-    radial-gradient(ellipse 65% 55% at 55% 45%, rgba(255, 255, 255, 0.5), transparent 70%);
-}
-[data-look='ink'] .topbar { background: rgba(252, 252, 251, 0.7); }
-.mini.ink { background: #f9f9f8; }
 
 /* Sefaria's English: the literal translation in bold, the explanation around it softer (as on Sefaria). */
-.en b, .min-en b { font-weight: 600; color: var(--ink); }
-.en .en-x, .min-en .en-x { color: color-mix(in srgb, var(--ink) 68%, transparent); }
+.en b { font-weight: 600; color: var(--ink); }
+.en .en-x { color: color-mix(in srgb, var(--ink) 68%, transparent); }
 
 /* The Daf: plain white, like a printed page. */
-:root:not([data-look]), [data-look='daf'] {
+:root:not([data-look]) {
   --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f5f3; --rule: #e1e3df; --src-rule: #e1e3df;
 }
-[data-look='daf'] body { background: #ffffff; }
-.mini.daf { background: #ffffff; }
 
 /* English under the Gemara: how the translation words stand apart from Sefaria's added explanation (Settings). */
-.en b, .min-en b { font-weight: inherit; color: inherit; }
-.en .en-x, .min-en .en-x { color: inherit; }
-[data-enmark='soft'] .en .en-x, [data-enmark='soft'] .min-en .en-x { color: color-mix(in srgb, var(--ink) 60%, transparent); } /* calmer (Nov 12): was 50% */
-[data-enmark='light'] .en .en-x, [data-enmark='light'] .min-en .en-x { color: color-mix(in srgb, var(--ink) 78%, transparent); }
-[data-enmark='italic'] .en .en-x, [data-enmark='italic'] .min-en .en-x { font-style: italic; }
+.en b { font-weight: inherit; color: inherit; }
+.en .en-x { color: inherit; }
+[data-enmark='soft'] .en .en-x { color: color-mix(in srgb, var(--ink) 60%, transparent); } /* calmer (Nov 12): was 50% */
+[data-enmark='light'] .en .en-x { color: color-mix(in srgb, var(--ink) 78%, transparent); }
+[data-enmark='italic'] .en .en-x { font-style: italic; }
 
 /* Amud heading: the large Hebrew name and daf on the right, like a printed page. */
 .sefer .next-head .he { display: block; text-align: right; direction: rtl; }
 
 /* Quiet chat in the dark looks (leather, Vilna green, shtender): the text keeps its light parchment page,
    since its ink is dark. The page sits on the leather/baize with a small margin. */
-[data-look='leather'] .sefer.embedded, [data-look='vilna'] .sefer.embedded {
-  background-color: var(--bg);
-  background-image: var(--tx-parchment), radial-gradient(ellipse 90% 80% at 30% 20%, rgba(255, 252, 240, 0.6), transparent 70%), radial-gradient(ellipse 80% 70% at 85% 90%, rgba(170, 130, 70, 0.14), transparent 70%);
-}
-[data-look='shtender'] .sefer.embedded { background: var(--src-bg); }
-[data-look='leather'] .sefer.embedded, [data-look='vilna'] .sefer.embedded, [data-look='shtender'] .sefer.embedded {
-  margin: 0 10px; width: auto; border-radius: 10px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); overflow: hidden;
-}
 [data-look] body[data-full] .sefer.embedded { overflow: visible; }
 /* Full screen in leather / Vilna / shtender: the parchment page goes edge to edge. */
 [data-look] body[data-full] .sefer.embedded { margin: 0; width: 100%; border-radius: 0; box-shadow: none; min-height: 100dvh; }
@@ -1247,24 +598,6 @@ body[data-full] .min-quiet.full .min-row > .min-icon, body[data-full] .min-quiet
 /* ---------- The new main screen ---------- */
 .home, .hpage { position: relative; min-height: 100dvh; width: 100%; max-width: 560px; margin: 0 auto; color: var(--ink); font-family: var(--f-ui); }
 .home { display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom)); box-sizing: border-box; }
-.home-top { text-align: center; margin-top: 7vh; }
-.home-brand { font-family: var(--f-brand, var(--f-he)); font-size: 46px; line-height: 1.1; letter-spacing: .5px; color: var(--ink); }
-.home-hello { margin-top: 8px; font-family: var(--f-body); font-style: italic; font-size: 17px; color: var(--soft); }
-
-.home-card {
-  margin-top: 6vh; width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer;
-  padding: 18px 20px 16px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
-  background: color-mix(in srgb, var(--surface) 74%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
-  box-shadow: 0 1px 0 color-mix(in srgb, #fff 55%, transparent) inset, 0 12px 34px -14px rgba(0, 0, 0, 0.28);
-  color: var(--ink); font: inherit; transition: transform .15s ease, box-shadow .15s ease;
-}
-.home-card:active { transform: scale(0.985); }
-.home-card-label { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--soft); }
-.home-card-he { direction: rtl; text-align: right; font-family: var(--f-he); font-size: 34px; font-weight: 600; line-height: 1.25; color: var(--ink); }
-.home-card-title { font-family: var(--f-body); font-size: 22px; line-height: 1.3; color: var(--ink); }
-.home-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--soft); }
-.home-card-go { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); flex: none; }
 
 .home-circles { margin-top: 5vh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .home-circle { display: flex; flex-direction: column; align-items: center; gap: 9px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); font: inherit; }
@@ -1277,18 +610,6 @@ body[data-full] .min-quiet.full .min-row > .min-icon, body[data-full] .min-quiet
 }
 .home-circle:active .home-circle-dot { transform: scale(0.94); }
 .home-circle-label { font-size: 12.5px; letter-spacing: .2px; color: var(--ink); }
-
-.home-talk { margin-top: auto; padding-top: 5vh; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.home-talk-btn {
-  width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--accent); color: var(--accent-ink);
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent), 0 16px 36px -14px color-mix(in srgb, var(--accent) 70%, #000);
-  transition: transform .15s ease;
-}
-.home-talk-btn:active { transform: scale(0.95); }
-.home-talk-btn.live { animation: minbreath 2.4s ease-in-out infinite; }
-.home-talk-label { margin-top: 6px; font-size: 14px; font-weight: 600; letter-spacing: .3px; }
-.home-talk-hint { font-family: var(--f-body); font-style: italic; font-size: 14px; color: var(--soft); text-align: center; }
 
 /* Pages of the new main screen (Recent, Themes, Settings). */
 .hpage { display: flex; flex-direction: column; }
@@ -1339,25 +660,8 @@ body[data-full] .min-quiet.full .min-row > .min-icon, body[data-full] .min-quiet
 .ascroll-dot.cur { background: var(--accent); transform: scale(1.35); }
 .ascroll-word { font: 9.5px var(--f-ui); letter-spacing: .6px; text-transform: uppercase; color: var(--soft); }
 /* In full screen the row keeps only Talk and this button. */
-body[data-full] .min-quiet.full .min-row > .ascroll { display: block; }
 
 /* Main screen: the options as one clean list (one rounded group, thin dividers). */
-.home-list { margin-top: 3.5vh; border-radius: 22px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
-  background: color-mix(in srgb, var(--surface) 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 color-mix(in srgb, #fff 50%, transparent) inset, 0 10px 30px -16px rgba(0, 0, 0, 0.28); }
-.home-row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; position: relative; }
-.home-row + .home-row::before { content: ''; position: absolute; top: 0; left: 62px; right: 0; height: 1px; background: color-mix(in srgb, var(--rule) 75%, transparent); }
-.home-row:active { background: color-mix(in srgb, var(--accent) 7%, transparent); }
-.home-row-icon { width: 34px; height: 34px; flex: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); }
-.home-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.home-row-title { font-size: 16px; font-weight: 600; letter-spacing: .1px; }
-.home-row-sub { font-size: 12.5px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-row-chev { color: var(--soft); flex: none; display: inline-flex; }
-.home-card { margin-top: 5vh; }
-.home-top { margin-top: 4vh; }
-.home-card { margin-top: 3.5vh; }
-.home-list { margin-top: 2.5vh; }
-.home-talk { padding-top: 3vh; }
 
 /* Quiet chat with the Sefer's tools (⋯ → Show the Sefer's tools): the same tools, set lightly as slim pills. */
 .sefer.embedded.tools .sefer-tabs, .sefer.embedded.tools .sefer-tools { display: flex; }
@@ -1380,7 +684,6 @@ body[data-full] .min-quiet.full .min-row > .ascroll { display: block; }
 .sefer.embedded.rules .line { border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
 
 /* Tap anywhere off the ⋯ menu to close it. */
-.min-menu-scrim { position: fixed; inset: 0; z-index: 29; background: transparent; }
 
 /* Gemini pronunciation (Settings → Voice). */
 .gem-pron .myway { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
@@ -1413,7 +716,6 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
    their translation and summaries, Onkelos) and the amud / perek intro. Each is "ink" (same as the text) or one of
    these quiet colors; Midnight, the one dark page, gets lighter versions. The defaults: meforshim sepia, intro slate. */
 :root { --hue-sepia: #8f4a12; --hue-slate: #1d5f8c; --hue-maroon: #9e1f30; --hue-green: #17704d; --hue-bronze: #9a6a0e; --hue-navy: #2440a0; --hue-gray: #6e6e66; }
-[data-look='midnight'] { --hue-sepia: #f0ad62; --hue-slate: #86c4ec; --hue-maroon: #f2909b; --hue-green: #7fdcb3; --hue-bronze: #e8c35a; --hue-navy: #a9b9ff; --hue-gray: #b9b9b2; }
 .swatch-ink { background: var(--src-ink, var(--ink)); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.45); } /* the text's own color, as it shows on the page (Nov 9: on a dark look it showed the menu's cream) */
 [data-c-he='sepia'] { --he-hue: var(--hue-sepia); } [data-c-he='slate'] { --he-hue: var(--hue-slate); } [data-c-he='maroon'] { --he-hue: var(--hue-maroon); } [data-c-he='green'] { --he-hue: var(--hue-green); } [data-c-he='bronze'] { --he-hue: var(--hue-bronze); } [data-c-he='navy'] { --he-hue: var(--hue-navy); } [data-c-he='gray'] { --he-hue: var(--hue-gray); }
 [data-c-en='sepia'] { --en-hue: var(--hue-sepia); } [data-c-en='slate'] { --en-hue: var(--hue-slate); } [data-c-en='maroon'] { --en-hue: var(--hue-maroon); } [data-c-en='green'] { --en-hue: var(--hue-green); } [data-c-en='bronze'] { --en-hue: var(--hue-bronze); } [data-c-en='navy'] { --en-hue: var(--hue-navy); } [data-c-en='gray'] { --en-hue: var(--hue-gray); }
@@ -1421,7 +723,7 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 [data-c-intro='sepia'] { --intro-hue: var(--hue-sepia); } [data-c-intro='slate'] { --intro-hue: var(--hue-slate); } [data-c-intro='maroon'] { --intro-hue: var(--hue-maroon); } [data-c-intro='green'] { --intro-hue: var(--hue-green); } [data-c-intro='bronze'] { --intro-hue: var(--hue-bronze); } [data-c-intro='navy'] { --intro-hue: var(--hue-navy); } [data-c-intro='gray'] { --intro-hue: var(--hue-gray); }
 [data-c-he]:not([data-c-he='ink']) .sefer .line > .he { color: color-mix(in srgb, var(--he-hue) 94%, var(--ink)); }
 [data-c-en]:not([data-c-en='ink']) .sefer .line > .en { color: color-mix(in srgb, var(--en-hue) 94%, var(--ink)); }
-[data-c-comm]:not([data-c-comm='ink']) :is(.sefer .comm, .sefer .comm .he, .sefer .comm .en, .sefer .comm .en.tr, .sefer .comm .gist, .sefer .tg, .sefer .tg-he, .sefer .tg-en, .min-comm, .min-comm p, .min-he.rashi) { color: color-mix(in srgb, var(--comm-hue) 94%, var(--ink)); }
+[data-c-comm]:not([data-c-comm='ink']) :is(.sefer .comm, .sefer .comm .he, .sefer .comm .en, .sefer .comm .en.tr, .sefer .comm .gist, .sefer .tg, .sefer .tg-he, .sefer .tg-en) { color: color-mix(in srgb, var(--comm-hue) 94%, var(--ink)); }
 [data-c-comm]:not([data-c-comm='ink']) :is(.sefer .comm .gist span, .sefer .tg-label) { color: var(--comm-hue); opacity: .9; }
 [data-c-intro]:not([data-c-intro='ink']) .amud-intro { color: color-mix(in srgb, var(--intro-hue) 94%, var(--ink)); }
 [data-c-intro]:not([data-c-intro='ink']) .amud-intro span { color: var(--intro-hue); opacity: .9; }
@@ -1433,14 +735,14 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 
 /* Rashi script inside Quiet chat: its own Hebrew-font rule (.min .he) came later and won, so Rashi showed in square
    letters. This puts the Rashi script back for every commentary line when the setting is on. */
-[data-rashi='on'] .min .rashi, [data-rashi='on'] .min-he.rashi, [data-rashi='on'] .sefer .rashi { font-family: 'Mekorot Rashi', var(--f-he); }
+[data-rashi='on'] .min .rashi, [data-rashi='on'] .sefer .rashi { font-family: 'Mekorot Rashi', var(--f-he); }
 .calllog-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
 .calllog-row span { flex: 1; }
 
 /* Bold for any of the four (Settings → Look → Colors and bold). */
 [data-b-he='on'] .sefer .line > .he { font-weight: 700; }
 [data-b-en='on'] .sefer .line > .en { font-weight: 600; }
-[data-b-comm='on'] :is(.sefer .comm .he, .sefer .comm .en, .sefer .comm .gist, .sefer .tg-he, .sefer .tg-en, .min-comm p, .min-he.rashi) { font-weight: 700; }
+[data-b-comm='on'] :is(.sefer .comm .he, .sefer .comm .en, .sefer .comm .gist, .sefer .tg-he, .sefer .tg-en) { font-weight: 700; }
 [data-b-intro='on'] .amud-intro { font-weight: 600; }
 .bold-btn { order: 99; margin-inline-start: 6px; width: 30px; height: 26px; border-radius: 6px; border: 1px solid var(--rule); background: none; color: var(--ink); font-weight: 700; font-family: Georgia, serif; font-size: 14px; padding: 0; cursor: pointer; }
 .bold-btn.on { background: var(--ink); color: var(--bg, #fff); border-color: var(--ink); }
@@ -1472,14 +774,12 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 .daf-page-credit { font-size: 10px; color: var(--soft); padding: 4px 12px max(6px, env(safe-area-inset-bottom)); line-height: 1.35; }
 .daf-page-talk { position: absolute; right: 16px; bottom: calc(44px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; }
 .daf-page-status { font-family: var(--f-ui); font-size: 12.5px; background: var(--surface, #fff); color: var(--ink); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 10px; max-width: 60vw; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-.daf-page-talk .min-round { box-shadow: 0 3px 12px rgba(0,0,0,.25); }
 /* Tzuras hadaf full screen: just the page and the Talk button; a tap on the page brings the bar back. */
 .daf-page.full .daf-page-bar, .daf-page.full .daf-page-credit { display: none; }
 .daf-page.full .daf-page-box { padding-top: env(safe-area-inset-top); }
 .daf-page.full .daf-page-talk { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .daf-page.full .daf-page-status { display: none; }
 /* The ⋯ menu scrolls when it's taller than the screen (Settings was out of reach). */
-.min-menu { max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 /* Tzuras hadaf full screen: a small button to come back (a tap on the page works too). */
 .daf-page-exit { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; font-size: 20px; line-height: 1; background: rgba(0, 0, 0, 0.62); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer; }
 
@@ -1498,7 +798,6 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 .mg-rashi .mg-cols { font-size: 1.12em; }
 .mg-cols b { font-weight: 700; }
 .mg-foot { font-family: var(--f-ui); font-size: .85em; color: #888; text-align: center; margin-top: 1em; }
-[data-look='midnight'] .mg-paper { background: #fffdf8; color: #1a1a1a; }
 /* Mikraos Gedolos: the learner's choice of meforshim, and English under everything. */
 .mg-panel { position: absolute; z-index: 5; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px; max-height: 70dvh; overflow-y: auto; background: var(--surface, #fff); color: var(--ink); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow, 0 6px 24px rgba(0,0,0,.18)); padding: 12px 14px; font-family: var(--f-ui); font-size: 14px; }
 .mg-panel-row { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
@@ -1536,9 +835,6 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 [data-b-comm='on'] .mg-comms { font-weight: 700; }
 
 /* Midnight: the Mikraos Gedolos page stays a cream paper page, so it keeps the colors made for light pages. */
-[data-look='midnight'][data-c-he='sepia'] .mg-paper { --he-hue: #8f4a12; } [data-look='midnight'][data-c-he='slate'] .mg-paper { --he-hue: #1d5f8c; } [data-look='midnight'][data-c-he='maroon'] .mg-paper { --he-hue: #9e1f30; } [data-look='midnight'][data-c-he='green'] .mg-paper { --he-hue: #17704d; } [data-look='midnight'][data-c-he='bronze'] .mg-paper { --he-hue: #9a6a0e; } [data-look='midnight'][data-c-he='navy'] .mg-paper { --he-hue: #2440a0; } [data-look='midnight'][data-c-he='gray'] .mg-paper { --he-hue: #6e6e66; }
-[data-look='midnight'][data-c-en='sepia'] .mg-paper { --en-hue: #8f4a12; } [data-look='midnight'][data-c-en='slate'] .mg-paper { --en-hue: #1d5f8c; } [data-look='midnight'][data-c-en='maroon'] .mg-paper { --en-hue: #9e1f30; } [data-look='midnight'][data-c-en='green'] .mg-paper { --en-hue: #17704d; } [data-look='midnight'][data-c-en='bronze'] .mg-paper { --en-hue: #9a6a0e; } [data-look='midnight'][data-c-en='navy'] .mg-paper { --en-hue: #2440a0; } [data-look='midnight'][data-c-en='gray'] .mg-paper { --en-hue: #6e6e66; }
-[data-look='midnight'][data-c-comm='sepia'] .mg-paper { --comm-hue: #8f4a12; } [data-look='midnight'][data-c-comm='slate'] .mg-paper { --comm-hue: #1d5f8c; } [data-look='midnight'][data-c-comm='maroon'] .mg-paper { --comm-hue: #9e1f30; } [data-look='midnight'][data-c-comm='green'] .mg-paper { --comm-hue: #17704d; } [data-look='midnight'][data-c-comm='bronze'] .mg-paper { --comm-hue: #9a6a0e; } [data-look='midnight'][data-c-comm='navy'] .mg-paper { --comm-hue: #2440a0; } [data-look='midnight'][data-c-comm='gray'] .mg-paper { --comm-hue: #6e6e66; }
 /* Mikraos Gedolos: choosing a pasuk or a comment, learning it, and the meforshim on Rashi. */
 .mg-paper [data-mg] { cursor: pointer; border-radius: 3px; }
 .mg-sel { background: rgba(255, 214, 102, .5); box-shadow: 0 0 0 2px rgba(255, 214, 102, .5); }
@@ -1556,7 +852,7 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 .mg-sheet-en { font-family: var(--f-body, Georgia, serif); font-size: 14px; line-height: 1.5; color: #444; margin-top: 8px; }
 .mg-sheet-foot { padding: 8px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e6dfcf; }
 /* Why the voice didn't start, by the Talk button: plain sentence case, readable, in the error color. */
-.min-status.err, .daf-page-status.err { text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.35; color: var(--danger, #b3261e); }
+.daf-page-status.err { text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.35; color: var(--danger, #b3261e); }
 .daf-page-status.err { white-space: normal; max-width: 70vw; }
 .daf-page.full .daf-page-status.err { display: inline-block; }
 /* The voice test: tallies, and voices OpenAI turned down. */
@@ -1666,24 +962,22 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 .ab-change .ab-line span { font-size: 12.5px; line-height: 1.4; }
 
 /* Hebrew spacing (Settings → Look → Text sizes): lines and words closer together, more like a printed sefer. */
-[data-hespace='close'] :is(.sefer .line .he, .sefer .comm .he, .min-he, .min-comm p, .pin-text .he, .quote .q-he) { line-height: 1.5; word-spacing: -0.06em; }
-[data-hespace='closer'] :is(.sefer .line .he, .sefer .comm .he, .min-he, .min-comm p, .pin-text .he, .quote .q-he) { line-height: 1.32; word-spacing: -0.12em; letter-spacing: -0.01em; }
+[data-hespace='close'] :is(.sefer .line .he, .sefer .comm .he, .quote .q-he) { line-height: 1.5; word-spacing: -0.06em; }
+[data-hespace='closer'] :is(.sefer .line .he, .sefer .comm .he, .quote .q-he) { line-height: 1.32; word-spacing: -0.12em; letter-spacing: -0.01em; }
 [data-hespace='closer'] .min-text { gap: 8px; }
-[data-hespace='closer'] .min-line { gap: 5px; }
 [data-hespace='closer'] .line { padding-top: 5px; padding-bottom: 5px; }
 
 /* English: only Sefaria's word-for-word translation (its bold words); the added explanation is hidden. */
 .en-sep { display: none; }
-[data-enmark='only'] .en .en-x, [data-enmark='only'] .min-en .en-x { display: none; }
-[data-enmark='only'] .en .en-sep, [data-enmark='only'] .min-en .en-sep { display: inline; }
-[data-enmark='only'] .en b, [data-enmark='only'] .min-en b { font-weight: inherit; }
+[data-enmark='only'] .en .en-x { display: none; }
+[data-enmark='only'] .en .en-sep { display: inline; }
+[data-enmark='only'] .en b { font-weight: inherit; }
 
 /* Phrase by phrase (Settings → Look → English layout): each Hebrew phrase with its English right under it. */
 .il { display: flex; flex-direction: column; gap: 10px; }
 .il-pair { display: flex; flex-direction: column; }
 .il .il-he { margin: 0; }
 .il .il-en, .line .il .il-en { direction: ltr; text-align: left; font-family: var(--f-body); font-size: var(--en-size, 16px); line-height: 1.45; margin: 1px 0 0; padding: 0; border: 0; }
-.min-he .il .il-he { font-size: inherit; text-align: right; }
 .il-pair + .il-pair { padding-top: 8px; }
 /* The dotted lines between phrases belong to "Lines between lines" (Settings), like the lines between lines. */
 .sefer.rules .il-pair + .il-pair { border-top: 1px dotted color-mix(in srgb, var(--rule) 70%, transparent); }
@@ -1691,197 +985,70 @@ body.no-select, body.no-select * { -webkit-user-select: none !important; user-se
 [data-hespace='closer'] .il-pair + .il-pair { padding-top: 5px; }
 
 /* The word-for-word translation in bold, as on Sefaria (Settings → Look). */
-[data-enbold='on'] .en b, [data-enbold='on'] .min-en b { font-weight: 700; }
+[data-enbold='on'] .en b { font-weight: 700; }
 .mg-il-pair + .mg-il-pair { margin-top: .3em; }
 .mg-il .mg-en { margin-top: 0; }
 /* Phrase by phrase: the Hebrew and English colors and bold (Settings → Look → Colors) apply to each phrase too. */
-[data-c-he]:not([data-c-he='ink']) :is(.sefer .line .il-he, .min-he .il-he):not(.rashi) { color: color-mix(in srgb, var(--he-hue) 94%, var(--ink)); }
-[data-c-en]:not([data-c-en='ink']) :is(.sefer .line .il-en, .min-he .il-en) { color: color-mix(in srgb, var(--en-hue) 94%, var(--ink)); }
-[data-b-he='on'] :is(.sefer .line .il-he, .min-he .il-he):not(.rashi) { font-weight: 700; }
-[data-b-en='on'] :is(.sefer .line .il-en, .min-he .il-en) { font-weight: 600; }
+[data-c-he]:not([data-c-he='ink']) :is(.sefer .line .il-he):not(.rashi) { color: color-mix(in srgb, var(--he-hue) 94%, var(--ink)); }
+[data-c-en]:not([data-c-en='ink']) :is(.sefer .line .il-en) { color: color-mix(in srgb, var(--en-hue) 94%, var(--ink)); }
+[data-b-he='on'] :is(.sefer .line .il-he):not(.rashi) { font-weight: 700; }
+[data-b-en='on'] :is(.sefer .line .il-en) { font-weight: 600; }
 [data-c-comm]:not([data-c-comm='ink']) .il-he.rashi { color: color-mix(in srgb, var(--comm-hue) 94%, var(--ink)); }
 [data-b-comm='on'] .il-he.rashi { font-weight: 700; }
 /* Rashi script: its font has very narrow spaces, so its words get clear space between them, whatever the Hebrew
    spacing setting (that brings Rashi's lines closer, never its words). */
-html[data-rashi='on'] :is(.sefer .comm .he.rashi, .sefer .line .he.rashi, .min-he.rashi, .min-comm p.rashi, .rashi) { word-spacing: 0.25em; letter-spacing: normal; }
+html[data-rashi='on'] :is(.sefer .comm .he.rashi, .sefer .line .he.rashi, .rashi) { word-spacing: 0.25em; letter-spacing: normal; }
 
 /* Phrase by phrase: under each phrase Sefaria's full English, or only its word-for-word translation (Settings → Look). */
-html[data-ilen='full'] :is(.sefer .line .il-en, .min-he .il-en, .il-en) .en-x { display: inline; }
-html[data-ilen='full'] :is(.sefer .line .il-en, .min-he .il-en, .il-en) .en-sep { display: none; }
-html[data-ilen='only'] :is(.sefer .line .il-en, .min-he .il-en, .il-en) .en-x { display: none; }
-html[data-ilen='only'] :is(.sefer .line .il-en, .min-he .il-en, .il-en) .en-sep { display: inline; }
+html[data-ilen='full'] :is(.sefer .line .il-en, .il-en) .en-x { display: inline; }
+html[data-ilen='full'] :is(.sefer .line .il-en, .il-en) .en-sep { display: none; }
+html[data-ilen='only'] :is(.sefer .line .il-en, .il-en) .en-x { display: none; }
+html[data-ilen='only'] :is(.sefer .line .il-en, .il-en) .en-sep { display: inline; }
 /* The translation in bold: the explanation around it is never bold (even with the English "B" on), so the two stand
    apart; and under each phrase, with Sefaria's full English, the explanation is a shade lighter too. */
-html[data-enbold='on'] :is(.sefer .line .en, .sefer .line .il-en, .min-he .il-en, .min-en, .en) .en-x { font-weight: 400; }
-html[data-enbold='on'] :is(.sefer .line .en, .sefer .line .il-en, .min-he .il-en, .min-en, .en) b { font-weight: 700; }
-html[data-ilen='full'] :is(.sefer .line .il-en, .min-he .il-en, .il-en) .en-x { color: color-mix(in srgb, currentColor 62%, transparent); }
+html[data-enbold='on'] :is(.sefer .line .en, .sefer .line .il-en, .en) .en-x { font-weight: 400; }
+html[data-enbold='on'] :is(.sefer .line .en, .sefer .line .il-en, .en) b { font-weight: 700; }
+html[data-ilen='full'] :is(.sefer .line .il-en, .il-en) .en-x { color: color-mix(in srgb, currentColor 62%, transparent); }
 
 /* Techeles: more blue, so it's clearly its own look. A pale blue page, navy text, a techeles band at the top,
    the English in a soft blue, and Rashi / Tosafos in light blue boxes (no side lines, and the line
    you're on isn't boxed: as in the other looks). */
-[data-look='techelet'] {
-  --bg: #e4edf9; --surface: #ffffff; --surface-2: #d8e4f5; --ink: #132a4f; --soft: #52678d;
-  --rule: #c8d6ec; --accent: #1f4a8f; --accent-soft: #d9e5f6;
-}
-[data-look='techelet'] .min-head { background: #1f4a8f; }
-[data-look='techelet'] .min-head > :is(.min-icon, .min-brand, .min-place),
-[data-look='techelet'] .min-head > .min-place :is(.he, small, span) { color: #fff; }
-[data-look='techelet'] .min-head > .min-icon:hover { background: rgba(255, 255, 255, 0.15); }
-[data-look='techelet'][data-c-en='ink'] :is(.line .en, .min-en, .il-en) { color: #2b5394; }
-[data-look='techelet'] :is(.line .en, .il-pair + .il-pair) { border-top-color: #b6c9e6; }
-[data-look='techelet'] .sefer .comm, [data-look='techelet'] .min-comm { background: #d6e3f6; }
-[data-look='techelet'] .min-line.on { border-color: #9fb7dc; }
-[data-look='techelet'] .move { color: #1f4a8f; }
 
 /* Vilna green: the page a very light green, nearly white (not cream), like the Techeles blue page, on the dark green baize; deep green ink. */
-[data-look='vilna'] { --src-bg: #e3f1e7; --src-ink: #11291f; }
-[data-look='vilna'] .sefer { --bg: #e3f1e7; --surface: #ffffff; --surface-2: #dcebdf; --ink: #11291f; --soft: #46604f; --rule: #b6cfbc; --accent: #1f5a48; --accent-ink: #f1f7f2; --accent-soft: #d0e3d5; }
-[data-look='vilna'] :is(.sefer, .sefer.embedded, .turn.them .say, .pin-inner, .quote) { background-color: #e3f1e7; background-image: none; }
-[data-look='vilna'] .turn.them .say { color: #11291f; }
-[data-look='vilna'][data-c-en='ink'] :is(.sefer .line .en, .sefer .il-en, .min-en) { color: #2a6a50; }
-[data-look='vilna'] .sefer .comm { background: #d3e8d9; }
 
 /* Shtender, white oak: the whole look in pale white oak. The frame behind every page (home, the menus, around the
    page of Gemara) is oak with a fine, mostly straight grain; the page is a lighter oak; the text is dark. */
-[data-look='shtender'] {
-  --bg: #e6d7bb; --surface: #f3ebdb; --surface-2: #e2d2b4; --ink: #2e2418; --soft: #6c5b43;
-  --rule: rgba(110, 85, 50, 0.24); --accent: #7a5a2c; --accent-ink: #fffaf0; --accent-soft: rgba(122, 90, 44, 0.12);
-  --me: #4a3c2a; --src-bg: linear-gradient(180deg, #fcf9f3, #f7f1e6); --src-ink: #2a1c16; --src-rule: rgba(120, 85, 40, 0.22);
-  --danger: #b4492f; --scrim: rgba(40, 28, 15, 0.35); --shadow: 0 10px 28px rgba(80, 55, 25, 0.22);
-  color-scheme: light;
-  --tx-wood: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1000'%20height='700'%3E%3Cfilter%20id='w'%20filterUnits='userSpaceOnUse'%20x='-120'%20y='-120'%20width='1240'%20height='940'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.0018%20.06'%20numOctaves='4'%20seed='23'%20result='n'/%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.004%20.01'%20numOctaves='2'%20seed='4'%20result='d'/%3E%3CfeDisplacementMap%20in='n'%20in2='d'%20scale='30'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.42%20%200%200%200%200%20.31%20%200%200%200%200%20.17%20%200%200%200%20-2.1%201.18'/%3E%3C/filter%3E%3Crect%20x='-120'%20y='-120'%20width='1240'%20height='940'%20filter='url(%23w)'/%3E%3C/svg%3E");
-  --tx-pores: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='700'%20height='500'%3E%3Cfilter%20id='p'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.012%20.5'%20numOctaves='2'%20seed='9'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.55%20%200%200%200%200%20.42%20%200%200%200%200%20.25%20%200%200%200%20.8%20-.5'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23p)'/%3E%3C/svg%3E");
-}
-[data-look='shtender'] body {
-  background-color: #dfcdab;
-  background-image: var(--tx-pores), var(--tx-wood), linear-gradient(180deg, #e8d9bd, #dcc8a4);
-  background-size: 700px 500px, 1000px 700px, 100% 100%;
-}
-[data-look='shtender'] .turn.them .say { color: var(--ink); }
-[data-look='shtender'] .mic, [data-look='shtender'] .send { color: var(--accent-ink); }
-.mini.shtender { background: linear-gradient(#e6d7bb, #d8c39d); }
-.mini.shtender .m-src { background: linear-gradient(#fcf9f3, #f7f1e6); }
-.mini.shtender .m-line { background: #7a5a2c; opacity: 0.5; }
-[data-look='shtender'] .sefer.embedded { box-shadow: 0 2px 12px rgba(80, 55, 25, 0.22); }
 
 /* …and a light wood grain in the page itself (the Gemara, Rashi, quotes), kept very faint: the words come first. */
-[data-look='shtender'] { --tx-page: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1000'%20height='700'%3E%3Cfilter%20id='w'%20filterUnits='userSpaceOnUse'%20x='-120'%20y='-120'%20width='1240'%20height='940'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.002%20.075'%20numOctaves='3'%20seed='19'%20result='n'/%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.005%20.01'%20numOctaves='2'%20seed='8'%20result='d'/%3E%3CfeDisplacementMap%20in='n'%20in2='d'%20scale='55'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.5%20%200%200%200%200%20.32%20%200%200%200%200%20.14%20%200%200%200%20-.5%20.27'/%3E%3C/filter%3E%3Crect%20x='-120'%20y='-120'%20width='1240'%20height='940'%20filter='url(%23w)'/%3E%3C/svg%3E"); }
-[data-look='shtender'] :is(.sefer, .sefer.embedded, .pin-inner, .quote) {
-  background-image: var(--tx-page), linear-gradient(180deg, #fcf9f3, #f7f1e6);
-  background-size: 1000px 700px, 100% 100%;
-}
 
 /* Ink and stone, white quartz: the whole look in very light white-grey stone with soft grey veins. The frame behind
    every page (and around the page of Gemara) is quartz; the page is a whiter quartz whose veins are only a hint. */
-[data-look='ink'] {
-  --bg: #efefed; --surface: #fbfbfa; --surface-2: #ebebe8; --rule: #dcdbd7;
-  --tx-q-veins: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='900'%20height='900'%3E%3Cfilter%20id='v'%20filterUnits='userSpaceOnUse'%20x='-300'%20y='-300'%20width='1500'%20height='1500'%3E%3CfeTurbulence%20type='turbulence'%20baseFrequency='.0035%20.007'%20numOctaves='5'%20seed='14'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.6%20%200%200%200%200%20.61%20%200%200%200%200%20.63%20%20-4%200%200%200%20.78'/%3E%3C/filter%3E%3Cg%20transform='rotate(-28%20450%20450)'%3E%3Crect%20x='-300'%20y='-300'%20width='1500'%20height='1500'%20filter='url(%23v)'/%3E%3C/g%3E%3C/svg%3E");
-  --tx-q-page: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='900'%20height='900'%3E%3Cfilter%20id='v'%20filterUnits='userSpaceOnUse'%20x='-300'%20y='-300'%20width='1500'%20height='1500'%3E%3CfeTurbulence%20type='turbulence'%20baseFrequency='.0035%20.007'%20numOctaves='5'%20seed='31'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.6%20%200%200%200%200%20.61%20%200%200%200%200%20.63%20%20-1.8%200%200%200%20.32'/%3E%3C/filter%3E%3Cg%20transform='rotate(-28%20450%20450)'%3E%3Crect%20x='-300'%20y='-300'%20width='1500'%20height='1500'%20filter='url(%23v)'/%3E%3C/g%3E%3C/svg%3E");
-  --tx-q-cloud: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='800'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.004'%20numOctaves='4'%20seed='2'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.55%20%200%200%200%200%20.56%20%200%200%200%200%20.58%20%200%200%200%20-.8%20.4'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23c)'/%3E%3C/svg%3E");
-  --tx-q-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.9'%20numOctaves='1'%20seed='6'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.5%20%200%200%200%200%20.5%20%200%200%200%200%20.52%20%200%200%200%201.4%20-.78'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-look='ink'] body {
-  background-color: #eeeeec;
-  background-image: var(--tx-q-grain), var(--tx-q-veins), var(--tx-q-cloud);
-  background-size: 300px 300px, 900px 900px, 800px 800px;
-}
-[data-look='ink'] :is(.sefer, .sefer.embedded, .pin-inner, .quote, .turn.them .say) {
-  background-color: #fafaf9; background-image: var(--tx-q-page); background-size: 900px 900px;
-}
-[data-look='ink'] .sefer.embedded { margin: 0 10px; width: auto; border-radius: 10px; box-shadow: 0 1px 10px rgba(0, 0, 0, 0.09); overflow: hidden; }
-[data-look='ink'] .topbar { background: rgba(250, 250, 249, 0.55); }
 /* Ink and stone: the reading box only faintly set off from the stone (a see-through white, no shadow, a hairline edge). */
-[data-look='ink'] :is(.sefer, .sefer.embedded) { background-color: rgba(251, 251, 250, 0.45); }
-[data-look='ink'] .sefer.embedded { box-shadow: none; border: 1px solid rgba(0, 0, 0, 0.05); }
 
 /* Yerushalayim stone, more chashuv: the frame is built of large dressed stones like the Kosel (each with its chiseled
    border, fine joints between them), honey-cream limestone with a soft patina and small pits; the text sits on a
    smooth dressed-stone panel. */
-[data-look='stone'] {
-  --js-ashlar: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='720'%20height='320'%3E%3Cdefs%3E%3ClinearGradient%20id='face'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23efe3c9'/%3E%3Cstop%20offset='1'%20stop-color='%23e3d3b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='720'%20height='320'%20fill='%23b9a47e'/%3E%3Crect%20x='1.5'%20y='1.5'%20width='357'%20height='157'%20fill='url(%23face)'/%3E%3Crect%20x='12'%20y='12'%20width='336'%20height='136'%20fill='none'%20stroke='rgba(255,250,235,.55)'%20stroke-width='1.5'/%3E%3Crect%20x='13.5'%20y='13.5'%20width='333'%20height='133'%20fill='none'%20stroke='rgba(120,92,50,.22)'%20stroke-width='1.2'/%3E%3Crect%20x='361.5'%20y='1.5'%20width='357'%20height='157'%20fill='url(%23face)'/%3E%3Crect%20x='372'%20y='12'%20width='336'%20height='136'%20fill='none'%20stroke='rgba(255,250,235,.55)'%20stroke-width='1.5'/%3E%3Crect%20x='373.5'%20y='13.5'%20width='333'%20height='133'%20fill='none'%20stroke='rgba(120,92,50,.22)'%20stroke-width='1.2'/%3E%3Crect%20x='-178.5'%20y='161.5'%20width='357'%20height='157'%20fill='url(%23face)'/%3E%3Crect%20x='-168'%20y='172'%20width='336'%20height='136'%20fill='none'%20stroke='rgba(255,250,235,.55)'%20stroke-width='1.5'/%3E%3Crect%20x='-166.5'%20y='173.5'%20width='333'%20height='133'%20fill='none'%20stroke='rgba(120,92,50,.22)'%20stroke-width='1.2'/%3E%3Crect%20x='181.5'%20y='161.5'%20width='357'%20height='157'%20fill='url(%23face)'/%3E%3Crect%20x='192'%20y='172'%20width='336'%20height='136'%20fill='none'%20stroke='rgba(255,250,235,.55)'%20stroke-width='1.5'/%3E%3Crect%20x='193.5'%20y='173.5'%20width='333'%20height='133'%20fill='none'%20stroke='rgba(120,92,50,.22)'%20stroke-width='1.2'/%3E%3Crect%20x='541.5'%20y='161.5'%20width='357'%20height='157'%20fill='url(%23face)'/%3E%3Crect%20x='552'%20y='172'%20width='336'%20height='136'%20fill='none'%20stroke='rgba(255,250,235,.55)'%20stroke-width='1.5'/%3E%3Crect%20x='553.5'%20y='173.5'%20width='333'%20height='133'%20fill='none'%20stroke='rgba(120,92,50,.22)'%20stroke-width='1.2'/%3E%3C/svg%3E");
-  --js-pits: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='p'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.4'%20numOctaves='2'%20seed='4'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.36%20%200%200%200%200%20.27%20%200%200%200%200%20.14%20%200%200%200%20-9%203.7'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type='linear'%20slope='0.3'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23p)'/%3E%3C/svg%3E");
-  --js-patina: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='900'%20height='900'%3E%3Cfilter%20id='m'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.008'%20numOctaves='4'%20seed='21'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.55%20%200%200%200%200%20.42%20%200%200%200%200%20.22%20%200%200%200%20-1.4%20.78'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23m)'/%3E%3C/svg%3E");
-  --js-page: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='260'%20height='260'%3E%3Cfilter%20id='p'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.4'%20numOctaves='2'%20seed='9'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.36%20%200%200%200%200%20.27%20%200%200%200%200%20.14%20%200%200%200%20-9%203.7'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type='linear'%20slope='0.22'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url(%23p)'/%3E%3C/svg%3E");
-}
-[data-look='stone'] body {
-  background-color: #e6d8bb;
-  background-image: var(--js-pits), var(--js-patina), var(--js-ashlar);
-  background-size: 260px 260px, 900px 900px, 720px 320px;
-}
-[data-look='stone'] :is(.sefer, .sefer.embedded, .pin-inner, .quote, .turn.them .say) {
-  background-color: rgba(247, 240, 226, 0.92); background-image: var(--js-page); background-size: 260px 260px;
-}
-[data-look='stone'] .sefer.embedded {
-  margin: 0 10px; width: auto; border-radius: 4px; overflow: hidden;
-  border: 1px solid rgba(150, 120, 70, 0.25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 10px rgba(90, 70, 35, 0.18);
-}
-[data-look='stone'] .topbar { background: rgba(230, 216, 187, 0.72); }
-.mini.stone { background: #e3d3b2; }
-.mini.stone .m-src { background: #f7f0e2; }
 
 /* Midnight, refined: off-black (a warm charcoal, not pure black), with only soft whitish highlights (no colored
    tints: the learner asked to take the bluish one out), a soft vignette; ivory text and a muted champagne gold. */
-[data-look='midnight'] {
-  --bg: #121214; --surface: #19191c; --surface-2: #202024; --ink: #ece6da; --soft: #9d978c;
-  --rule: #2b2a2f; --accent: #c9a96a; --accent-ink: #17140e; --accent-soft: rgba(201, 169, 106, 0.12);
-  --me: #ece6da; --src-bg: #1b1b1f; --src-ink: #ece6da; --src-rule: #2b2a2f;
-}
-[data-look='midnight'] body {
-  background-color: #121214;
-  background-image:
-    radial-gradient(75% 34% at 55% -4%, rgba(236, 228, 210, 0.085), transparent 70%),
-    radial-gradient(80% 50% at 100% 105%, rgba(236, 228, 210, 0.035), transparent 60%),
-    radial-gradient(60% 40% at 92% 25%, rgba(236, 228, 210, 0.03), transparent 65%),
-    radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
-  background-attachment: fixed;
-}
-[data-look='midnight'][data-c-en='ink'] :is(.sefer .line .en, .sefer .il-en, .min-en) { color: #bdb6aa; }
-[data-look='midnight'] .sefer .comm, [data-look='midnight'] .min-comm { background: rgba(255, 255, 255, 0.035); }
-[data-look='midnight'] .quote { background: rgba(201, 169, 106, 0.07); }
-.mini.midnight { background: radial-gradient(90% 60% at 55% 0%, #26252a, #121214 70%); }
 
 /* The background moves with the words, the same in full screen and not (the learner's choice). In the regular view
    the text scrolls inside its box; the page texture is painted on the text's own wrapper (.sefer-flow), so it moves
    exactly with the words (a "local" background on the scrolling box lagged a little on the phone). The box keeps
    only a flat color; the wrapper fills at least the box, so the texture reaches the bottom on a short page. */
-[data-look='shtender'] body, [data-look='midnight'] body { background-attachment: scroll; }
 .sefer.embedded .sefer-flow { min-height: 100%; margin: 0 -22px; padding: 0 22px; }
 .sefer.embedded .sefer-body { display: flow-root; }
-[data-look='shtender'] .sefer.embedded { background-image: none; background-color: #f9f5ec; }
-[data-look='shtender'] .sefer.embedded .sefer-flow { background-image: var(--tx-page), linear-gradient(180deg, #fcf9f3, #f7f1e6); background-size: 1000px 700px, 100% 100%; }
-[data-look='ink'] .sefer.embedded { background-image: none; }
-[data-look='ink'] .sefer.embedded .sefer-flow { background-image: var(--tx-q-page); background-size: 900px 900px; }
-[data-look='stone'] .sefer.embedded { background-image: none; }
-[data-look='stone'] .sefer.embedded .sefer-flow { background-image: var(--js-page); background-size: 260px 260px; }
-[data-look='midnight'] .sefer.embedded .sefer-body { background-color: #121214; }
 
 /* Midnight, with a bit of spice: between the plain black and the first colored version. Quiet indigo, teal and plum
    glows at about half their first strength, with the ivory lamplight. On the page they drift past with the words
    (a band of glows that repeats every 1400px, each glow fading out inside its band, so there's no seam); around the
    page they stay in the corners. */
-[data-look='midnight'] .sefer.embedded .sefer-flow {
-  background-image:
-    radial-gradient(70% 300px at 55% 330px, rgba(236, 228, 210, 0.07), rgba(236, 228, 210, 0.032) 45%, rgba(236, 228, 210, 0.008) 75%, transparent 100%),
-    radial-gradient(60% 400px at 6% 420px, rgba(96, 82, 168, 0.19), rgba(96, 82, 168, 0.086) 45%, rgba(96, 82, 168, 0.023) 75%, transparent 100%),
-    radial-gradient(45% 260px at 92% 640px, rgba(132, 74, 104, 0.09), rgba(132, 74, 104, 0.041) 45%, rgba(132, 74, 104, 0.011) 75%, transparent 100%),
-    radial-gradient(65% 380px at 96% 1000px, rgba(32, 110, 116, 0.16), rgba(32, 110, 116, 0.072) 45%, rgba(32, 110, 116, 0.019) 75%, transparent 100%);
-  background-size: 100% 1400px; background-repeat: repeat-y;
-}
-[data-look='midnight'] body {
-  background-image:
-    radial-gradient(75% 34% at 55% -4%, rgba(236, 228, 210, 0.085), transparent 70%),
-    radial-gradient(90% 55% at 12% -8%, rgba(96, 82, 168, 0.2), transparent 62%),
-    radial-gradient(80% 50% at 100% 105%, rgba(32, 110, 116, 0.17), transparent 60%),
-    radial-gradient(60% 40% at 92% 25%, rgba(132, 74, 104, 0.08), transparent 65%),
-    radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
-}
-.mini.midnight { background: radial-gradient(90% 60% at 15% 0%, #201e2c, #121214 70%); }
 
 /* Tzuras hadaf in full screen, like the Gemara's: the document itself scrolls (so Safari tucks its bars away) and the
    page runs from the very top of the phone to the very bottom; Talk and the exit button stay on screen. The page is a
    little taller than the screen even when the daf fits on it, so one small swipe up can hide Safari's bars (Safari
    only hides them on a scroll); everything around it is white, so no colored band shows at the edges. */
-body[data-dafull] :is(.app, .main, .min, .min-quiet) { height: auto; min-height: 100dvh; overflow: visible; }
+body[data-dafull] :is(.app, .main, .min) { height: auto; min-height: 100dvh; overflow: visible; }
 .daf-page.full { position: absolute; top: 0; left: 0; right: 0; bottom: auto; min-height: calc(100lvh + 80px); display: block; background: #fff; }
 .daf-page.full .daf-page-box { overflow: visible; padding-top: 0; min-height: calc(100lvh + 80px); }
 /* (overflow-x: auto on the box would quietly make it scroll up and down too, and then Safari never hides its bars:
@@ -1996,15 +1163,14 @@ body[data-dafull]::before { display: none; }
 .ht-swatches .s1 { background: #f2ece0; } .ht-swatches .s2 { background: #e8eef5; } .ht-swatches .s3 { background: #c9a25a; } .ht-swatches .s4 { background: #e9e9ea; } .ht-swatches .s5 { background: #141416; }
 
 /* the Home link */
-.home-howto { display: block; margin: 14px auto 0; border: 0; background: transparent; color: var(--soft); font-family: var(--f-ui); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ht *, .ht *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } }
 .ht-sound { margin-top: 8px; border: 0; background: transparent; color: var(--soft); font-family: var(--f-ui); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* The commentaries' chosen font (Settings → Look and fonts → Hebrew font for the commentaries). */
-html[data-commfont='chosen'] :is(.rashi, .sefer .rashi, .min .rashi, .min-he.rashi, .sefer .comm .he, .min-comm p, .mg-cols) { font-family: var(--f-comm), var(--f-he); } /* (no size here: the commentary size setting decides it) */
-html[data-commfont='same'] :is(.rashi, .sefer .rashi, .min .rashi, .min-he.rashi, .mg-cols) { font-family: var(--f-he); }
+html[data-commfont='chosen'] :is(.rashi, .sefer .rashi, .min .rashi, .sefer .comm .he, .mg-cols) { font-family: var(--f-comm), var(--f-he); } /* (no size here: the commentary size setting decides it) */
+html[data-commfont='same'] :is(.rashi, .sefer .rashi, .min .rashi, .mg-cols) { font-family: var(--f-he); }
 /* The commentaries in a chosen font, or the text's: a little more room between the words (Nov 7: the words ran together). */
-html:is([data-commfont='chosen'], [data-commfont='same']) :is(.rashi, .sefer .rashi, .min .rashi, .min-he.rashi, .sefer .comm .he, .min-comm p, .mg-cols) { word-spacing: 0.3em; }
+html:is([data-commfont='chosen'], [data-commfont='same']) :is(.rashi, .sefer .rashi, .min .rashi, .sefer .comm .he, .mg-cols) { word-spacing: 0.3em; }
 /* Pull down to refresh (components/PullRefresh.tsx; the home-screen app only). */
 .ptr { position: fixed; top: env(safe-area-inset-top); left: 50%; z-index: 500; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--rule); box-shadow: var(--shadow); color: var(--soft); font-family: var(--f-ui); font-size: 13px; pointer-events: none; }
 .ptr-arrow { display: inline-block; transition: transform .2s; color: var(--accent); }
@@ -2030,14 +1196,14 @@ html:is([data-commfont='chosen'], [data-commfont='same']) :is(.rashi, .sefer .ra
 /* Text with trop (Chumash, Tanach): the "close" and "closer" Hebrew spacing pulled the words into each other, the marks
    above and below running together (Nov 9: "why does the Hebrew look off"). With trop the words keep a little room;
    only the lines come closer. In bold, a little more. */
-html:is([data-hespace='close'], [data-hespace='closer']) .pointed :is(.line .he, .min-he, .il-he, .il-pair .he) { word-spacing: 0.06em; letter-spacing: 0; }
-html[data-b-he='on'] .pointed :is(.line .he, .min-he, .il-he, .il-pair .he):not(.rashi) { word-spacing: 0.14em; }
+html:is([data-hespace='close'], [data-hespace='closer']) .pointed :is(.line .he, .il-he, .il-pair .he) { word-spacing: 0.06em; letter-spacing: 0; }
+html[data-b-he='on'] .pointed :is(.line .he, .il-he, .il-pair .he):not(.rashi) { word-spacing: 0.14em; }
 /* Text with trop: the letters weren't level (Nov 9). Most of the Hebrew fonts have no trop marks, so the phone took
    the marks from another font, word by word, and the letters shifted up and down. Noto Serif Hebrew has the full set
    of trop and nikud, so text with trop is set in it (the commentaries keep theirs). Nov 10: only when he has not
    chosen a Hebrew font for this look; a font he chose always wins (the Gemara has a few such marks too, and the
    rule was hiding his choice). */
-html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .il-pair .he):not(.rashi) { font-family: 'Noto Serif Hebrew', var(--f-he) !important; }
+html:not([data-hefont='chosen']) body .pointed :is(.line .he, .il-he, .il-pair .he):not(.rashi) { font-family: 'Noto Serif Hebrew', var(--f-he) !important; }
 /* Notes on the line (SeferPanel) and My Notes (Library) */
 .line-notes { margin: 6px 0 2px; display: flex; flex-direction: column; gap: 6px; font-family: var(--f-ui); }
 .line-note { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--ink); }
@@ -2050,7 +1216,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .notes-search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; margin-bottom: 6px; }
 .note-item { flex-direction: column; align-items: flex-start !important; gap: 2px; text-align: left; }
 /* Sugya map (components/SugyaMap.tsx) */
-.smap-btn { display: block; margin: 0 auto 10px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 14px; font: 13px var(--f-ui); cursor: pointer; }
 .smap-back { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; }
 .smap { width: min(560px, 100%); max-height: 82vh; overflow: auto; background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); box-shadow: var(--shadow); font-family: var(--f-ui); }
 .smap-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--f-body); font-size: 17px; margin-bottom: 8px; }
@@ -2152,8 +1317,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .smap-step .smap-tags button.more { color: var(--soft); }
 .smap-tags-label { font: 12px var(--f-ui); color: var(--soft); margin-right: 2px; }
 /* Map and Review buttons side by side at the top of the Sefer */
-.smap-btns { display: flex; justify-content: center; gap: 8px; margin: 0 0 10px; }
-.smap-btns .smap-btn { display: inline-block; margin: 0; }
 /* Review questions (components/Review.tsx) */
 .rv-hint { font-size: 13px; margin: 0 0 10px; }
 .rv-list { list-style: none; margin: 0; padding: 0; }
@@ -2386,7 +1549,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .mb-ex { display: flex; flex-direction: column; gap: 6px; }
 .mb-ex-item { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px dashed var(--rule); border-radius: 10px; padding: 8px 10px; background: transparent; color: var(--ink); font: 14px var(--f-ui); cursor: pointer; }
 .mb-ex-item span { font-size: 12.5px; }
-.smap-btn.on { background: var(--accent-soft); border-color: var(--accent); }
 
 /* ---------- The dark call screen (components/CallScreen.tsx; Settings → Extras → Dark call screen) ---------- */
 .callx { position: fixed; inset: 0; z-index: 440; display: flex; flex-direction: column; background: #0e1013; color: #f4f3ee; font-family: 'Inter', var(--f-ui); }
@@ -2416,112 +1578,16 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .callx-last button { height: 44px; border: 0; background: transparent; color: #f4f3ee; font: 600 13px 'Inter', var(--f-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* The Notebook tile on Home belongs to the Sharp look (the other looks have the Notebook card further down). */
-.home-row.r-notebook { display: none; }
 
 /* ============ Sharp (Settings → Look): paper white, black hairlines, square corners, one deep blue ============ */
-[data-look='sharp'] {
-  --bg: #fbfbf9; --surface: #fbfbf9; --surface-2: #f0f1ec;
-  --ink: #111418; --soft: #5b616b; --rule: #d9d9d3;
-  --accent: #1d3fa6; --accent-ink: #ffffff; --accent-soft: #f0f1ec;
-  --me: #5b616b; --src-bg: #f0f1ec; --src-ink: #111418; --src-rule: #111418;
-  --danger: #9a2b2b; --scrim: rgba(17, 20, 24, 0.42); --shadow: 0 0 0 1px #111418;
-  --f-body: 'Inter', system-ui, sans-serif; --f-ui: 'Inter', system-ui, sans-serif;
-  --f-he: 'Frank Ruhl Libre', 'Times New Roman', serif; --f-brand: 'Frank Ruhl Libre', serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --radius: 0px; color-scheme: light;
-}
-[data-look='sharp'] body { background: var(--bg); }
-[data-look='sharp'] *, [data-look='sharp'] *::before, [data-look='sharp'] *::after { border-radius: 0 !important; }
-[data-look='sharp'] .topbar, [data-look='sharp'] .sefer-head, [data-look='sharp'] .min-head { border-bottom: 1px solid var(--ink); background: var(--bg); }
-[data-look='sharp'] .min-rule { display: none; }
-[data-look='sharp'] .btn.primary, [data-look='sharp'] .min-talk-pill, [data-look='sharp'] .min-round, [data-look='sharp'] .min-talk, [data-look='sharp'] .send { background: var(--ink); color: var(--bg); border-color: var(--ink); box-shadow: none; }
-[data-look='sharp'] .btn, [data-look='sharp'] .chip, [data-look='sharp'] .min-pill, [data-look='sharp'] .min-step { border-color: var(--ink); }
-[data-look='sharp'] .seg { border-color: var(--ink); }
-[data-look='sharp'] .seg button.on { background: var(--ink); color: var(--bg); }
-[data-look='sharp'] .min-menu, [data-look='sharp'] .min-sheet, [data-look='sharp'] .smap, [data-look='sharp'] .hx-card { box-shadow: none; border: 1px solid var(--ink); }
-[data-look='sharp'] .min-tabs { background: transparent; border-bottom: 1px solid var(--rule); align-self: stretch; margin: 0; padding: 0 20px; gap: 22px; }
-[data-look='sharp'] .min-tabs button { background: transparent; box-shadow: none; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; font-weight: 600; color: var(--soft); padding: 12px 2px; border-bottom: 2px solid transparent; }
-[data-look='sharp'] .min-tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
-[data-look='sharp'] .ai-note { letter-spacing: .01em; }
 
 /* Home */
-[data-look='sharp'] .home { padding-left: 20px; padding-right: 20px; }
-[data-look='sharp'] .home-top { order: 0; margin-top: 0; padding: 4px 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-align: left; border-bottom: 1px solid var(--ink); }
-[data-look='sharp'] .home-brand { font-size: 26px; font-weight: 700; letter-spacing: .01em; }
-[data-look='sharp'] .home-hello { margin: 0; font-style: normal; font-size: 13px; }
-[data-look='sharp'] .home-card { order: 1; margin-top: 22px; padding: 0 0 12px; gap: 8px; border: 0; border-bottom: 2px solid var(--accent); background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-[data-look='sharp'] .home-card:active { transform: none; opacity: .7; }
-[data-look='sharp'] .home-card-label { font-size: 11px; font-weight: 600; letter-spacing: .14em; }
-[data-look='sharp'] .home-card-he { font-size: 44px; font-weight: 500; line-height: 1.1; }
-[data-look='sharp'] .home-card-title { font-size: 20px; font-weight: 500; }
-[data-look='sharp'] .home-card-meta { font-size: 13px; }
-[data-look='sharp'] .home-card-go { background: transparent; color: var(--ink); }
-[data-look='sharp'] .home-talk { order: 2; margin-top: 20px; padding-top: 0; position: relative; align-items: stretch; gap: 0; }
-[data-look='sharp'] .home-talk-btn { width: 100%; height: 60px; justify-content: flex-end; padding: 0 20px; background: var(--ink); color: var(--bg); box-shadow: none; }
-[data-look='sharp'] .home-talk-btn.live { animation: none; background: var(--accent); }
-[data-look='sharp'] .home-talk-btn svg { width: 22px; height: 22px; }
-[data-look='sharp'] .home-talk-label { position: absolute; left: 20px; top: 0; height: 60px; margin: 0; display: flex; align-items: center; font-size: 17px; font-weight: 600; letter-spacing: .01em; color: var(--bg); pointer-events: none; }
-[data-look='sharp'] .home-talk-hint { display: none; }
-[data-look='sharp'] .home-talk .ai-note { margin-top: 10px; }
-[data-look='sharp'] .home-list { order: 3; margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--ink); background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-[data-look='sharp'] .home-row { flex-direction: column; align-items: flex-start; gap: 20px; padding: 16px; border-bottom: 1px solid var(--ink); }
-[data-look='sharp'] .home-row:nth-child(odd) { border-right: 1px solid var(--ink); }
-[data-look='sharp'] .home-row:nth-last-child(-n+2) { border-bottom: 0; }
-[data-look='sharp'] .home-row::before { display: none; }
-[data-look='sharp'] .home-row.r-notebook { display: flex; }
-[data-look='sharp'] .home-row-icon { width: auto; height: auto; background: transparent; color: var(--ink); }
-[data-look='sharp'] .home-row-sub { white-space: normal; }
-[data-look='sharp'] .home-row-chev { display: none; }
-[data-look='sharp'] .home > .hx, [data-look='sharp'] .home > .home-howto { order: 4; }
-[data-look='sharp'] .hx-card.hx-nb { display: none; }
-[data-look='sharp'] .home-howto { font-size: 13px; }
 
 /* The Sefer */
-[data-look='sharp'] .sefer .line { padding: 12px 10px; margin: 0; border-top: 1px solid transparent; border-bottom: 1px solid transparent; }
-[data-look='sharp'] .sefer .line:hover { background: transparent; }
-[data-look='sharp'] .sefer .line.open, [data-look='sharp'] .sefer .line.focus { background: var(--surface-2); border-top-color: var(--ink); border-bottom-color: var(--ink); box-shadow: none; }
-[data-look='sharp'] .line .num { font: 11px var(--f-mono); letter-spacing: 0; }
-[data-look='sharp'] .sefer .line.open .num, [data-look='sharp'] .sefer .line.focus .num { color: var(--accent); font-weight: 500; }
-[data-look='sharp'] .line .en { border-top: 0; padding-top: 0; }
-[data-look='sharp'] .sefer .comm-btn, [data-look='sharp'] .sefer.embedded.tools .comm-btns .comm-btn { border: 1px solid var(--ink); background: var(--bg); color: var(--ink); font-weight: 500; }
-[data-look='sharp'] .sefer .comm-btn.on { background: var(--ink); color: var(--bg); }
-[data-look='sharp'] .sefer .comm-btn.ai, [data-look='sharp'] .sefer.embedded.tools .comm-btns .comm-btn.ai { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
-[data-look='sharp'] .sefer .comm-btn.ai.on { background: var(--bg); color: var(--accent); }
-[data-look='sharp'] .sefer .comm-btn.more { border-color: var(--rule); color: var(--soft); }
-[data-look='sharp'] .smap-btns { justify-content: flex-start; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid var(--rule); }
-[data-look='sharp'] .smap-btns .smap-btn { border: 0; border-bottom: 2px solid transparent; padding: 10px 2px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
-[data-look='sharp'] .smap-btns .smap-btn.on, [data-look='sharp'] .smap-btns .smap-btn:active { color: var(--ink); border-bottom-color: var(--ink); }
-[data-look='sharp'] .comm, [data-look='sharp'] .sefer .line.focus, [data-look='sharp'] .quote, [data-look='sharp'] .pin-inner { border-inline-start-color: var(--ink); }
-[data-look='sharp'] .lx-refs button, [data-look='sharp'] .smap-step .smap-tags button { border-color: #c9c9c2; font-weight: 500; }
-[data-look='sharp'] .lx-src { background: transparent; border-color: var(--accent); }
-[data-look='sharp'] .min-comm { background: var(--surface-2); border-inline-start: 2px solid var(--ink); }
-[data-look='sharp'] .daf-dock .daf-bar { border: 1px solid var(--ink); box-shadow: none; }
-[data-look='sharp'] .daf-dock .daf-bar button { color: var(--ink); }
 
 /* The sugya map */
-[data-look='sharp'] .smap-head { border-bottom: 1px solid var(--ink); padding-bottom: 8px; font-family: var(--f-ui); font-weight: 600; font-size: 15px; }
-[data-look='sharp'] .smap-overview { background: transparent; padding: 6px 0 14px; margin: 0; border-bottom: 1px solid var(--ink); }
-[data-look='sharp'] .smap-overview p { font-family: 'Frank Ruhl Libre', Georgia, serif; }
-[data-look='sharp'] .smap-label, [data-look='sharp'] .smap-kind { font-weight: 600; letter-spacing: .12em; }
-[data-look='sharp'] .smap-topic { padding-top: 14px; }
-[data-look='sharp'] .smap-topic + .smap-topic { border-top-color: var(--ink); }
-[data-look='sharp'] .smap-topic-n { font: 500 20px var(--f-mono); }
-[data-look='sharp'] .smap-topic-title { font-family: var(--f-ui); font-weight: 600; }
-[data-look='sharp'] .smap-line { font-family: var(--f-mono); }
-[data-look='sharp'] .smap-list { padding-left: 0; border-left: 0; margin-left: 0; }
-[data-look='sharp'] .smap-step { margin: 0; border-top: 1px solid var(--rule); }
-[data-look='sharp'] .smap-step::before { display: none; }
-[data-look='sharp'] .smap-step > button { padding: 12px 0; }
-[data-look='sharp'] .smap-step.here { border-top-color: var(--ink); border-bottom: 1px solid var(--ink); }
-[data-look='sharp'] .smap-step.here > button { background: var(--surface-2); padding: 12px 8px; }
-[data-look='sharp'] .smap-step.here .smap-kind { color: var(--accent); }
 
 /* Its small picture in Settings → Look */
-.mini.sharp { background: #fbfbf9; border-radius: 0 !important; }
-.mini.sharp .m-head { background: #fbfbf9; border-bottom: 1px solid #111418; }
-.mini.sharp .m-src { background: #111418; border: 0; border-radius: 0; }
-.mini.sharp .m-line { background: #111418; opacity: 0.45; border-radius: 0; }
-[data-look='sharp'] .home-talk-btn:not(.live) + .home-talk-label::after { content: ' with your chavrusa'; white-space: pre; }
 
 /* The guide, larger (components/Guide.tsx): the drawn screen fills the space and a camera zooms onto each part. */
 .gd-view { position: relative; flex: 1; min-height: 0; overflow: hidden; margin: 8px 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
@@ -2618,7 +1684,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .smap-side p { margin: 2px 0; }
 .smap-side i, .smap-dispute-h i { color: var(--soft); font-style: normal; font-weight: 600; font-size: 13px; }
 .smap-dispute-h { margin: 0; padding: 8px 12px; border-top: 1px solid var(--rule); font: 15px/1.45 var(--f-body); }
-[data-look='sharp'] .smap-dispute { border-color: var(--ink); }
 
 /* Listen to the daf (components/ListenBox.tsx) */
 .listenbox { margin: 0 0 14px; }
@@ -2676,7 +1741,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .lt-done { color: #1f6b3a; font-weight: 600; }
 .lt-bar { height: 6px; border-radius: 3px; background: var(--rule); overflow: hidden; margin-top: 4px; }
 .lt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
-[data-look='sharp'] .lt-bar, [data-look='sharp'] .lt-bar i { border-radius: 0; height: 2px; }
 
 /* A new version is ready (components/UpdateBar.tsx) */
 .upd-bar { position: fixed; left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top)); z-index: 490; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 14px var(--f-ui); padding: 10px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
@@ -2705,9 +1769,9 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 /* The marks bar sits at the bottom of the screen, clear of the iPhone's own Copy / Look Up menu (Nov 11). */
 .mk-bar { top: auto !important; bottom: calc(96px + env(safe-area-inset-bottom)); flex-wrap: nowrap; }
 .mk-bar button { padding: 10px 12px; font-size: 15px; }
-[data-theme='dark'] ::highlight(mark-blue), [data-look='midnight'] ::highlight(mark-blue) { background-color: #2b3f6e; }
-[data-theme='dark'] ::highlight(mark-green), [data-look='midnight'] ::highlight(mark-green) { background-color: #24503a; }
-[data-theme='dark'] ::highlight(mark-yellow), [data-look='midnight'] ::highlight(mark-yellow) { background-color: #5c4c1a; }
+[data-theme='dark'] ::highlight(mark-blue) { background-color: #2b3f6e; }
+[data-theme='dark'] ::highlight(mark-green) { background-color: #24503a; }
+[data-theme='dark'] ::highlight(mark-yellow) { background-color: #5c4c1a; }
 
 /* Justified text (Settings → Look → Lines and the English → Alignment) */
 [data-justify='on'] .sefer .line .he, [data-justify='on'] .sefer .comm .he, [data-justify='on'] .sefer .stepped .he { text-align: justify; text-align-last: right; }
@@ -2716,11 +1780,6 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 [data-justify='on'] .min-text .en { text-align: justify; text-align-last: left; }
 
 /* The answer to a typed question, over the text (quiet view) */
-.min-reply { position: fixed; left: 8px; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 60; max-height: 52dvh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.min-reply-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 0 14px; }
-.min-reply-body { overflow-y: auto; padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
-.min-reply .min-me { align-self: flex-end; max-width: 88%; }
-[data-look='sharp'] .min-reply { border-color: var(--ink); box-shadow: none; }
 
 /* Long notes: a few lines, then "Show all" (components/Clamp.tsx) */
 .clamp { display: block; max-height: calc(1.55em * var(--lines, 4)); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
@@ -2728,7 +1787,7 @@ html:not([data-hefont='chosen']) body .pointed :is(.line .he, .min-he, .il-he, .
 .clamp-more { display: inline-block; margin-top: 2px; font-size: 13px; }
 
 /* iPhone: keep the buttons pinned to the bottom of the screen where you see it (components/ViewportFix.tsx). */
-body[data-full] .min-quiet.full .min-row, .daf-dock .daf-bar, .min-full-ctl, [data-look] .st-full-ctl, [data-look] .gl-full-controls { translate: 0 var(--vv-shift, 0px); }
+.daf-dock .daf-bar, .min-full-ctl, [data-look] .st-full-ctl, [data-look] .gl-full-controls { translate: 0 var(--vv-shift, 0px); }
 
 /* Calmer English everywhere (Nov 12, from the Clay look): a little more room between its lines, a steady weight. */
 .sefer .line .en, .min-text .en { line-height: 1.6; }
@@ -2775,7 +1834,7 @@ body[data-full] .min-quiet.full .min-row, .daf-dock .daf-bar, .min-full-ctl, [da
 .ai-hub-note { margin-bottom: 10px; }
 .ai-hub-tip { margin-top: 10px; }
 /* Full screen (and the new looks' full screen): the ✦ sits above Talk and ⤡. */
-body[data-full] .ai-hub-btn, [data-xfull] .ai-hub-btn, [data-st-full] .ai-hub-btn { bottom: calc(76px + env(safe-area-inset-bottom)); }
+body[data-full] .ai-hub-btn, [data-st-full] .ai-hub-btn { bottom: calc(76px + env(safe-area-inset-bottom)); }
 /* The ✦ panel's buttons in terracotta, like the ✦ buttons that used to sit under the lines (Nov 13), in every look. */
 .ai-hub-acts button { color: #CC7C5E; border-color: color-mix(in srgb, #CC7C5E 45%, var(--rule)); font-weight: 600; background: var(--surface); }
 .ai-hub-acts button:active { background: #CC7C5E; color: #fff; border-color: #CC7C5E; }
@@ -2783,15 +1842,10 @@ body[data-full] .ai-hub-btn, [data-xfull] .ai-hub-btn, [data-st-full] .ai-hub-bt
 /* More text colors (Nov 13): terracotta (a shade deeper than the ✦ so text stays easy to read), blue-green teal,
    dark gray. On dark pages (Midnight) lighter versions. */
 :root { --hue-terracotta: #B5603F; --hue-teal: #1C6B6E; --hue-charcoal: #3F3F3D; }
-[data-look='midnight'] { --hue-terracotta: #E89A7C; --hue-teal: #7FCFCF; --hue-charcoal: #CFCFC8; }
 [data-c-he='terracotta'] { --he-hue: var(--hue-terracotta); } [data-c-he='teal'] { --he-hue: var(--hue-teal); } [data-c-he='charcoal'] { --he-hue: var(--hue-charcoal); }
 [data-c-en='terracotta'] { --en-hue: var(--hue-terracotta); } [data-c-en='teal'] { --en-hue: var(--hue-teal); } [data-c-en='charcoal'] { --en-hue: var(--hue-charcoal); }
 [data-c-comm='terracotta'] { --comm-hue: var(--hue-terracotta); } [data-c-comm='teal'] { --comm-hue: var(--hue-teal); } [data-c-comm='charcoal'] { --comm-hue: var(--hue-charcoal); }
 [data-c-intro='terracotta'] { --intro-hue: var(--hue-terracotta); } [data-c-intro='teal'] { --intro-hue: var(--hue-teal); } [data-c-intro='charcoal'] { --intro-hue: var(--hue-charcoal); }
-[data-look='midnight'][data-c-he='terracotta'] .mg-paper { --he-hue: #B5603F; } [data-look='midnight'][data-c-he='teal'] .mg-paper { --he-hue: #1C6B6E; } [data-look='midnight'][data-c-he='charcoal'] .mg-paper { --he-hue: #3F3F3D; }
-[data-look='midnight'][data-c-en='terracotta'] .mg-paper { --en-hue: #B5603F; } [data-look='midnight'][data-c-en='teal'] .mg-paper { --en-hue: #1C6B6E; } [data-look='midnight'][data-c-en='charcoal'] .mg-paper { --en-hue: #3F3F3D; }
-[data-look='midnight'][data-c-comm='terracotta'] .mg-paper { --comm-hue: #B5603F; } [data-look='midnight'][data-c-comm='teal'] .mg-paper { --comm-hue: #1C6B6E; } [data-look='midnight'][data-c-comm='charcoal'] .mg-paper { --comm-hue: #3F3F3D; }
-[data-look='midnight'][data-c-intro='terracotta'] .mg-paper { --intro-hue: #B5603F; } [data-look='midnight'][data-c-intro='teal'] .mg-paper { --intro-hue: #1C6B6E; } [data-look='midnight'][data-c-intro='charcoal'] .mg-paper { --intro-hue: #3F3F3D; }
 
 /* What the AI writes (Nov 13): its own size (Settings → Text sizes → AI writing size; else the English size, at least
    17px), and Hebrew paragraphs right to left in the Hebrew font, a little larger since Hebrew letters run small. */
@@ -2802,15 +1856,10 @@ body[data-full] .ai-hub-btn, [data-xfull] .ai-hub-btn, [data-st-full] .ai-hub-bt
 
 /* Two more text colors the learner chose (Nov 13): Ocean mist #356D78 and Slate gray #455D70. */
 :root { --hue-oceanmist: #356D78; --hue-slategray: #455D70; }
-[data-look='midnight'] { --hue-oceanmist: #8FC3CC; --hue-slategray: #A9BCCB; }
 [data-c-he='oceanmist'] { --he-hue: var(--hue-oceanmist); } [data-c-he='slategray'] { --he-hue: var(--hue-slategray); }
-[data-look='midnight'][data-c-he='oceanmist'] .mg-paper { --he-hue: #356D78; } [data-look='midnight'][data-c-he='slategray'] .mg-paper { --he-hue: #455D70; }
 [data-c-en='oceanmist'] { --en-hue: var(--hue-oceanmist); } [data-c-en='slategray'] { --en-hue: var(--hue-slategray); }
-[data-look='midnight'][data-c-en='oceanmist'] .mg-paper { --en-hue: #356D78; } [data-look='midnight'][data-c-en='slategray'] .mg-paper { --en-hue: #455D70; }
 [data-c-comm='oceanmist'] { --comm-hue: var(--hue-oceanmist); } [data-c-comm='slategray'] { --comm-hue: var(--hue-slategray); }
-[data-look='midnight'][data-c-comm='oceanmist'] .mg-paper { --comm-hue: #356D78; } [data-look='midnight'][data-c-comm='slategray'] .mg-paper { --comm-hue: #455D70; }
 [data-c-intro='oceanmist'] { --intro-hue: var(--hue-oceanmist); } [data-c-intro='slategray'] { --intro-hue: var(--hue-slategray); }
-[data-look='midnight'][data-c-intro='oceanmist'] .mg-paper { --intro-hue: #356D78; } [data-look='midnight'][data-c-intro='slategray'] .mg-paper { --intro-hue: #455D70; }
 [data-aihe='times'] .lx-p.he-p { font-family: 'Times New Roman', Times, serif; } /* the AI's Hebrew in Times (Nov 13) */
 
 /* Voice notes (Nov 14) */
@@ -3152,17 +2201,13 @@ html[data-fh-quiet] .fh-nav { bottom: calc(env(safe-area-inset-bottom) + 22px); 
 .mgp-nav button { flex: 1 1 0; min-height: 48px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface, var(--bg)); color: var(--ink); font: 500 15px var(--f-ui); box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
 .mgp-nav button:disabled { opacity: .4; }
 .mgp .mg-foot { font: 11px var(--f-ui); color: var(--soft); text-align: center; }
-:is([data-look='clay'],[data-look='chatgpt']) .mgp-comm { border-color: rgba(168, 82, 53, .3); }
+:is([data-look='clay']) .mgp-comm { border-color: rgba(168, 82, 53, .3); }
 [data-c-he]:not([data-c-he='ink']) .mgp-he { color: color-mix(in srgb, var(--he-hue) 94%, var(--ink)); }
 /* While Mikraos Gedolos is open, the reading screen's Focus help cards (teasers, recap, goal, toasts) stay hidden. */
 html:has(.daf-page.mg) :is(.fh-bar, .fh-nav, .fh-offer, .fh-recap, .fh-toast, .fh-goal) { display: none !important; }
 
 /* Nov 17: the AI's writing size and Hebrew font (Settings → The page) reach the chat answers too, not only Explain
    and the ✦ tools. Without a chosen size the chat keeps its own. */
-.min-them { font-size: var(--ai-size, calc(var(--en-size, 16px) + 2px)); }
-.min-them-group .c-say { font-size: var(--ai-size, calc(var(--en-size, 16px) + 1px)); }
-.min-them-group .c-he { font-size: calc(var(--ai-size, calc(var(--en-size, 16px) + 1px)) * 1.12); }
-[data-aihe='times'] :is(.min-them-group .c-he, .min-them .heb, .min-them [dir='rtl']) { font-family: 'Times New Roman', Times, serif; }
 /* Nov 17: the AI's writing size (Settings → The page → Text sizes) also sets the Steps, the amud intro and the
    commentary summaries; without a chosen size they keep their own. */
 html .sefer .move, html .min .move, html .amud-intro { font-size: var(--ai-size, max(15px, calc(var(--en-size, 16px) - 2px))); }
@@ -3192,16 +2237,16 @@ html .sefer .gist { font-size: var(--ai-size, var(--en-size, 16px)); }
 .lchat-yesno { display: flex; gap: 10px; margin: 8px 0 4px; }
 .lchat-yesno button { min-width: 84px; min-height: 40px; padding: 6px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tc, #CC7C5E) 55%, transparent); background: color-mix(in srgb, var(--tc, #CC7C5E) 8%, var(--surface, #fff)); color: var(--tc-ink, #a85235); font: 600 15px var(--f-ui); }
 /* Nov 18: an answer brought into view from its beginning keeps a little room above it. */
-.lchat-ai, .min-them, .min-them-group { scroll-margin-top: 14px; }
+.lchat-ai { scroll-margin-top: 14px; }
 /* Nov 18: a source opened from an AI answer: framed and labeled as the source (not more of the answer), with ✕. */
 .lx-src-box { margin: 8px 0 12px; padding: 8px 12px 10px; border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px 12px 12px 6px; background: var(--surface-2, transparent); }
 .lx-src-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 12.5px var(--f-ui); color: var(--soft); margin-bottom: 6px; }
 .lx-src-head small { font-weight: 400; }
 .lx-src-x { border: 0; background: none; color: var(--soft); font-size: 16px; padding: 2px 6px; }
-[data-look='clay'] .lx-src.on, [data-look='chatgpt'] .lx-src.on { background: var(--tc, #CC7C5E); border-color: var(--tc, #CC7C5E); color: #fff; }
+[data-look='clay'] .lx-src.on { background: var(--tc, #CC7C5E); border-color: var(--tc, #CC7C5E); color: #fff; }
 [data-look='clay'] .lx-src-box { border-left-color: var(--tc, #CC7C5E); }
 /* Nov 18: when an answer comes, your question sits near the top with the last lines of what came before above it. */
-.lchat-me, .min-me { scroll-margin-top: 90px; }
+.lchat-me { scroll-margin-top: 90px; }
 /* Nov 18: where each mishnah begins, in a perek of Mishnah. */
 .sefer .mishnah-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--tc, #CC7C5E) 45%, transparent); font: 700 12px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--tc, #CC7C5E); }
 .sefer .mishnah-head .he { font: 700 15px var(--f-he); letter-spacing: 0; text-transform: none; }
@@ -3452,10 +2497,8 @@ body.lw-cards-open :is(.daf-dock, .st-full-ctl, .ai-hub-btn, .st-study-footer) {
 .flow-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
 .flow-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font: 650 11.5px var(--f-ui); letter-spacing: .02em; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 9%, transparent); }
 .flow-tag.t-q { color: #b0413e; } .flow-tag.t-a { color: #2a7a57; } .flow-tag.t-p { color: var(--fun-a, #2f5f9e); } .flow-tag.t-s { color: #9a7417; }
-.min-line.flow { box-shadow: inset 3px 0 0 var(--flow-c); padding-left: 10px; }
-.min-line.flow-q { --flow-c: #c0504b; } .min-line.flow-a { --flow-c: #2f8a63; } .min-line.flow-p { --flow-c: #3a6fb0; } .min-line.flow-s { --flow-c: #c79a2e; }
 /* Nov 23: the line he is on lost its color (this look clears the side bar on the current line); the color wins there too */
-.sefer .line.flow, .sefer .line.flow.focus, .sefer .line.flow.open, .st-source .line.flow, .min-line.flow { box-shadow: inset 3px 0 0 var(--flow-c) !important; }
+.sefer .line.flow, .sefer .line.flow.focus, .sefer .line.flow.open, .st-source .line.flow { box-shadow: inset 3px 0 0 var(--flow-c) !important; }
 /* Nov 23: Sentence by sentence with the give and take: each sentence its own color bar and label */
 .il-pair.flow { box-shadow: inset 3px 0 0 var(--flow-c) !important; padding-left: 10px; border-radius: 2px; }
 .il-pair.flow-q { --flow-c: #c0504b; } .il-pair.flow-a { --flow-c: #2f8a63; } .il-pair.flow-p { --flow-c: #3a6fb0; } .il-pair.flow-s { --flow-c: #c79a2e; }
@@ -3546,7 +2589,7 @@ body.lw-cards-open :is(.daf-dock, .st-full-ctl, .ai-hub-btn, .st-study-footer) {
 
 /* Nov 25: an English font chosen in its italic (Comic Neue Italic, Shantell Sans Italic). The Hebrew stays upright. */
 html[data-enital="on"] body { font-style: italic; }
-html[data-enital="on"] :is([dir="rtl"], .he, .rashi, .min-he, .he-note, .comm-he, input, textarea, select) { font-style: normal; }
+html[data-enital="on"] :is([dir="rtl"], .he, .rashi, .he-note, .comm-he, input, textarea, select) { font-style: normal; }
 
 /* Nov 25: new ways to learn together (components/LearnTogether.tsx) */
 .lw-icon.lw-lost { width: auto; padding: 0 9px; font: 600 12px var(--f-ui); border-radius: 999px; }
@@ -3769,7 +2812,7 @@ body.lw-inline .line.lwm-on { scroll-margin-top: 12px; }
    look's own color instead of terracotta. The rest of the app (Home's Continue, the title, the ✦ button) keeps it. */
 :is(.bp-text, .sefer .move, .min .move, .sefer .pshat, .ai-dot, .amud-intro, .lwm, .lwm-strip, .lwm-intro, .peek, .fh-recap, .fh-nav, .fh-bar, .lchat-yesno) { --tc: var(--accent); --tc-ink: var(--accent); --tc-night: var(--accent); }
 /* Frank Ruhl Black: the Hebrew in its heaviest weight (Settings → Look → Fonts). */
-html[data-heheavy='on'] :is(.he, .il-he, .min-he, .tg-he, .mg-text, .mg-onk, .lwc-he, .lw-he, .hx-shaky-he, .mw-word) { font-weight: 900; }
+html[data-heheavy='on'] :is(.he, .il-he, .tg-he, .mg-text, .mg-onk, .lwc-he, .lw-he, .hx-shaky-he, .mw-word) { font-weight: 900; }
 /* Nov 27: the terracotta ✦'s choices, now in the line's ✦ */
 .sayit-menu .sayit-act { border-style: dashed; }
 .sayit-menu-sub { flex-basis: 100%; margin: 4px 0 -2px; font: 700 11px var(--f-ui); letter-spacing: .05em; text-transform: uppercase; color: var(--soft); }
@@ -4181,7 +3224,7 @@ html[data-sbs='on'] .sbs-say { margin-top: 4px; }
 /* Dec 1: Home is laid out hidden until it's whole (its fonts, the picture behind it), then shows at once: no shift, no grey */
 .home-shell.home-wait { visibility: hidden; }
 /* Dec 4: a Hebrew font's own weight (Frank Ruhl classic: 500, as the Chumash page he liked). Bold (B) still wins (700). */
-html[data-hewt='500'] :is(.he, .il-he, .min-he, .tg-he, .mg-text, .mg-onk, .lwc-he, .lw-he, .hx-shaky-he, .mw-word, .sm-mikra, .sm-he) { font-weight: 500; }
+html[data-hewt='500'] :is(.he, .il-he, .tg-he, .mg-text, .mg-onk, .lwc-he, .lw-he, .hx-shaky-he, .mw-word, .sm-mikra, .sm-he) { font-weight: 500; }
 
 /* Dec 21: the Intro before every line (where we are and what's coming up): quieter than a Step, since every line has
    one: no box, a small "✦ INTRO" in the accent color, at the AI's writing size. */
@@ -4193,5 +3236,5 @@ html[data-fh-one] .sefer-flow .line-intro { opacity: .13; transition: opacity .3
 html[data-fh-one] .sefer-flow .line-intro:has(+ .line.fh-cur) { opacity: 1; }
 .sefer.embedded .line-intro { scroll-margin-top: 14px; }
 body[data-full] .sefer.embedded .line-intro { scroll-margin-top: calc(env(safe-area-inset-top) + 18px); }
-:is([data-look='clay'], [data-look='chatgpt']) :is(.sefer, .min) .line-intro { border-left-color: #A9C1E2; border-right-color: #A9C1E2; }
-:is([data-look='clay'], [data-look='chatgpt']) :is(.sefer, .min) .line-intro::before { color: #2F5F9E; } /* his blue, as in the rest of these looks */
+:is([data-look='clay']) :is(.sefer, .min) .line-intro { border-left-color: #A9C1E2; border-right-color: #A9C1E2; }
+:is([data-look='clay']) :is(.sefer, .min) .line-intro::before { color: #2F5F9E; } /* his blue, as in the rest of these looks */

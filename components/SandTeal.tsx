@@ -5,7 +5,6 @@ import AutoScroll from './AutoScroll';
 import QuickLook from './QuickLook';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLibOpen } from '@/lib/libOpen';
-import type { ContinueInfo } from './Home';
 import type { Settings } from '@/lib/config';
 import { Formatted } from './Message';
 import { useBackLayer } from '@/lib/back';
@@ -31,29 +30,6 @@ export function SandIcon({name,size=22}:{name:IconName;size?:number}) {
     open:<><path d="M2 5c3-1.3 6-1.3 10 1v14c-4-2.3-7-2.3-10-1z"/><path d="M22 5c-3-1.3-6-1.3-10 1v14c4-2.3 7-2.3 10-1z"/></>
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
-}
-
-export type SandNavProps={view:string;onHome:()=>void;onLearn:()=>void;onLibrary:()=>void;onNotebook:()=>void;onReview:()=>void;onSettings:()=>void;onThemes:()=>void};
-export function SandTealNav(p:SandNavProps){
-  const items:[string,string,IconName,()=>void][]=[['home','Home','home',p.onHome],['learn','Learn','book',p.onLearn],['library','Library','library',p.onLibrary],['notebook','Notebook','notes',p.onNotebook],['review','Review','review',p.onReview]];
-  return <aside className="st-navigation"><button className="st-brand" onClick={p.onHome}><SandIcon name="book" size={29}/><span>Chavrusa<span>Your space to learn.</span></span></button><div className="st-nav-label">YOUR LEARNING SPACE</div><nav aria-label="Sand and Teal navigation">{items.map(([id,label,icon,go])=><button key={id} className={`st-nav-${id}`} aria-current={p.view===id?'page':undefined} onClick={go}><SandIcon name={icon}/><span>{label}</span></button>)}</nav><div className="st-nav-bottom"><div className="st-nav-note"><SandIcon name="sun"/><p>A little time.<br/>A deeper understanding.</p></div><button onClick={p.onThemes}><SandIcon name="sun"/>Look and fonts</button><button onClick={p.onSettings}><SandIcon name="settings"/>Settings</button><a href="/guide">How to learn here <SandIcon name="arrow" size={15}/></a></div></aside>;
-}
-
-function BookArt(){return <svg className="st-book-art" viewBox="0 0 500 340" fill="none" aria-hidden="true"><ellipse cx="257" cy="282" rx="187" ry="25" fill="#205c5420"/><circle cx="272" cy="153" r="124" fill="#e1e8d9"/><path d="M69 127 248 180 433 120v139l-180 57L69 257Z" fill="#164e49"/><path d="m80 114 166 46 174-54v144l-167 51L80 247Z" fill="#d8d5bf"/><path d="M80 100c65-12 109 7 166 49 63-45 116-63 174-57v145c-62-5-117 12-167 51-53-36-111-53-173-52Z" fill="#faf5e9" stroke="#c6c8b3" strokeWidth="2"/><path d="m246 149 7 139M97 125c49-4 94 14 133 41M98 145c48 0 91 18 132 42M98 165c45 3 88 18 132 42M98 185c45 4 89 18 132 42M98 205c45 6 89 20 132 42M269 166c42-24 84-40 130-46M269 186c42-24 84-40 130-46M269 206c42-24 84-40 130-46M269 226c42-24 84-40 130-46M269 246c42-24 84-40 130-46" stroke="#c4c4ad" strokeWidth="3"/><path d="m340 116 20-7v93l-10-9-10 15Z" fill="#bd8259"/></svg>}
-
-type HomeProps={cont:ContinueInfo|null;onContinue:()=>void;onLibrary:()=>void;onRecent:()=>void;onThemes:()=>void;onSettings:()=>void;onTalk:()=>void;talkSupported:boolean;talkOn:boolean;extras?:ReactNode;onGuide:()=>void;onFilm:()=>void};
-export function SandTealHome(p:HomeProps){
-  const [details,setDetails]=useState(false);
-  useBackLayer(details,()=>setDetails(false));
-  useEffect(()=>{if(!details)return; const close=(e:KeyboardEvent)=>{if(e.key==='Escape')setDetails(false);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[details]);
-  return <main className="st-home" aria-label="Sand and Teal home">
-    <header className="st-home-header"><span className="st-home-wordmark"><SandIcon name="book"/>Chavrusa</span><span className="st-home-date">A fresh page awaits.</span><button className="st-icon" onClick={p.onSettings} aria-label="Settings"><SandIcon name="settings"/></button></header>
-    <section className="st-home-hero"><div><span className="st-eyebrow">SETTLE IN. LET’S LEARN.</span><h1>Make room<br/>for <em>learning.</em></h1><p>An open sefer. A good question.<br className="st-desktop-break"/> A chavrusa to think it through.</p></div><BookArt/></section>
-    <section className="st-home-cards" aria-label="Start learning"><button className="st-resume" onClick={p.cont?p.onContinue:p.onLibrary}><span className="st-resume-top"><span className="st-eyebrow">{p.cont?'PICK UP WHERE YOU LEFT OFF':'YOUR NEXT LEARNING SESSION'}</span><SandIcon name="book"/></span><strong dir="auto">{p.cont?.heRef||'A sefer is waiting.'}</strong><span className="st-resume-place">{p.cont?.ref?.replace('Berakhot','Berachos')||'Find something you’d like to learn'}{p.cont?.line?` · line ${p.cont.line}`:''}</span><span className="st-resume-bottom">{p.cont?'Continue learning':'Open the library'}<span><SandIcon name="arrow"/></span></span></button><button className="st-new-book" onClick={p.onLibrary}><span className="st-new-icon"><SandIcon name="library" size={28}/></span><span><strong>Open a new sefer</strong><small>Find your next sugya.</small></span><SandIcon name="arrow"/></button></section>
-    <section className="st-home-shortcuts" aria-label="Your learning tools"><button onClick={p.onRecent}><SandIcon name="book"/><span>Recent sessions<small>Return to a conversation</small></span><SandIcon name="arrow" size={17}/></button><button onClick={()=>setDetails(true)}><SandIcon name="review"/><span>Your learning<small>Chazara, goals & progress</small></span><SandIcon name="arrow" size={17}/></button></section>
-    <footer className="st-home-footer">{p.talkSupported&&<button className="st-voice-start" onClick={p.onTalk}><SandIcon name="mic"/><span>{p.talkOn?'Return to your call':'Rather learn aloud?'}<small>{p.talkOn?'Your chavrusa is here':'Start a voice conversation'}</small></span><SandIcon name="arrow" size={18}/></button>}<div className="st-home-fine"><button onClick={p.onGuide}>How it works</button><button onClick={p.onFilm}>Watch the guide</button><span>AI makes mistakes · for halacha, ask your rav</span></div></footer>
-    {details&&<div className="st-overlay"><section className="st-details" role="dialog" aria-modal="true" aria-label="Your learning"><header><div><span className="st-eyebrow">A LITTLE, EVERY DAY</span><h2>Your learning</h2></div><button className="st-icon" onClick={()=>setDetails(false)} aria-label="Close learning overview"><SandIcon name="close"/></button></header>{p.extras}<button className="st-secondary" onClick={p.onThemes}>Look and fonts</button></section></div>}
-  </main>;
 }
 
 type StudyProps={onSet?:(p:Partial<Settings>)=>void;refText?:string;heRef?:string;sefer:ReactNode;items:{kind:string;text:string}[];busy:boolean;status:string;input:string;setInput:(s:string)=>void;send:(s:string)=>void;onHome:()=>void;onSettings:()=>void;onLibrary:()=>void;onNewSession:()=>void;onPrinted:()=>void;onReview:()=>void;settings:Settings;onToggle?:(s:Partial<Settings>)=>void;talk:{supported:boolean;on:boolean;state:string;toggle:()=>void;resume:()=>void;error?:string};view:'text'|'talk';setView:(s:'text'|'talk')=>void;full?:boolean;setFull?:(v:boolean)=>void};

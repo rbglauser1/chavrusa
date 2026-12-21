@@ -1,41 +1,5 @@
 'use client';
-import { useState } from 'react';
-import { isExperience } from '@/lib/experiences';
-import { Look, LOOKS } from '@/lib/config';
-import { useLab } from '@/lib/lab';
-
-// Nov 15: the learner narrowed it down; Nov 16: only Claude shows (and the look in use, if it's another one);
-// every other look is put away under "Other looks", one tap away.
-const MAIN_LOOKS = ['clay'];
-export function LookPicker({ value, onPick }: { value: Look; onPick: (l: Look) => void }) {
-  const [all, setAll] = useState(false);
-  const lab = useLab(); // the other looks are in the Lab only
-  const main = LOOKS.filter((l) => MAIN_LOOKS.includes(l.id) || l.id === value);
-  const others = LOOKS.filter((l) => !main.includes(l));
-  const shown = all && lab ? [...main, ...others] : main;
-  return (
-    <>
-    <div className="looks" role="radiogroup" aria-label="Look">
-      {shown.map((l) => (
-        <button key={l.id} className={`look ${value === l.id ? 'on' : ''}`} role="radio" aria-checked={value === l.id} onClick={() => onPick(l.id)}>
-          <span className={`mini ${l.id}${isExperience(l.id) ? ' experience-mini' : ''}`} aria-hidden="true">
-            <span className="m-head" />
-            <span className="m-src" />
-            <span className="m-line" style={{ width: '70%' }} />
-            <span className="m-line" style={{ width: '45%', marginLeft: 'auto' }} />
-            <span className="m-line" style={{ width: '60%' }} />
-          </span>
-          <b>{l.name}</b>
-          <small>{l.blurb}</small>
-        </button>
-      ))}
-    </div>
-    {lab && <button className="show-all" onClick={() => setAll(!all)}>{all ? 'Hide the other looks ▴' : `Other looks (${others.length}) ▾`}</button>}
-    </>
-  );
-}
-
-export function Disclaimer({ look, onLook, onAccept }: { look: Look; onLook: (l: Look) => void; onAccept: () => void }) {
+export function Disclaimer({ onAccept }: { onAccept: () => void }) {
   return (
     <div className="modal">
       <div className="modal-card">
@@ -46,9 +10,7 @@ export function Disclaimer({ look, onLook, onAccept }: { look: Look; onLook: (l:
           <p><b>It is never meant to take the place of a real chavrusa</b>, a rebbi, or learning in the beis medrash. It is a tool to help you learn, not a replacement for learning with people.</p>
         </div>
         <p className="muted" style={{ fontSize: 14 }}>It reads the real text from Sefaria and shows you its sources, so you can always check them inside.</p>
-        <h3 style={{ margin: '20px 0 10px', fontSize: 16 }}>Choose how it looks</h3>
-        <LookPicker value={look} onPick={onLook} />
-        <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>You can change this anytime in Settings.</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>Colors, fonts and sizes are in Settings.</p>
         <button className="btn primary" style={{ width: '100%', marginTop: 8 }} onClick={onAccept}>I understand</button>
       </div>
     </div>

@@ -1,4 +1,3 @@
-import { EXPERIENCES, isExperience, type Experience } from './experiences';
 import type { HeRead, VoiceReads } from './hebrew';
 // Central configuration. Change models, prices, and styles here; nothing else needs editing.
 
@@ -307,7 +306,9 @@ export function styleById(id: string | undefined, custom?: CustomStyle[] | null)
   return allStyles(custom).find((s) => s.id === id) ?? STYLES[0];
 }
 
-export type Look = Experience | 'daf' | 'shtender' | 'techelet' | 'midnight' | 'stone' | 'leather' | 'vilna' | 'ink' | 'sharp' | 'clay' | 'plain' | 'cream' | 'chatgpt';
+// Dec 21: one look, Soft. (The fourteen older ones, last in the Lab, were removed at his request; the git tag
+// before-old-looks-removed has them.)
+export type Look = 'clay';
 
 // Colors of the different things on the page (Settings → Look → Colors). "ink" = the same as the text.
 export type ColorPart = 'he' | 'en' | 'comm' | 'intro';
@@ -326,23 +327,6 @@ export const COLOR_PARTS: { id: ColorPart; name: string }[] = [
 ];
 export const COLOR_DEFAULTS: Record<ColorPart, ColorId> = { he: 'ink', en: 'ink', comm: 'sepia', intro: 'slate' };
 export const colorOf = (s: { colors?: Partial<Record<ColorPart, ColorId>> }, p: ColorPart): ColorId => { const c = s.colors?.[p] ?? COLOR_DEFAULTS[p]; return c === 'teal' ? 'oceanmist' : c; };
-
-export const LOOKS: { id: Look; name: string; blurb: string }[] = [
-  ...EXPERIENCES,
-  { id: 'chatgpt', name: 'Conversation', blurb: 'A clean, conversation-first Home in light greys, with the phone’s own typography' },
-  { id: 'plain', name: 'Plain chat', blurb: 'Clean white, black buttons and a simple sans-serif' },
-  { id: 'clay', name: 'Soft', blurb: 'Warm off-white, soft near-black, round buttons and a calm blue accent' },
-  { id: 'sharp', name: 'Sharp', blurb: 'Crisp paper white and black hairlines, square corners, one deep blue. Numbered lines, like a well-set page' },
-  { id: 'cream', name: 'The Daf, cream', blurb: 'The Daf on an off-white, slightly cream paper, like a printed Gemara page' },
-  { id: 'daf', name: 'The Daf', blurb: 'Like a page of Gemara: quiet, paper-like, text always in view' },
-  { id: 'shtender', name: 'Shtender (white oak)', blurb: 'Pale white oak, like a shtender in the beis medrash' },
-  { id: 'techelet', name: 'Techelet', blurb: 'Bright, clean and modern in techelet blue' },
-  { id: 'midnight', name: 'Midnight', blurb: 'Soft off-black with quiet indigo, teal and plum light, ivory text and champagne gold' },
-  { id: 'stone', name: 'Yerushalayim stone', blurb: 'Dressed Jerusalem stone like the Kosel: honey limestone, bronze and gold' },
-  { id: 'leather', name: 'Leather Shas', blurb: 'Oxblood leather and gold leaf, the text on a cream page' },
-  { id: 'vilna', name: 'Vilna green', blurb: 'Deep bottle green and brass, the text on a cream page' },
-  { id: 'ink', name: 'Ink and stone (white quartz)', blurb: 'Very light white-grey quartz with soft grey veins, crisp black ink' },
-];
 
 // Fonts the learner can choose for each look (Settings → Look → Fonts). "" = the look's own font.
 export const FONTS_EN: { id: string; name: string; stack: string; italic?: boolean }[] = [
@@ -397,14 +381,8 @@ export const fontHeavy = (id?: string) => !!FONTS_HE.find((f) => f.id === id)?.h
 export const fontWeight = (id?: string): number | undefined => (FONTS_HE.find((f) => f.id === id) as { weight?: number } | undefined)?.weight;
 export const fontItalic = (id?: string) => !!FONTS_EN.find((f) => f.id === id)?.italic;
 
-// Older saved values from the first version map onto the new looks.
-export function normalizeLook(v: unknown): Look {
-  if (isExperience(v)) return v;
-  if (v === 'daf' || v === 'shtender' || v === 'techelet' || v === 'midnight' || v === 'stone' || v === 'leather' || v === 'vilna' || v === 'ink' || v === 'sharp' || v === 'clay' || v === 'plain' || v === 'cream' || v === 'chatgpt') return v;
-  if (v === 'dark') return 'shtender';
-  if (v === 'light') return 'techelet';
-  return 'daf';
-}
+// Any look saved earlier is Soft now.
+export const normalizeLook = (v: unknown): Look => { void v; return 'clay'; };
 
 export interface Settings {
   provider: Provider;
@@ -416,7 +394,6 @@ export interface Settings {
   display: 'toggle' | 'original' | 'off';  // off = voice/listen-only, no text shown
   nikud: boolean;
   theme: Look;
-  guidedPalette?: import('./guided').GuidedPalette; // Guided Learning UI palette, independent of text colors
   layout: 'classic' | 'sefer' | 'page' | 'quiet' | 'shtender'; // the screen's arrangement (Settings → Look → Layout)
   outline: boolean;        // a one-line summary of each move above its line in the Sefer (AI, made once per amud)
   commSummary: boolean;    // Rashi, Tosafos, Bartenura…: a short English summary under each comment (AI, made once per amud)
@@ -439,8 +416,6 @@ export interface Settings {
   liveIdleSec: number;      // Live: pause after this many quiet seconds (0 = never)
   liveWake: boolean;        // Live: when paused, reconnect as soon as the learner starts talking
   quickReplies: boolean;    // answer short acknowledgments ("ok", "got it") with the cheaper model
-  pinBar: boolean;
-  blankCall: boolean;
   seferEnglish: boolean;
   gptSpell?: 'stressed' | 'joined' | 'plain';       // GPT-Live: how lashon kodesh is spelled out for it
   gptMyWay?: { word: string; say: string }[];       // GPT-Live: "say it my way" list
@@ -485,7 +460,6 @@ export interface Settings {
   spotlight?: boolean;  // old; no longer used // focus on one line: the line you're on bright, the others dimmed
   aiHeFont?: 'text' | 'times'; // the font of the AI's Hebrew: the text's Hebrew font, or Times New Roman
   aiSize?: number; // px: what the AI writes (Explain, Chat, Ideas, outlines…); unset: follows the English size
-  aiHub?: boolean; // the AI tools in one floating ✦ (default) instead of buttons under each line and atop the amud
   aiLang?: 'en' | 'he' | 'both' | 'yi' | 'es'; // Nov 28: + Yiddish, Spanish
   voiceLang?: 'en' | 'es' | 'yi'; // Nov 28: the language the voice talks in (the lashon kodesh stays read as before) // the language the AI writes in for the screen (not the voice, not translations)
   partGap?: 'normal' | 'more' | 'most';   // room between the parts of the text (after the English, before the next Hebrew)
@@ -608,7 +582,7 @@ export const DEFAULT_SETTINGS: Settings = {
   nusach: 'ashkenaz',
   display: 'toggle',
   nikud: true,
-  theme: 'daf',
+  theme: 'clay',
   layout: 'classic',
   outline: false,
   commSummary: false,
@@ -626,8 +600,6 @@ export const DEFAULT_SETTINGS: Settings = {
   liveIdleSec: 60,
   liveWake: true,
   quickReplies: true,
-  pinBar: true,
-  blankCall: false,
   seferEnglish: true,
   interlinear: false,
   enBold: true,
@@ -711,7 +683,7 @@ export const SIZE_RANGE = { he: [14, 64], comm: [12, 48], en: [12, 44], ai: [12,
 
 // Dec 21: a key missing here is never saved on the server (Big picture first never reached the voice; the newer reader
 // choices only lived on the phone): every new optional setting goes in this list.
-export const OPTIONAL_SETTING_KEYS = ['bigFirst', 'lineIntro', 'bartInPlace', 'bartInPlaceAs', 'underWord', 'enFix', 'underSrc', 'ilAiAll', 'phCenter', 'playfulIcons', 'welcomeBack', 'sayLayout', 'mgMeforshimNach', 'explainAt', 'sbs', 'homeStart', 'learnerName', 'learnerSay', 'voiceLang', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'bigPictureText', 'bigPicture', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiHub', 'aiLang', 'partGap', 'sideMargin', 'guidedPalette', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'explainLine', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'lineChat', 'myQuestions', 'hideQuestions', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
+export const OPTIONAL_SETTING_KEYS = ['bigFirst', 'lineIntro', 'bartInPlace', 'bartInPlaceAs', 'underWord', 'enFix', 'underSrc', 'ilAiAll', 'phCenter', 'playfulIcons', 'welcomeBack', 'sayLayout', 'mgMeforshimNach', 'explainAt', 'sbs', 'homeStart', 'learnerName', 'learnerSay', 'voiceLang', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'bigPictureText', 'bigPicture', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiLang', 'partGap', 'sideMargin', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'explainLine', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'lineChat', 'myQuestions', 'hideQuestions', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
 
 export const OWNER_ID = 'owner';
 

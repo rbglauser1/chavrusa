@@ -395,7 +395,7 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <button className="tt-done" onClick={() => setWhereCard(false)}>Got it</button>
         </div>
       )}
-      {fh.window && <div className="read-window sm-rw" aria-hidden="true"><div style={windowHole(settings?.windowSize ?? 5, settings?.windowDark ?? 5, settings?.theme === 'midnight')} /></div>}
+      {fh.window && <div className="read-window sm-rw" aria-hidden="true"><div style={windowHole(settings?.windowSize ?? 5, settings?.windowDark ?? 5, false)} /></div>}
     </div>,
     document.body,
   );

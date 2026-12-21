@@ -2,7 +2,6 @@
 import { LibIcon, libBookIconFor, libIconFor } from './LibIcons';
 import { shnayimPlace } from './ShnayimMikra';
 import { spellName } from '@/lib/hebrew';
-import { useMineTitles } from './useMineTitles';
 import { useEffect, useState } from 'react';
 import { useBackLayer } from '@/lib/back';
 import MySeforim from './MySeforim';
@@ -69,12 +68,6 @@ export function jumpLibrary(level: number) {
   window.dispatchEvent(new Event('lib-jump'));
 }
 
-// Recently opened places (kept on this device), to go back to with one tap.
-type Recent = { ref: string; trail: string[] };
-function loadRecent(): Recent[] { try { return JSON.parse(localStorage.getItem('lib-recent') ?? '[]'); } catch { return []; } }
-function saveRecent(r: Recent) {
-  try { localStorage.setItem('lib-recent', JSON.stringify([r, ...loadRecent().filter((x) => x.ref !== r.ref)].slice(0, 8))); } catch { /* optional */ }
-}
 
 function OfflineShelf({ onPick }: { onPick: (title: string) => void }) {
   const [books, setBooks] = useState<OfflineBook[]>([]);
@@ -98,8 +91,6 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   const [shape, setShape] = useState<Shape | null>(null);
   const [msg, setMsg] = useState('');
   const [approvable, setApprovable] = useState<{ work: string; ref: string } | null>(null);
-  const [recent, setRecent] = useState<Recent[]>([]);
-  const [showRecent, setShowRecent] = useState(false);
   // Nov 28: one card, 📅 Today's learning, that opens to Daf Yomi, Amud Yomi, Oraysa, Mishnah Yomis and the parsha.
   const [showToday, setShowToday] = useState(false);
   const [today, setToday] = useState<{ id: string; title: string; display: string; ref: string; focus?: number; note?: string; range?: string }[] | null>(null);
@@ -110,8 +101,6 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   }, [showToday, today]);
   useBackLayer(shown && showToday, () => setShowToday(false));
   const [showMine, setShowMine] = useState(false); // Nov 16: "My seforim" is one card; it opens your own texts
-  useEffect(() => { setRecent(loadRecent()); }, [path, book]);
-  const nice = useMineTitles(recent.some((r) => /^Mine /.test(r.ref)));
   // Jumps from the trail shown in the Sefer.
   useEffect(() => {
     const on = () => { setPathState(memory.path); setBookState(memory.book); };
@@ -144,7 +133,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
     setBusy(true); setMsg(''); setApprovable(null);
     const err = await onOpen(ref, focus);
     setBusy(false);
-    if (!err) { saveRecent({ ref, trail: libraryTrail() }); onClose(true); return; } // opened: not "close the sefer"
+    if (!err) { onClose(true); return; } // opened: not "close the sefer"
     if (typeof err === 'string') { setMsg(err); return; }
     setMsg(err.message);
     if (err.approvable) setApprovable({ work: err.approvable, ref });
@@ -158,12 +147,12 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
   }
 
   const partPath = book?.part ? book.part.split('|') : [];
-  // Dec 2: Recent, My seforim and Today's learning sit in the one trail at the top ("Library › Recent"), with Library as the
+  // Dec 2: My seforim and Today's learning sit in the one trail at the top ("Library › My seforim"), with Library as the
   // one way back (their own "‹ Recent" links are gone).
-  const sub = !book && !path.length ? (showRecent ? 'Recent' : showMine ? 'My seforim' : showToday ? 'Today’s learning' : null) : null;
+  const sub = !book && !path.length ? (showMine ? 'My seforim' : showToday ? 'Today’s learning' : null) : null;
   const crumbs = ['Library', ...(sub ? [sub] : []), ...path, ...(book ? [book.title, ...partPath] : [])];
   function goCrumb(i: number) {
-    if (i === 0) { setBook(null); setPath([]); setShowRecent(false); setShowMine(false); setShowToday(false); return; }
+    if (i === 0) { setBook(null); setPath([]); setShowMine(false); setShowToday(false); return; }
     if (sub) return;
     if (i <= path.length) { setBook(null); setPath(path.slice(0, i)); return; }
     if (book && i === path.length + 1) { setBook({ title: book.title }); return; }
@@ -190,7 +179,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
       {approvable && <button className="btn" disabled={busy} onClick={approveAndOpen}>Approve this sefer and open it</button>}
 
       {!book && !path.length && offlineOn() && <OfflineShelf onPick={(t) => setBook({ title: t })} />}
-      {mine && !book && !path.length && !showRecent && (
+      {mine && !book && !path.length && (
         <div className="lib-recent">
           {!showMine ? (
             <button className="lib-item category" onClick={() => setShowMine(true)}>
@@ -205,7 +194,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           )}
         </div>
       )}
-      {!book && !path.length && !showMine && !showRecent && (
+      {!book && !path.length && !showMine && (
         <div className="lib-recent">
           {!showToday ? (
             <button className="lib-item category" onClick={() => setShowToday(true)}>
@@ -237,31 +226,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
           )}
         </div>
       )}
-      {/* Nov 16: one "Recent" card; it opens your last 8 places */}
-      {!book && !path.length && !showMine && !showToday && recent.length > 0 && (
-        <div className="lib-recent">
-          {!showRecent ? (
-            <button className="lib-item category" onClick={() => setShowRecent(true)}>
-              <LibIcon id="recent" /><span className="en">Recent</span>
-              <span className="muted lib-sub">{recent.length} {recent.length === 1 ? 'place' : 'places'}</span>
-              <span className="chev" aria-hidden="true">›</span>
-            </button>
-          ) : (
-            <>
-              <div className="lib-recent-head">
-                <button className="clear-all" onClick={() => { try { localStorage.removeItem('lib-recent'); } catch { /* optional */ } setRecent([]); setShowRecent(false); }}>Clear</button>
-              </div>
-              {recent.slice(0, 8).map((r) => (
-                <button key={r.ref} className="lib-item book" disabled={busy} onClick={() => open(r.ref)}>
-                  <LibIcon small id={libBookIconFor(r.trail ?? [])} /><span className="en">{nice(r.ref)}</span>
-                  <span className="muted" style={{ marginLeft: 'auto', fontSize: 12 }}>{r.trail.slice(0, -1).join(' › ')}</span>
-                </button>
-              ))}
-            </>
-          )}
-        </div>
-      )}
-      {!book && !showMine && !showRecent && (
+      {!book && !showMine && (
         <div className="lib-list">
           {!items && !msg && <div className="muted">Opening the library…</div>}
           {items?.flatMap((it, i, arr) => [

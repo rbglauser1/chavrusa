@@ -4,14 +4,12 @@ import { useLab, setLab } from '@/lib/lab';
 import { ALL_STARTERS } from '@/lib/starters';
 import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE, EN_LAYOUTS, enLayoutOf, setEnLayout } from '@/lib/config';
 import type { Memory } from '@/lib/db';
-import { LookPicker } from './Modals';
 import { VoicePicker } from './VoicePicker';
 import GeminiSample from './GeminiSample';
 import GeminiPronunciation from './GeminiPronunciation';
 import CallLogs from './CallLogs';
 import HebrewLab from './HebrewLab';
 import GptPronunciation from './GptPronunciation';
-import GuidedPalettePicker from './GuidedPalettePicker';
 import { Group, GroupList, RootRow } from './SettingsGroup';
 import { HomePhotoPicker } from './HomePhoto';
 import { DrawnFacePreview, FacePhotoPicker } from './TalkingFace';
@@ -91,14 +89,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           {themes && (
           <Group id="look" title={asPage ? 'The page' : 'The page and text'} hint="Background, fonts, colors, sizes, layout, the text, commentaries" flat={part === 'themes'}>
             {/* Nov 16, rethought: Background first, then Fonts, Text colors, Sizes, Commentaries, Page layout. The look
-                itself (Claude) is fixed; choosing another look is in the Lab. */}
-            <Group id="look-look" level={2} title="Background" hint={(s.theme === 'clay' || s.theme === 'chatgpt') ? ({ look: 'Off-white', white: 'White', cream: 'Cream', blue: 'Light blue', green: 'Light green', night: 'Night' } as Record<string, string>)[s.paper ?? 'look'] : undefined}>
-            {s.theme === 'guided-learning' && <div className="field"><label>Guided Learning colors</label><GuidedPalettePicker value={s.guidedPalette} onChange={guidedPalette=>onChange({guidedPalette})}/><p className="muted" style={{fontSize:12}}>Changes the workspace, cards and buttons for Guided Learning. Your text colors and fonts stay independent.</p></div>}
-            {(lab || (s.theme !== 'clay' && s.theme !== 'chatgpt')) && <div className="field">
-              <label>Look{lab ? ' (Lab)' : ''}</label>
-              <LookPicker value={s.theme} onPick={(v) => onChange({ theme: v })} />
-            </div>}
-            {(s.theme === 'clay' || s.theme === 'chatgpt') && (
+                itself (Soft) is the only one since Dec 21. */}
+            <Group id="look-look" level={2} title="Background" hint={({ look: 'Off-white', white: 'White', cream: 'Cream', blue: 'Light blue', green: 'Light green', night: 'Night' } as Record<string, string>)[s.paper ?? 'look']}>
+            {(
               <div className="field">
                 <label>Background color</label>
                 <div className="paper-pick" role="radiogroup" aria-label="Background color">
@@ -129,7 +122,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 <label style={{ marginTop: 14 }}>Home screen picture</label>
                 <div className="seg-grid"><Seg value={s.homeBg ?? 'none'} options={[['none', 'None'], ['kotel', 'Kosel'], ['bm', 'Beis Medrash'], ['shelves', 'Shelves'], ['candle', 'Candlelight'], ['yerushalayim', 'Yerushalayim'], ['kbm', 'Kosel & Beis Medrash'], ['chavrusas', 'Chavrusas'], ['own', 'My photo']]} onPick={(v) => onChange({ homeBg: v as NonNullable<Settings['homeBg']> })} /></div>
                 {s.homeBg === 'own' && <HomePhotoPicker />}
-                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Behind the Home screen: the Kosel’s stones; a beis medrash (stone arches, lamps, shtenders and seforim); Shelves, a drawn beis medrash with arched windows and shelves of seforim; Candlelight, a night scene with a flickering candle and rising steam, like the Midnight Sefer look; Yerushalayim, the Old City walls and gate at sunrise; or My photo, a picture of your own (kept only on this phone). Softened so the words stay easy to read. Only on Home.</div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Behind the Home screen: the Kosel’s stones; a beis medrash (stone arches, lamps, shtenders and seforim); Shelves, a drawn beis medrash with arched windows and shelves of seforim; Candlelight, a night scene with a flickering candle and rising steam, Yerushalayim, the Old City walls and gate at sunrise; or My photo, a picture of your own (kept only on this phone). Softened so the words stay easy to read. Only on Home.</div>
               </div>
             )}
             </Group>
@@ -405,13 +398,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           {rest && (
           <>
           {/* Nov 16: everything the AI does, in one place. */}
-          <Group id="ai" title="The AI" hint={`${MODELS[s.provider][s.tier].label}${s.saver !== false ? ' · Saver' : ''} · ${s.aiHub === false ? 'tools under each line' : 'tools in the ✦'}`}>
+          <Group id="ai" title="The AI" hint={`${MODELS[s.provider][s.tier].label}${s.saver !== false ? ' · Saver' : ''}`}>
             <Group id="ai-tools" level={2} title="The ✦ and its tools" hint="Where they show, which ones, and your own buttons">
-            <div className="field">
-              <label>Where the AI tools are</label>
-              <Seg value={s.aiHub === false ? 'lines' : 'hub'} options={[['hub', 'In one ✦ button'], ['lines', 'Under each line']]} onPick={(v) => onChange({ aiHub: v === 'hub' })} />
-              <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>In one ✦ (recommended): tap the ✦ at the end of a line for everything the AI can do there, under four headings. Under each line: the old way, a row of buttons under every line you tap.</div>
-            </div>
             <div className="field">
               <label>The ✦ menu</label>
               <Seg value={s.sayLayout ?? 'groups'} options={[['groups', 'Four headings'], ['all', 'Everything at once']]} onPick={(v) => onChange({ sayLayout: v as 'groups' | 'all' })} />
@@ -777,15 +765,10 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             {s.liveEngine === 'gemini' && <Group id="voice-gemini" level={2} title="Gemini pronunciation" hint="How Gemini says the words">
               <GeminiPronunciation s={s} onChange={onChange} />
             </Group>}
-            <Group id="voice-call" level={2} title="During a call" hint={s.blankCall ? 'blank screen' : 'shows the conversation'}>
-            <div className="field">
-              <label>Screen during voice conversations</label>
-              <Seg value={s.blankCall ? 'blank' : 'show'} options={[['show', 'Show the conversation'], ['blank', 'Blank (voice only)']]} onPick={(v) => onChange({ blankCall: v === 'blank' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Blank keeps the screen empty while you talk, for focus. It doesn't change the cost. Everything is still saved, so you can read it after the call.</div>
-            </div>
+            <Group id="voice-call" level={2} title="During a call" hint="Dark screen, driving, Siri">
             <div className="field">
               {renderToggles([
-                ['darkCall', 'Dark call screen', 'When a call starts, the screen goes dark and quiet: the words being read, large, with Again, Pause and Go on. Tap “Text” to go back to the page. Works with every look.'],
+                ['darkCall', 'Dark call screen', 'When a call starts, the screen goes dark and quiet: the words being read, large, with Again, Pause and Go on. Tap “Text” to go back to the page.'],
                 ['driveMode', 'Driving mode', 'A 🚗 button on the learning screen: big buttons, the screen kept on, and your headphone or car buttons work (play/pause, next = go on, back = say it again).'],
               ])}
             </div>
@@ -954,8 +937,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <button className="btn" onClick={() => { window.location.href = '/api/logout'; }}>Log out</button>
           </Group>
           <div style={{ margin: '18px 4px 8px' }}>
-            <button className="linklike" onClick={() => setLab(!lab)}>{lab ? 'Leave the Lab' : 'Lab: other looks and voice tests'}</button>
-            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{lab ? 'The Lab is on for this phone: every look and all the voice tests and fine-tuning show.' : 'Every other look and the voice tests are kept in the Lab, on this phone only.'}</div>
+            <button className="linklike" onClick={() => setLab(!lab)}>{lab ? 'Leave the Lab' : 'Lab: voice tests'}</button>
+            <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{lab ? 'The Lab is on for this phone: all the voice tests and fine-tuning show.' : 'Every other look and the voice tests are kept in the Lab, on this phone only.'}</div>
           </div>
           </>}
           </GroupList>

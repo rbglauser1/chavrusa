@@ -11,24 +11,24 @@
 
 /* ——— Phones: the new desktop pieces stay out of the way ——— */
 @media (max-width: 699px) {
-  :is([data-look='clay'],[data-look='chatgpt']) .split-words,
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-actions { display: contents; }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.launch-outline, .launch-line-sub) { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-book { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .split-footer svg { display: none; }
+  :is([data-look='clay']) .split-words,
+  :is([data-look='clay']) .launch-actions { display: contents; }
+  :is([data-look='clay']) :is(.launch-outline, .launch-line-sub) { display: none; }
+  :is([data-look='clay']) .launch-book { display: none; }
+  :is([data-look='clay']) .split-footer svg { display: none; }
 }
 @media (min-width: 700px) {
-  :is([data-look='clay'],[data-look='chatgpt']) .split-words { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-line { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-line-sub { display: block; margin-top: -4px; color: var(--soft); font: italic 17px var(--f-body); }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-actions .launch-primary { margin-top: 0; padding-inline: 22px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-outline { min-height: 48px; padding: 12px 18px; border: 1px solid #d6c6b5; border-radius: 12px; background: transparent; color: var(--ink); font: 500 14px var(--f-ui); cursor: pointer; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-outline:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-book { display: block; width: 100%; max-width: 300px; color: #6f5d4d; }
-  :is([data-look='clay'],[data-look='chatgpt']) .launch-book-ribbon { stroke: #a85235; }
-  :is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .launch-book { color: #b9ab9b; }
-  :is([data-look='clay'],[data-look='chatgpt']) .split-footer button { display: inline-flex; align-items: center; gap: 8px; }
+  :is([data-look='clay']) .split-words { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  :is([data-look='clay']) .launch-line { display: none; }
+  :is([data-look='clay']) .launch-line-sub { display: block; margin-top: -4px; color: var(--soft); font: italic 17px var(--f-body); }
+  :is([data-look='clay']) .launch-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  :is([data-look='clay']) .launch-actions .launch-primary { margin-top: 0; padding-inline: 22px; }
+  :is([data-look='clay']) .launch-outline { min-height: 48px; padding: 12px 18px; border: 1px solid #d6c6b5; border-radius: 12px; background: transparent; color: var(--ink); font: 500 14px var(--f-ui); cursor: pointer; }
+  :is([data-look='clay']) .launch-outline:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  :is([data-look='clay']) .launch-book { display: block; width: 100%; max-width: 300px; color: #6f5d4d; }
+  :is([data-look='clay']) .launch-book-ribbon { stroke: #a85235; }
+  :is([data-look='clay'])[data-paper='night'] .launch-book { color: #b9ab9b; }
+  :is([data-look='clay']) .split-footer button { display: inline-flex; align-items: center; gap: 8px; }
 }
 
 /* ——— Tablet held upright ——— */
@@ -38,53 +38,53 @@
   [data-look='clay'] .split-panel { align-items: stretch; }
   [data-look='clay'] .split-panel .launch-book { order: -1; align-self: center; max-width: 230px; margin-bottom: 4px; }
   /* Reading: the text in a centred column with wider margins. */
-  :is([data-look='clay'],[data-look='chatgpt']) .st-source .sefer-flow { max-width: 720px; margin-inline: auto; }
+  :is([data-look='clay']) .st-source .sefer-flow { max-width: 720px; margin-inline: auto; }
   /* The chavrusa as a sheet over the bottom half; the line stays in view above it. */
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-source { display: flex; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-conversation {
+  :is([data-look='clay']) .st-discussing .st-source { display: flex; }
+  :is([data-look='clay']) .st-discussing .st-conversation {
     position: fixed; left: 0; right: 0; bottom: 0; height: 56dvh; z-index: 90;
     border-top: 1px solid var(--rule); border-radius: 22px 22px 0 0; background: var(--bg);
     box-shadow: 0 -18px 50px rgba(0, 0, 0, .14); animation: desk-sheet-up .28s ease-out both;
   }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-conversation > header { padding-top: 14px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-reading-toolbar { display: none; }
+  :is([data-look='clay']) .st-discussing .st-conversation > header { padding-top: 14px; }
+  :is([data-look='clay']) .st-discussing .st-reading-toolbar { display: none; }
 }
 
 /* ——— Computer and tablet held sideways: the side menu ——— */
 @media (min-width: 1050px) {
-  :is([data-look='clay'],[data-look='chatgpt']) { --rail: 232px; --chat-w: clamp(340px, 28vw, 420px); }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.launch-dock, .launch-header) { display: none !important; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-nav {
+  :is([data-look='clay']) { --rail: 232px; --chat-w: clamp(340px, 28vw, 420px); }
+  :is([data-look='clay']) :is(.launch-dock, .launch-header) { display: none !important; }
+  :is([data-look='clay']) .desk-nav {
     display: flex; flex-direction: column; gap: 24px; position: fixed; z-index: 66; inset: 0 auto 0 0; width: var(--rail);
     box-sizing: border-box; padding: 26px 16px 20px; overflow-y: auto; border-right: 1px solid var(--rule);
     background: color-mix(in srgb, var(--ink) 3%, var(--bg));
   }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 600 26px var(--f-brand); letter-spacing: -.6px; cursor: pointer; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-star { color: var(--tc); font-size: 22px; }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) { display: flex; flex-direction: column; gap: 3px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-foot { margin-top: auto; }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button {
+  :is([data-look='clay']) .desk-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; border: 0; background: none; color: var(--ink); font: 600 26px var(--f-brand); letter-spacing: -.6px; cursor: pointer; }
+  :is([data-look='clay']) .desk-star { color: var(--tc); font-size: 22px; }
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) { display: flex; flex-direction: column; gap: 3px; }
+  :is([data-look='clay']) .desk-foot { margin-top: auto; }
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) button {
     display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 9px 12px; border: 0; border-radius: 10px;
     background: none; color: var(--ink); font: 14px var(--f-ui); text-align: left; cursor: pointer;
   }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-foot button { color: var(--soft); }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button[aria-current] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .07); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus { display: flex; flex-direction: column; gap: 9px; padding: 15px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus-label { font: 600 11px var(--f-ui); letter-spacing: .12em; color: var(--soft); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 9px 12px; font: 14px var(--f-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.first { border-color: var(--tc); background: transparent; color: var(--tc-ink); font-weight: 600; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus button.on { border-color: var(--tc-ink); background: var(--tc-ink); color: #fff; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-days { text-align: center; color: var(--soft); font: 13px var(--f-ui); }
+  :is([data-look='clay']) .desk-foot button { color: var(--soft); }
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) button[aria-current] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .07); }
+  :is([data-look='clay']) .desk-focus { display: flex; flex-direction: column; gap: 9px; padding: 15px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); }
+  :is([data-look='clay']) .desk-focus-label { font: 600 11px var(--f-ui); letter-spacing: .12em; color: var(--soft); }
+  :is([data-look='clay']) .desk-focus button { border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 9px 12px; font: 14px var(--f-ui); cursor: pointer; font-variant-numeric: tabular-nums; }
+  :is([data-look='clay']) .desk-focus button.first { border-color: var(--tc); background: transparent; color: var(--tc-ink); font-weight: 600; }
+  :is([data-look='clay']) .desk-focus button.on { border-color: var(--tc-ink); background: var(--tc-ink); color: #fff; }
+  :is([data-look='clay']) .desk-days { text-align: center; color: var(--soft); font: 13px var(--f-ui); }
 
   /* Room for the menu. */
-  :is([data-look='clay'],[data-look='chatgpt']) .home-shell { padding: 0 0 0 var(--rail); }
-  :is([data-look='clay'],[data-look='chatgpt']) .hpage { padding-bottom: 0; }
-  :is([data-look='clay'],[data-look='chatgpt']) .app.is-min { padding: 0 0 0 var(--rail); }
-  :is([data-look='clay'],[data-look='chatgpt'])[data-st-full] .app.is-min { padding: 0; }
-  :is([data-look='clay'],[data-look='chatgpt'])[data-st-full] .desk-nav { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .nb { left: var(--rail); }
-  :is([data-look='clay'],[data-look='chatgpt']) .lib { padding-bottom: 40px; }
+  :is([data-look='clay']) .home-shell { padding: 0 0 0 var(--rail); }
+  :is([data-look='clay']) .hpage { padding-bottom: 0; }
+  :is([data-look='clay']) .app.is-min { padding: 0 0 0 var(--rail); }
+  :is([data-look='clay'])[data-st-full] .app.is-min { padding: 0; }
+  :is([data-look='clay'])[data-st-full] .desk-nav { display: none; }
+  :is([data-look='clay']) .nb { left: var(--rail); }
+  :is([data-look='clay']) .lib { padding-bottom: 40px; }
 
   /* Home, from the learner's mockup: a very large title on the left, one wide Continue card with the book drawing,
      and three links under it. */
@@ -104,49 +104,49 @@
   [data-look='clay'] .split-footer button svg { color: var(--soft); }
 
   /* The reading screen: the header's timer, goal and Tzuras Hadaf, and the thin progress line under it. */
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; padding-left: 0; text-align: left; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip {
+  :is([data-look='clay']) .st-study-header > .desk-status { flex: none; display: flex; align-items: center; gap: 8px; margin-left: auto; padding-left: 0; text-align: left; }
+  :is([data-look='clay']) .st-study-header > .desk-status > .desk-chip {
     display: inline-flex; align-items: center; margin: 0; padding: 7px 13px; border: 1px solid var(--rule); border-radius: 999px;
     background: var(--surface); color: var(--soft); font: 600 13px var(--f-ui); white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.goal { border-color: var(--tc); color: var(--tc-ink); }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.btn { color: var(--ink); font-weight: 400; cursor: pointer; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header > .desk-status > .desk-chip.btn:hover { background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-progress { display: block; flex-shrink: 0; height: 3px; background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-progress > i { display: block; height: 100%; background: var(--tc); transition: width .4s ease; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-source .sefer-flow { max-width: 760px; margin-inline: auto; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-conversation { background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
+  :is([data-look='clay']) .st-study-header > .desk-status > .desk-chip.goal { border-color: var(--tc); color: var(--tc-ink); }
+  :is([data-look='clay']) .st-study-header > .desk-status > .desk-chip.btn { color: var(--ink); font-weight: 400; cursor: pointer; }
+  :is([data-look='clay']) .st-study-header > .desk-status > .desk-chip.btn:hover { background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
+  :is([data-look='clay']) .desk-progress { display: block; flex-shrink: 0; height: 3px; background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
+  :is([data-look='clay']) .desk-progress > i { display: block; height: 100%; background: var(--tc); transition: width .4s ease; }
+  :is([data-look='clay']) .st-source .sefer-flow { max-width: 760px; margin-inline: auto; }
+  :is([data-look='clay']) .st-conversation { background: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
   /* The bottom row: the daf counter on the left, the scroll button and the mic on the right, under the text only. */
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer { left: 0; width: calc(100% - var(--chat-w)); box-sizing: border-box; padding: 12px 32px 16px; }
-  :is([data-look='clay'],[data-look='chatgpt']):not([data-st-full]) body:has(.st-study) .daf-dock .daf-bar { left: calc(var(--rail) + 28px); right: auto; bottom: 18px; transform: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-header { flex-wrap: nowrap; }
+  :is([data-look='clay']) .st-study-footer { left: 0; width: calc(100% - var(--chat-w)); box-sizing: border-box; padding: 12px 32px 16px; }
+  :is([data-look='clay']):not([data-st-full]) body:has(.st-study) .daf-dock .daf-bar { left: calc(var(--rail) + 28px); right: auto; bottom: 18px; transform: none; }
+  :is([data-look='clay']) .st-study-header { flex-wrap: nowrap; }
 }
 @media (max-width: 1049px) { .desk-status, .desk-progress { display: none !important; } }
 
 /* ——— Computer: the chavrusa column always open, and the Focus box shows the five-minute timer (a touch tablet this
    wide is handled below) ——— */
 @media (min-width: 1280px) {
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-content { grid-template-columns: minmax(0, 1fr) var(--chat-w); }
-  :is([data-look='clay'],[data-look='chatgpt']) body:has(.desk-focus) .five-pill { display: none; }
+  :is([data-look='clay']) .st-study-content { grid-template-columns: minmax(0, 1fr) var(--chat-w); }
+  :is([data-look='clay']) body:has(.desk-focus) .five-pill { display: none; }
 }
 
 /* ——— Tablet held sideways (or a narrow computer window): a slim strip of icons, and the chavrusa slides in ——— */
 @media (min-width: 1050px) and (max-width: 1279px), (min-width: 1050px) and (pointer: coarse) {
-  :is([data-look='clay'],[data-look='chatgpt']) { --rail: 76px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-nav { align-items: center; padding: 22px 10px 18px; gap: 18px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-brand { padding: 0; justify-content: center; width: 52px; height: 44px; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-brand > span:last-child,
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button > span,
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-focus { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .desk-star { font-size: 26px; }
-  :is([data-look='clay'],[data-look='chatgpt']) :is(.desk-main, .desk-foot) button { justify-content: center; width: 52px; height: 48px; padding: 0; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-content { display: flex; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-conversation { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-chat-close { display: inline-flex; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer { width: 100%; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-study-content { display: flex; justify-content: flex-start; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-source { display: flex; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-discussing .st-conversation {
+  :is([data-look='clay']) { --rail: 76px; }
+  :is([data-look='clay']) .desk-nav { align-items: center; padding: 22px 10px 18px; gap: 18px; }
+  :is([data-look='clay']) .desk-brand { padding: 0; justify-content: center; width: 52px; height: 44px; }
+  :is([data-look='clay']) .desk-brand > span:last-child,
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) button > span,
+  :is([data-look='clay']) .desk-focus { display: none; }
+  :is([data-look='clay']) .desk-star { font-size: 26px; }
+  :is([data-look='clay']) :is(.desk-main, .desk-foot) button { justify-content: center; width: 52px; height: 48px; padding: 0; }
+  :is([data-look='clay']) .st-study-content { display: flex; }
+  :is([data-look='clay']) .st-conversation { display: none; }
+  :is([data-look='clay']) .st-chat-close { display: inline-flex; }
+  :is([data-look='clay']) .st-study-footer { width: 100%; }
+  :is([data-look='clay']) .st-discussing .st-study-content { display: flex; justify-content: flex-start; }
+  :is([data-look='clay']) .st-discussing .st-source { display: flex; }
+  :is([data-look='clay']) .st-discussing .st-conversation {
     display: flex; position: fixed; z-index: 90; inset: 0 0 0 auto; width: min(420px, 90vw); max-width: none;
     border-left: 1px solid var(--rule); box-shadow: -18px 0 50px rgba(0, 0, 0, .12); animation: desk-slide-in .26s ease-out both;
   }
@@ -217,18 +217,17 @@
 /* Nov 29: no more terracotta in the Claude and ChatGPT looks: what was terracotta (Continue, Home's small heading, the
    ✦ by Chavrusa, the Focus box, the goal chip, the progress line, the step notes, the chosen pills) is the Learn with me
    blue. The Light blue and Light green backgrounds keep their own blue and green. */
-:is([data-look='clay'],[data-look='chatgpt']) { --tc: var(--fun-a, #2F5F9E); --tc-ink: var(--fun-a, #2F5F9E); --tc-night: #7fa6dc; }
-:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] { --tc: #7fa6dc; --tc-ink: #7fa6dc; }
+:is([data-look='clay']) { --tc: var(--fun-a, #2F5F9E); --tc-ink: var(--fun-a, #2F5F9E); --tc-night: #7fa6dc; }
+:is([data-look='clay'])[data-paper='night'] { --tc: #7fa6dc; --tc-ink: #7fa6dc; }
 [data-look='clay'] .split-home .launch-eyebrow { color: var(--tc-ink); }
 [data-look='clay'][data-paper='night'] .split-home .launch-eyebrow { color: var(--tc-night); }
 [data-look='clay'][data-paper='night'] .split-panel .launch-primary { background: var(--tc-night); color: #0f1622; }
-[data-look='clay'] .home-talk-btn { background: var(--tc); box-shadow: 0 8px 22px -10px rgba(47, 95, 158, .7); }
 [data-look='clay'] .launch-book-ribbon { stroke: var(--tc); }
 .desk-focus button.on { color: #fff; }
 [data-paper='night'] .desk-focus button.on { color: #0f1622; }
 [data-look='clay']:not([data-paper='night']) .split-panel { border-color: color-mix(in srgb, var(--tc) 22%, var(--rule)); background: var(--surface); color: var(--ink); }
 [data-look='clay']:not([data-paper='night']) .split-panel p { color: var(--soft); }
-:is([data-look='clay'],[data-look='chatgpt']) .launch-outline { border-color: color-mix(in srgb, var(--tc) 35%, var(--rule)); color: var(--tc-ink); }
+:is([data-look='clay']) .launch-outline { border-color: color-mix(in srgb, var(--tc) 35%, var(--rule)); color: var(--tc-ink); }
 [data-look='clay'] .launch-book { color: #5d6675; }
 
 /* Nov 29: a calmer Continue: a pale blue button with blue words and a thin blue edge (not a solid block of color),
@@ -251,20 +250,20 @@ html[data-look='clay']:is([data-paper='blue'],[data-paper='green']) .split-home 
 
 /* Nov 29: the chosen choice in Settings (Off / On, 2 / 5 / 10…) in the same pale blue as Continue: a light blue fill,
    blue words, a thin blue edge, instead of a solid block. */
-html:is([data-look='clay'],[data-look='chatgpt']) .seg button.on {
+html:is([data-look='clay']) .seg button.on {
   background: color-mix(in srgb, var(--tc-ink) 13%, var(--surface)) !important;
   border-color: color-mix(in srgb, var(--tc-ink) 40%, var(--rule)) !important;
   color: var(--tc-ink) !important; font-weight: 600;
 }
-html:is([data-look='clay'],[data-look='chatgpt'])[data-paper='night'] .seg button.on {
+html:is([data-look='clay'])[data-paper='night'] .seg button.on {
   background: color-mix(in srgb, var(--tc-night) 18%, var(--surface)) !important;
   border-color: color-mix(in srgb, var(--tc-night) 45%, var(--rule)) !important;
   color: #a9c4ea !important;
 }
 /* Nov 29: everything chosen in Settings (the learning style, the voice, the background, the font…) in the pale blue
    with a blue edge, instead of grey with a black edge: inside the Settings pages the accent is the blue. */
-:is([data-look='clay'],[data-look='chatgpt']) .hpage-body { --accent: var(--tc-ink); --accent-soft: color-mix(in srgb, var(--tc-ink) 12%, var(--surface)); }
-:is([data-look='clay'],[data-look='chatgpt']) .hpage-body .style-opt.on { border-width: 1.5px; }
+:is([data-look='clay']) .hpage-body { --accent: var(--tc-ink); --accent-soft: color-mix(in srgb, var(--tc-ink) 12%, var(--surface)); }
+:is([data-look='clay']) .hpage-body .style-opt.on { border-width: 1.5px; }
 .tt-err { margin: 0; padding: 8px 18px 0; font: 13.5px/1.4 var(--f-ui); color: var(--danger, #b3261e); text-align: center; }
 
 /* Nov 30: everything that opens from the ✦ in the same Learn with me blue as Explain: the menu's chosen chip pale blue
@@ -555,13 +554,13 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 /* Nov 30: Settings rows show only their symbol and name (cleaner, easier to tell apart); what a group is set to shows
    once it's opened, at the top of its page */
 .sg-pagehint { margin: 2px 2px 14px; font: 400 14px/1.4 var(--f-ui); color: var(--soft); }
-:is([data-look='clay'], [data-look='chatgpt']) .sg-root .sg-1:not(.open) > .sg-head { min-height: 62px; height: 62px; }
+:is([data-look='clay']) .sg-root .sg-1:not(.open) > .sg-head { min-height: 62px; height: 62px; }
 
 /* Nov 30: the Library's shelves each have a symbol on a pale-blue tile (components/LibIcons), like Settings */
 .lib-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); }
 [data-paper='night'] .lib-ic { background: #1c2738; color: #a9c4ea; }
 .lib-item:has(> .lib-ic) { gap: 12px; }
-:is([data-look='clay'], [data-look='chatgpt']) .lib-item:has(> .lib-ic) { padding-left: 14px; }
+:is([data-look='clay']) .lib-item:has(> .lib-ic) { padding-left: 14px; }
 
 /* Nov 30: each sefer's small symbol (a Gemara page, the Mishnah, a Sefer Torah, a scroll, or a plain sefer) */
 .lib-ic.lib-ic-sm { width: 28px; height: 28px; border-radius: 8px; }
@@ -591,7 +590,7 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 
 /* Nov 30: the cream, warm cream and white backgrounds no longer bring their own accent (brown, or black): the back
    arrow, Aa, ⋯, the amud heading and its line, the eyebrows and the rest stay the app's blue on every one of them */
-:is([data-look='clay'], [data-look='chatgpt']):is([data-paper='cream'], [data-paper='creamy'], [data-paper='white']) {
+:is([data-look='clay']):is([data-paper='cream'], [data-paper='creamy'], [data-paper='white']) {
   --accent: var(--fun-a, #2F5F9E); --accent-ink: #ffffff; --accent-soft: var(--fun-soft, #E8EEF7); --pe: var(--fun-a, #2F5F9E);
 }
 
@@ -614,21 +613,21 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 /* Nov 30: Rashi, Tosafos and every meforesh, more inviting: each has its own color (Rashi blue, Tosafos maroon, the
    others bronze). The buttons carry the Hebrew name beside the English; open, the meforesh is a card with its Hebrew
    name large on a tinted band, the dibbur hamaschil set off in its color, and each piece on its own. */
-:is([data-look='clay'], [data-look='chatgpt']) { --mf-rashi: var(--fun-a, #2F5F9E); --mf-tosafos: #8E3B46; --mf-other: #8A6A2F; }
+:is([data-look='clay']) { --mf-rashi: var(--fun-a, #2F5F9E); --mf-tosafos: #8E3B46; --mf-other: #8A6A2F; }
 [data-paper='night'] { --mf-rashi: #7fa6dc; --mf-tosafos: #d98c96; --mf-other: #d2b57a; }
 :is(.comm-btn, .comm)[data-who='rashi'] { --mf: var(--mf-rashi, var(--fun-a, #2F5F9E)); }
 :is(.comm-btn, .comm)[data-who='tosafos'] { --mf: var(--mf-tosafos, #8E3B46); }
 :is(.comm-btn, .comm)[data-who='other'] { --mf: var(--mf-other, #8A6A2F); }
 
 /* the buttons */
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mf { display: inline-flex; align-items: center; gap: 7px; color: var(--mf) !important; border-color: color-mix(in srgb, var(--mf) 35%, var(--rule)) !important; background: var(--surface, #fff) !important; }
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mf.on { background: var(--mf) !important; border-color: var(--mf) !important; color: #fff !important; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--mf) 70%, transparent); }
+:is([data-look='clay']) .sefer .comm-btn.mf { display: inline-flex; align-items: center; gap: 7px; color: var(--mf) !important; border-color: color-mix(in srgb, var(--mf) 35%, var(--rule)) !important; background: var(--surface, #fff) !important; }
+:is([data-look='clay']) .sefer .comm-btn.mf.on { background: var(--mf) !important; border-color: var(--mf) !important; color: #fff !important; box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--mf) 70%, transparent); }
 .comm-btn.mf .mf-he { font: 700 1.08em/1 var(--f-he); padding: 3px 7px 4px; border-radius: 999px; background: color-mix(in srgb, var(--mf) 12%, transparent); }
 .comm-btn.mf.on .mf-he { background: rgba(255, 255, 255, .2); }
 
 /* the card */
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm.mf-card { padding: 0 0 12px !important; border: 1px solid color-mix(in srgb, var(--mf) 28%, var(--rule)) !important; border-inline-start: 4px solid var(--mf) !important; border-radius: 18px !important; background: var(--surface, #fff) !important; overflow: hidden; box-shadow: 0 8px 22px -16px color-mix(in srgb, var(--mf) 60%, transparent); }
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm.mf-card > .comm-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px 10px 16px; background: color-mix(in srgb, var(--mf) 9%, var(--surface, #fff)); border-bottom: 1px solid color-mix(in srgb, var(--mf) 16%, transparent); color: var(--mf); }
+:is([data-look='clay']) .sefer .comm.mf-card { padding: 0 0 12px !important; border: 1px solid color-mix(in srgb, var(--mf) 28%, var(--rule)) !important; border-inline-start: 4px solid var(--mf) !important; border-radius: 18px !important; background: var(--surface, #fff) !important; overflow: hidden; box-shadow: 0 8px 22px -16px color-mix(in srgb, var(--mf) 60%, transparent); }
+:is([data-look='clay']) .sefer .comm.mf-card > .comm-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px 10px 16px; background: color-mix(in srgb, var(--mf) 9%, var(--surface, #fff)); border-bottom: 1px solid color-mix(in srgb, var(--mf) 16%, transparent); color: var(--mf); }
 .comm.mf-card .mf-name { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
 .comm.mf-card .mf-name-he { font: 700 21px/1.15 var(--f-he); color: var(--mf); }
 .comm.mf-card .mf-name-en { font: 600 10.5px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--mf) 70%, var(--soft)); }
@@ -704,15 +703,15 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .step-x-row > .who-box { flex: 1 0 100%; }
 
 /* Dec 1: ⚔ Machlokes here (on a tapped line whose meforshim argue) */
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-btn { color: #8E3B46 !important; border-color: color-mix(in srgb, #8E3B46 40%, var(--rule)) !important; background: color-mix(in srgb, #8E3B46 6%, var(--surface, #fff)) !important; font-weight: 600; }
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-btn.on { background: #8E3B46 !important; color: #fff !important; }
+:is([data-look='clay']) .sefer .comm-btn.mk-btn { color: #8E3B46 !important; border-color: color-mix(in srgb, #8E3B46 40%, var(--rule)) !important; background: color-mix(in srgb, #8E3B46 6%, var(--surface, #fff)) !important; font-weight: 600; }
+:is([data-look='clay']) .sefer .comm-btn.mk-btn.on { background: #8E3B46 !important; color: #fff !important; }
 .mk-box { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; margin: 4px 0; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, #8E3B46 5%, var(--surface, #fff)); border: 1px solid color-mix(in srgb, #8E3B46 20%, var(--rule)); }
 .mk-pair { display: flex; flex-direction: column; gap: 2px; }
 .mk-who { display: flex; align-items: center; gap: 8px; color: #8E3B46; }
 .mk-who button { border: 0; background: none; padding: 0; color: #8E3B46; font: 700 14.5px var(--f-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .mk-about { font: 14px/1.45 var(--f-body); color: var(--ink); }
 [data-paper='night'] :is(.mk-who, .mk-who button) { color: #d98c96; }
-:is([data-look='clay'], [data-look='chatgpt']) .sefer .comm-btn.mk-note { display: inline-flex; align-items: center; gap: 6px; color: var(--soft) !important; border-style: dashed !important; background: transparent !important; font-weight: 400; }
+:is([data-look='clay']) .sefer .comm-btn.mk-note { display: inline-flex; align-items: center; gap: 6px; color: var(--soft) !important; border-style: dashed !important; background: transparent !important; font-weight: 400; }
 .mk-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, #8E3B46 20%, transparent); border-top-color: #8E3B46; animation: move-toast-spin .8s linear infinite; }
 
 
@@ -743,7 +742,7 @@ html:is([data-homebg='kotel'], [data-homebg='bm'], [data-homebg='shelves'], [dat
 .tface-view[data-half='1'] .ill-has-h .ill-m-H { opacity: 1; }
 
 /* Dec 1: the printed page (Tzuras Hadaf / Mikraos Gedolos) icon beside Aa; on a wide screen the header's chip has it already */
-@media (min-width: 1050px) { :is([data-look='clay'],[data-look='chatgpt']) .st-printed { display: none; } }
+@media (min-width: 1050px) { :is([data-look='clay']) .st-printed { display: none; } }
 
 /* Dec 1: ✨ Welcome back card */
 .wb-overlay { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 22px; background: rgba(18, 34, 60, 0.38); animation: wb-fade 240ms ease both; }
@@ -916,7 +915,7 @@ html[data-phc='on'] .sm-body .sm-tr.sm-ph .sm-tr-tr { max-width: 26em; margin-to
 
 /* Dec 13: phrase by phrase, centered, in the whole app (Aa → Phrases, or Settings → Look → English layout) */
 html[data-phc='on'][data-ilby='phrase'] .il .il-pair { align-items: center; }
-html[data-phc='on'][data-ilby='phrase'] :is(.il .il-he, .min-he .il .il-he, .line .il .il-he) { text-align: center; }
+html[data-phc='on'][data-ilby='phrase'] :is(.il .il-he, .line .il .il-he) { text-align: center; }
 html[data-phc='on'][data-ilby='phrase'] :is(.il .il-en, .line .il .il-en) { text-align: center; }
 html[data-phc='on'][data-ilby='phrase'] .mg-il .mg-il-pair { text-align: center; }
 html[data-phc='on'][data-ilby='phrase'] .mg-il .mg-il-pair .mg-en { text-align: center; }
@@ -1091,14 +1090,14 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 /* The voice's message ("Could not start the voice…") was hidden behind the daf counter and the buttons: on a phone it's a
    small card above them. (While a call goes well, the mic itself shows it; no line of text behind the buttons.) */
 @media (max-width: 1049px) {
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer.st-has-voice-status > p { display: none; }
-  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer.st-has-voice-status > p.st-voice-err { display: block; position: fixed; z-index: 62; left: 16px; right: 16px; bottom: calc(var(--row-mid) + 34px);
+  :is([data-look='clay']) .st-study-footer.st-has-voice-status > p { display: none; }
+  :is([data-look='clay']) .st-study-footer.st-has-voice-status > p.st-voice-err { display: block; position: fixed; z-index: 62; left: 16px; right: 16px; bottom: calc(var(--row-mid) + 34px);
     margin: 0; padding: 11px 14px; border-radius: 14px; background: var(--surface, #fff); color: var(--danger, #a33); border: 1px solid var(--rule); box-shadow: 0 10px 28px -12px rgba(20, 30, 50, .4); font: 500 14px/1.45 var(--f-ui); }
   /* The Notebook keeps the tabs at the bottom, like Recents. */
-  :is([data-look='clay'],[data-look='chatgpt']) .nb { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  :is([data-look='clay']) .nb { bottom: calc(68px + env(safe-area-inset-bottom)); }
 }
 /* The Aa menu: its own padding and left-aligned labels (the header's title rule shifted it), and headings. */
-:is([data-look='clay'],[data-look='chatgpt']) .st-study-header > div.ql { padding: 14px 16px 12px !important; text-align: start !important; }
+:is([data-look='clay']) .st-study-header > div.ql { padding: 14px 16px 12px !important; text-align: start !important; }
 .ql .ql-label { text-align: start; }
 .ql-h { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font: 650 15px/1.3 var(--f-ui); color: var(--ink); letter-spacing: 0; }
 .ql-h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -1109,13 +1108,13 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .lib .parsha-list .parsha > .lib-item .en { white-space: normal; overflow: visible; line-height: 1.25; }
 .lib .lib-item.lib-today { align-items: center; }
 /* Night: what was dark on dark */
-[data-look='clay'][data-paper='night'][data-enmark='soft'] :is(.en, .min-en, .il-en) .en-x { color: #97a1b0; }
-[data-look='clay'][data-paper='night'][data-enmark='light'] :is(.en, .min-en, .il-en) .en-x { color: #b9c1cd; }
+[data-look='clay'][data-paper='night'][data-enmark='soft'] :is(.en, .il-en) .en-x { color: #97a1b0; }
+[data-look='clay'][data-paper='night'][data-enmark='light'] :is(.en, .il-en) .en-x { color: #b9c1cd; }
 [data-paper='night'] .xpp { background: #151b24; color: #e8ecf3; }
 [data-paper='night'] .xpp-head { color: #a9c4ea; }
 [data-paper='night'] .sayit-ask button[type='submit'] { color: #0f1622; }
 [data-paper='night'] .nb-bar .nb-new { background: #1c2738; color: #a9c4ea; }
-:is([data-look='clay'], [data-look='chatgpt'])[data-paper='night'] .sefer .comm-btn.mf.on { color: #0f1622 !important; }
+:is([data-look='clay'])[data-paper='night'] .sefer .comm-btn.mf.on { color: #0f1622 !important; }
 [data-paper='night'] .comm-btn.mf.on .mf-he { background: rgba(15, 22, 34, .16); color: #0f1622; }
 /* The Learning guide's new drawings */
 .gd-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .8); color: var(--soft); }
@@ -1125,7 +1124,7 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .gd-hello { font-family: var(--f-voice, Georgia, serif); font-size: calc(var(--u) * 9.4); line-height: 1.1; }
 .gd-hr { border: 0; border-top: 1px solid var(--rule); margin: calc(var(--u) * 2.4) 0 calc(var(--u) * 1.6); }
 /* The Library's first page: the title at the top says Library and ‹ goes back, so the little row under it isn't needed. */
-:is([data-look='clay'],[data-look='chatgpt']) .st-study .lib-crumbs:not(:has(.sep)) { display: none; }
+:is([data-look='clay']) .st-study .lib-crumbs:not(:has(.sep)) { display: none; }
 /* The empty Notebook's directions: the size of the app's other directions, not of the sefer. The guide's mic: the app's blue. */
 .nb-empty { font-family: var(--f-ui, 'DM Sans', system-ui, sans-serif) !important; font-size: 15.5px !important; line-height: 1.55 !important; }
 .gd-screen .gd-mic { background: #2F5F9E !important; border-color: #2F5F9E !important; color: #fff !important; }

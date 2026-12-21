@@ -1,17 +1,14 @@
 'use client';
 import type { HistItem } from '@/lib/history';
 import { spellName } from '@/lib/hebrew';
-import ExperienceHome from './ExperienceHome';
-import { SplitCanvasHome, ChatGPTHome } from './LaunchHome';
-import { isExperience } from '@/lib/experiences';
-import type { Look } from '@/lib/config';
+import { SplitCanvasHome } from './LaunchHome';
 import { useMineTitles } from './useMineTitles';
 // The new main screen (Settings → Main screen → New): one home that always opens first.
 // A card to pick up where you left off, four circles (Library, Recent, Themes, Settings), and a Talk button
 // that starts a fresh call and waits for the learner to say what he wants to learn.
 import { useBackLayer, closeTop } from '@/lib/back';
 import { useEffect, useState, type ReactNode } from 'react';
-import { HowTo, unlockNarration } from '@/components/HowTo';
+import { HowTo } from '@/components/HowTo';
 import Guide, { guideSeen } from '@/components/Guide';
 
 type SessionRow = { id: string; title: string; updated_at: string };
@@ -30,11 +27,6 @@ export const ICONS = {
   chevron: <path d="M9 5l7 7-7 7" />,
 };
 
-function greeting(d = new Date()) {
-  const h = d.getHours();
-  return h < 5 ? 'Learning late tonight' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Learning tonight';
-}
-
 export function when(iso: string) {
   const d = new Date(iso), now = new Date();
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -48,7 +40,6 @@ export function when(iso: string) {
 export interface ContinueInfo { heRef?: string; ref?: string; line?: number; title?: string; when?: string }
 
 export function Home(p: {
-  look?: Look;
   cont: ContinueInfo | null;
   onContinue: () => void;
   onLibrary: () => void;
@@ -71,7 +62,6 @@ export function Home(p: {
   oneLineOn?: boolean;
   streakOn?: boolean;
 }) {
-  const c = p.cont;
   // The guide (components/Guide.tsx): one tap away, and it opens by itself the first time, once the disclaimer has
   // been accepted (the page sends "chavrusa-guide" then). The short film is still there, from the guide's last step.
   const [guide, setGuide] = useState(false);
@@ -84,74 +74,7 @@ export function Home(p: {
   }, []);
   useBackLayer(guide, () => setGuide(false)); // back closes the guide
   useBackLayer(howTo, () => setHowTo(false)); // back closes the short film
-  const rows: [keyof typeof ICONS, string, string, () => void][] = [
-    ['library', 'Library', 'Gemara, Chumash and every sefer', p.onLibrary],
-    ['recent', 'Recent', 'Your sessions, newest first', p.onRecent],
-    ['notebook', 'Notebook', 'Your notes, by sefer and topic', () => window.dispatchEvent(new Event('chavrusa-notebook'))], // shown in the Sharp look only
-    ['settings', 'Settings', 'Look, learning style, voice, display', p.onSettings],
-  ];
-  if (p.look === 'clay' || p.look === 'chatgpt') {
-    const Screen = p.look === 'clay' ? SplitCanvasHome : ChatGPTHome;
-    return <><Screen {...p} onGuide={() => setGuide(true)}/>{guide && <Guide onClose={() => setGuide(false)}/ >}{howTo && <HowTo onClose={() => setHowTo(false)}/>}</>;
-  }
-  if (isExperience(p.look)) return <>
-    <ExperienceHome {...p} look={p.look} onGuide={() => setGuide(true)} onFilm={() => { unlockNarration(); setHowTo(true); }} />
-    {guide && <Guide onClose={() => setGuide(false)} />}
-    {howTo && <HowTo onClose={() => setHowTo(false)} />}
-  </>;
-  return (
-    <div className="home">
-      <header className="home-top">
-        <div className="home-brand">חברותא</div>
-        <div className="home-hello">{greeting()}</div>
-      </header>
-
-      <button className={`home-card ${c ? '' : 'empty'}`} onClick={c ? p.onContinue : p.onLibrary}>
-        <span className="home-card-label">{c ? 'Pick up where you left off' : 'Begin learning'}</span>
-        {c ? (
-          <>
-            {c.heRef ? <span className="home-card-he">{c.heRef}</span> : <span className="home-card-title" dir="auto">{c.title}</span>}
-            <span className="home-card-meta">
-              <span>{c.ref ? `${c.ref}${c.line && c.line > 1 ? ` · line ${c.line}` : ''}` : c.when ? when(c.when) : ''}</span>
-              <span className="home-card-go"><Icon d={ICONS.chevron} size={18} /></span>
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="home-card-title">Open the Library</span>
-            <span className="home-card-meta"><span>Choose a masechta, a sefer, a perek</span><span className="home-card-go"><Icon d={ICONS.chevron} size={18} /></span></span>
-          </>
-        )}
-      </button>
-
-      <nav className="home-list" aria-label="Main">
-        {rows.map(([k, label, sub, go]) => (
-          <button key={k} className={`home-row r-${k}`} onClick={go}>
-            <span className="home-row-icon"><Icon d={ICONS[k]} size={20} /></span>
-            <span className="home-row-text"><span className="home-row-title">{label}</span><span className="home-row-sub">{sub}</span></span>
-            <span className="home-row-chev"><Icon d={ICONS.chevron} size={16} /></span>
-          </button>
-        ))}
-      </nav>
-
-      {p.talkSupported && (
-        <div className="home-talk">
-          <button className={`home-talk-btn ${p.talkOn ? 'live' : ''}`} onClick={p.onTalk} aria-label={p.talkOn ? 'Back to the call' : 'Talk'}>
-            <Icon d={ICONS.mic} size={30} />
-          </button>
-          <div className="home-talk-label">{p.talkOn ? 'In a call · tap to return' : 'Talk'}</div>
-          {!p.talkOn && <div className="home-talk-hint">Tell your chavrusa what you’d like to learn</div>}
-          <div className="ai-note">AI makes mistakes · not rabbinically approved · ask your rav</div>
-        </div>
-      )}
-      {p.extras}
-      <button className="home-howto" onClick={() => setGuide(true)}>How to use the app</button>
-      <button className="home-howto" onClick={() => { unlockNarration(); setHowTo(true); }}>Watch the short film</button>
-      <a className="home-howto" href="/contact">Contact us</a>
-      {guide && <Guide onClose={() => setGuide(false)} />}
-      {howTo && <HowTo onClose={() => setHowTo(false)} />}
-    </div>
-  );
+  return <><SplitCanvasHome {...p} onGuide={() => setGuide(true)} />{guide && <Guide onClose={() => setGuide(false)} />}{howTo && <HowTo onClose={() => setHowTo(false)} />}</>;
 }
 
 // A full-screen page of the new main screen (Recent, Themes, Settings): a back arrow, a title, and its content.
