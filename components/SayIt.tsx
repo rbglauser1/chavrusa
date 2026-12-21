@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import SimplePop from './SimplePop';
+import ExplainPop from './ExplainPop';
 import MicDictate from './MicDictate';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
@@ -191,9 +192,10 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const root = useRef<HTMLSpanElement>(null);
   // (Only for lines in the reading screen itself, not in Mikraos Gedolos or Shnayim Mikra, which cover the panel.)
   const deskSlot = exp && typeof window !== 'undefined' && !!root.current?.closest('.st-source') && window.matchMedia('(min-width:1280px)').matches && !window.matchMedia('(pointer:coarse)').matches ? document.getElementById('desk-explain-slot') : null;
-  const exMode: 'panel' | 'sheet' | 'inline' = deskSlot ? 'panel' : prefs.explainAt === 'sheet' ? 'sheet' : 'inline';
+  const exMode: 'panel' | 'sheet' | 'inline' | 'bubble' = deskSlot ? 'panel' : prefs.explainAt === 'sheet' ? 'sheet' : prefs.explainAt === 'bubble' ? 'bubble' : 'inline';
+  const exFrom = useRef<{ left: number; top: number; right: number; bottom: number } | null>(null); // Dec 21: the bubble grows out of the Explain button
   const place = lineRef.replace(/:(\d+)$/, ' · line $1').replace('Berakhot', 'Berachos');
-  useBackLayer(exp && exMode === 'sheet', () => setExp(false));
+  useBackLayer(exp && (exMode === 'sheet' || exMode === 'bubble'), () => setExp(false));
   // Only one Explain open in the panel at a time.
   useEffect(() => {
     const other = (e: Event) => { if ((e as CustomEvent).detail !== K && exp && exMode !== 'inline') setExp(false); };
@@ -217,7 +219,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
   const menuBody = () => {
     const items: It[] = [
       core('simple', simpleOpen, (ev) => { goSimple(ev); if (!shown) setMenu(false); }), // Dec 1: the Simple bubble, back
-      core('explain', exp, () => toggleExplain()),
+      core('explain', exp, (ev) => { const r = ev.currentTarget.getBoundingClientRect(); exFrom.current = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; toggleExplain(); }),
       core('catchup', false, () => window.dispatchEvent(new CustomEvent('chavrusa-catchup', { detail: { ref: lineRef } }))), // Nov 30
       core('chart', chart, () => { chartTotal.current = linesOnPage(); setChart((v) => !v); }),
       ...DEEPER.filter(([k]) => k !== 'challenge' && k !== 'rashitos').map(([k]) => core(k, exOrder.includes(k), () => deeper(k))),
@@ -316,6 +318,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
       {(menu || shown) && menuBody()}
       {simpleOpen && <SimplePop onTalk={(t) => talkOver('Simple', t)} text={simple} line={(() => { const m = lineRef.match(/:(\d+)(?:-\d+)?$/); return m ? `Line ${m[1]}${si ? `, sentence ${si}` : ''}` : undefined; })()} from={simpleFrom.current} onClose={() => setSimpleOpen(false)} onRetry={() => { setSimple('wait'); post({ simple: true, piece: piece ?? '', si: si ?? 0 }).then((d) => setSimple(d.text || 'err')).catch(() => setSimple('err')); }} />}
       {exp && exMode === 'sheet' && <ExplainSheet place={place} seg={segEl} body={expBox} onClose={() => setExp(false)} />}
+      {exp && exMode === 'bubble' && <ExplainPop from={exFrom.current} place={place} body={expBox} onClose={() => setExp(false)} />}
       {exp && exMode === 'panel' && deskSlot && createPortal(
         <div className="sx-panel" role="region" aria-label="Explain">
           <div className="sx-head"><span>💡 Explain<small>{place}</small></span><button type="button" onClick={() => setExp(false)} aria-label="Close">×</button></div>

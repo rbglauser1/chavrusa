@@ -561,7 +561,7 @@ export interface Settings {
   learnerSay?: string; // Nov 28: how his name is said (from his recording, or typed), e.g. RAH-fee
   sayHide?: string[]; // Nov 27: ✦ buttons hidden altogether (ids from lib/sayPrefs)
   sayLayout?: 'groups' | 'all'; // Nov 30: the ✦ menu: four headings that open one at a time, or every button at once
-  explainAt?: 'inline' | 'sheet'; // Nov 29: where ✦ → Explain opens on a phone or tablet: under the line, or from the bottom (on a computer, in the chavrusa panel)
+  explainAt?: 'inline' | 'sheet' | 'bubble'; // Nov 29: where ✦ → Explain opens on a phone or tablet: under the line, or from the bottom (on a computer, in the chavrusa panel)
   sayMenu?: 'tap' | 'open'; // Nov 26: the ✦ choices at the end of the line: open on a tap, or shown already
   lineAi?: 'all' | 'tap' | 'off'; // Nov 24: the ✦ on the lines (Step, Pshat, In my words?): on every line, only on the line he tapped, or none
   stepsMode?: 'auto' | 'tap'; // Nov 17: Steps always shown, or a quiet ✦ marker to tap

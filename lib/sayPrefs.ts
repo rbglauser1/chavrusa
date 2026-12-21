@@ -35,9 +35,9 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'p:Source sheet', icon: '📄', label: 'Source sheet', group: 'Sources' },
 ];
 
-let prefs: { hide: string[]; explainAt: 'inline' | 'sheet'; layout: 'groups' | 'all' } = { hide: [], explainAt: 'inline', layout: 'groups' };
+let prefs: { hide: string[]; explainAt: 'inline' | 'sheet' | 'bubble'; layout: 'groups' | 'all' } = { hide: [], explainAt: 'inline', layout: 'groups' };
 const EV = 'chavrusa-sayprefs';
-export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | 'sheet', layout?: 'groups' | 'all') {
+export function setSayPrefs(hide: string[] | undefined, explainAt?: 'inline' | 'sheet' | 'bubble', layout?: 'groups' | 'all') {
   const next = { hide: hide ?? [], explainAt: explainAt ?? 'inline', layout: layout ?? 'groups' };
   if (JSON.stringify(next) === JSON.stringify(prefs)) return;
   prefs = next;

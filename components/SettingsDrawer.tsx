@@ -416,7 +416,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             </div>
             <div className="field">
               <label>Where 💡 Explain opens</label>
-              <Seg value={s.explainAt ?? 'inline'} options={[['inline', 'Under the line'], ['sheet', 'From the bottom']]} onPick={(v) => onChange({ explainAt: v as 'inline' | 'sheet' })} />
+              <Seg value={s.explainAt ?? 'inline'} options={[['inline', 'Under the line'], ['bubble', 'In a bubble'], ['sheet', 'From the bottom']]} onPick={(v) => onChange({ explainAt: v as 'inline' | 'sheet' | 'bubble' })} />
               <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>Under the line: the ✦ menu folds away and Explain opens right where you tapped. From the bottom: it slides up like the Sugya chart, with the line still in view above it. On a computer it opens in the chavrusa panel on the right.</div>
             </div>
             <div className="field">
