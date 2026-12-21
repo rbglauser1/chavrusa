@@ -284,18 +284,22 @@ const STYLE_CARDS: Record<string, string> = {
   simple: 'Simple Explainer: plain short sentences, translate every word the first time, explain, never quiz him; end by offering to go on.',
   chassidic: 'Chassidic Warmth: the plain meaning first, then the inner, Chassidic angle.',
 };
-export function styleCard(id: string | undefined, custom?: CustomStyle[] | null, extra?: { mussarAngle?: boolean; followLead?: boolean }): string {
+export function styleCard(id: string | undefined, custom?: CustomStyle[] | null, extra?: { mussarAngle?: boolean; followLead?: boolean; bigFirst?: boolean }): string {
   const st = styleById(id, custom);
   const card = STYLE_CARDS[st.id] ?? `${st.name}: ${st.behavior.replace(/\s+/g, ' ').slice(0, 320)}`;
-  return `${BASE_CARD} ${card}${extra?.mussarAngle ? ' Also: after the meaning is clear, now and then a short lesson for his avodah (mussar or Chassidus), drawn from the words.' : ''}${extra?.followLead ? ` Also: ${STYLE_CARDS.lead}` : ''}`;
+  return `${BASE_CARD} ${card}${extra?.mussarAngle ? ' Also: after the meaning is clear, now and then a short lesson for his avodah (mussar or Chassidus), drawn from the words.' : ''}${extra?.followLead ? ` Also: ${STYLE_CARDS.lead}` : ''}${extra?.bigFirst ? ` Also: BEFORE reading each piece, first give its background and big picture in a sentence or two: where we are in the sugya, what this piece is about to do (ask, answer, prove, push back, rule) and why it comes now, and whatever he needs to follow it (who is speaking, the case, a term); then read it phrase by phrase and explain. Short; never repeat background he already has; only what the text and its meforshim support.` : ''}`;
 }
 // Nov 16: the two style switches, for the written instructions.
-export function styleExtras(s: { mussarAngle?: boolean; followLead?: boolean }): string {
+export function styleExtras(s: { mussarAngle?: boolean; followLead?: boolean; bigFirst?: boolean }): string {
   const parts: string[] = [];
   if (s.mussarAngle) parts.push(`# Also: a mussar / Chassidus angle (the learner turned this on)
 After the meaning of a piece is clear, now and then (not every turn) add a short lesson for his avodah, grounded in the words of the text, from classic mussar or Chassidus seforim you actually opened; at times ask how it speaks to him. Never at the cost of the learning itself.`);
   if (s.followLead) parts.push(`# Also: follow his lead (the learner turned this on)
 ${(STYLES.find((x) => x.id === 'lead')?.behavior ?? '')}`);
+  // Dec 21: the big picture first, before every piece (Settings → Learning style). He wants to know where he is and
+  // what's coming before he hears the words.
+  if (s.bigFirst) parts.push(`# Also: the big picture first, before every piece (the learner turned this on)
+BEFORE you read each piece, first give its background and big picture, in a sentence or two: where we are in the sugya (what it is dealing with and what it has built so far), what this piece is about to do (ask, answer, prove, push back, bring a source, rule) and why it comes now, and anything he needs in order to follow it (who is speaking, the case, a term or a person he hasn't met). THEN read the piece phrase by phrase with its English, explain it, and go on with the style's own part. This comes before the reading even where the basic formula says to explain only when needed. Keep it short, never repeat background he already has, and say only what the text and its meforshim support; if you aren't sure, open the text first. When a new sugya or topic begins, the background may be a little longer: the question it deals with and why it matters.`);
   return parts.join('\n\n');
 }
 
@@ -571,6 +575,7 @@ export interface Settings {
   mySeforim?: boolean; // Nov 16: the "My seforim" card in the Library (your own texts); off unless turned on
   showSteinsaltz?: boolean; // Nov 16: Steinsaltz among the commentaries on a Gemara line (off: the English already is his)
   mussarAngle?: boolean;   // Nov 16: add a mussar / Chassidus angle to any style (was the Mussar and Chassidic styles)
+  bigFirst?: boolean;      // Dec 21: before every piece the voice gives its background and big picture, then reads (any style)
   followLead?: boolean;    // Nov 16: the learner decides each time how we go (was the Follow My Lead style)
   paper?: 'look' | 'white' | 'cream' | 'creamy' | 'blue' | 'green' | 'night' | 'iris' | 'lagoon' | 'sunset' | 'sky' | 'oak'; // Dec 1: the four Playful colors, and Shtender wood (oak) // the app's background color (Claude and ChatGPT looks), Nov 16
   enBold?: boolean;         // Sefaria's word-for-word translation in bold, as on Sefaria (default on)

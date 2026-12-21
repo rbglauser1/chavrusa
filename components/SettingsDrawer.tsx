@@ -358,11 +358,16 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 </div>
               ))}
             </div>
-            {/* Nov 16: two switches that go with any style (they were the Mussar, Chassidic and Follow My Lead styles). */}
+            {/* Nov 16: switches that go with any style (they were the Mussar, Chassidic and Follow My Lead styles). */}
             <div className="field">
               <label>Add a mussar / Chassidus angle</label>
               <Seg value={s.mussarAngle ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ mussarAngle: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Now and then, once the meaning is clear, a short lesson for your avodah from the words.</div>
+            </div>
+            <div className="field">
+              <label>Big picture first</label>
+              <Seg value={s.bigFirst ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ bigFirst: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Before every piece, your chavrusa first tells you where you are and what&apos;s coming (the background and the big picture), then reads it.</div>
             </div>
             <div className="field">
               <label>Follow my lead</label>
