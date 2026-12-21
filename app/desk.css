@@ -1056,3 +1056,9 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .wf-lf-he.n-long { font-size: clamp(23px, 6vw, 32px); }
 .wf-lf-he.n-xl { font-size: clamp(21px, 5.4vw, 28px); }
 .wf-lf-en.n-long { font-size: clamp(16px, 4.3vw, 20px); }
+
+/* Dec 20: English under each Hebrew word: the Hebrew justified, each row spread to fill the width from edge to edge;
+   the last row of a line stays at the start (right), like justified text. */
+.sefer .sm-tr.rd-tr { justify-content: space-between; column-gap: 10px; }
+.sefer .sm-tr.rd-tr::after { content: ''; flex: 1 1 0; min-width: 0; }
+.sefer .sm-tr.rd-tr > .num { order: -1; }
