@@ -179,7 +179,7 @@ export function RecentList({ sessions, currentId, onOpen, onDelete, onClearAll, 
   const nice = useMineTitles(sessions.some((x) => /^Mine /.test(x.title ?? '')));
   // Nov 29: what he last opened, newest first (each sefer at its latest amud / perek, and Shnayim Mikra), then the sessions.
   const placeList = places ?? [];
-  if (!sessions.length && !placeList.length) return <div className="recent-empty">Nothing here yet. Tap Talk on the main screen, or open the Library, to begin.</div>;
+  if (!sessions.length && !placeList.length) return <div className="recent-empty">Nothing here yet. Open the Library and choose something to learn.</div>;
   const shown = all ? sessions : sessions.slice(0, 8);
   return (
     <>

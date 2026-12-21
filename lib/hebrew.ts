@@ -313,6 +313,11 @@ export function mildCholam(plain: string, stressed: string): string {
 // Names of seforim, masechtos and parts, as shown in titles, the Library and Recents (Nov 18). Sefaria spells them the
 // modern Israeli way; with "Yeshivish" chosen they are shown the way they're said in yeshiva.
 const TITLE_SPELL: [string, string][] = [
+  // Dec 21: Chumash and Nach too (the parshiyos were already "Bereishis, Noach…" under a sefer called "Genesis").
+  ['Genesis', 'Bereishis'], ['Exodus', 'Shemos'], ['Leviticus', 'Vayikra'], ['Numbers', 'Bamidbar'], ['Deuteronomy', 'Devarim'],
+  ['Joshua', 'Yehoshua'], ['Judges', 'Shoftim'], ['I Samuel', 'Shmuel I'], ['II Samuel', 'Shmuel II'], ['I Kings', 'Melachim I'], ['II Kings', 'Melachim II'],
+  ['Isaiah', 'Yeshayah'], ['Jeremiah', 'Yirmiyah'], ['Ezekiel', 'Yechezkel'], ['Psalms', 'Tehillim'], ['Proverbs', 'Mishlei'], ['Song of Songs', 'Shir HaShirim'],
+  ['Lamentations', 'Eichah'], ['Ecclesiastes', 'Koheles'],
   ['Berakhot', 'Brachos'], ['Shabbat', 'Shabbos'], ['Taanit', 'Taanis'], ['Yevamot', 'Yevamos'], ['Ketubot', 'Kesubos'],
   ['Bava Batra', 'Bava Basra'], ['Makkot', 'Makkos'], ['Shevuot', 'Shevuos'], ['Horayot', 'Horayos'], ['Menachot', 'Menachos'],
   ['Bekhorot', 'Bechoros'], ['Arakhin', 'Erchin'], ['Keritot', 'Kerisos'], ['Middot', 'Middos'], ['Sheviit', 'Sheviis'],

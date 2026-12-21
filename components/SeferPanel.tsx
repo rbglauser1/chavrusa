@@ -13,7 +13,6 @@ import TextCredit from './TextCredit';
 import NoteAdd from './NoteAdd';
 import { VoiceRecord, VoicePlay } from './VoiceNote';
 import MyButtonBox from './MyButtonBox';
-import { type HubAction } from './AiHub';
 import MapPeek from './MapPeek';
 import Taitch from './Taitch';
 import LearnWoven from './LearnWoven'; // Nov 18: the woven Learn with me (the older one is kept in LearnWithMe.tsx)
@@ -84,12 +83,14 @@ import WelcomeBack, { cameBack, markBeen } from './WelcomeBack';
 import { windowHole as sharedHole } from '@/lib/focus';
 import { useSentAlign } from './useSentAlign';
 import TrInline from './TrInline';
+import { setLibOpen } from '@/lib/libOpen';
 import { fixedEn, useLineFix } from './useLineFix';
 import WordFlash from './WordFlash';
 import { anchorsOf, withInPlace, type Piece } from './CommInPlace';
 import { heSentences, reBold, voicePhrases } from '@/lib/interlinear';
 import { spellName } from '@/lib/hebrew';
 
+type HubAction = { label: string; run: () => void }; // one choice in a line's ✦ menu
 export default function SeferPanel({ sources, selected, onSelect, onClose, settings, onSettings, sessionId, onOpenRef, onOpenExact, libraryRequest, onLibraryOpened, talk, onPoint, onTalkAbout, inlineComm, home, embedded, onDoubleTap, docScroll, onSeen }: Props) {
   const [goto, setGoto] = useState('');
   const showHe = heShower(settings); // vowels on/off; trop only when the chosen Hebrew font can draw it
@@ -132,6 +133,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   }
   const [libUsed, setLibUsed] = useState(false); // load the library only once it's first opened
   useEffect(() => { if (showLib) setLibUsed(true); }, [showLib]);
+  useEffect(() => { if (!embedded) return; setLibOpen(showLib); return () => setLibOpen(false); }, [showLib, embedded]);
   // Closing the Library (✕ or back): back to the text, or, when no text is open yet, out of the Sefer altogether
   // (Nov 10: ✕ left a blank page with no way out).
   // Nov 15: after a text was opened from the Library, closing it never means "close the sefer" (the new text hasn't
@@ -251,6 +253,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const landedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!src?.focus || restoring.current) return;
+    // Dec 21: he scrolled into this amud: it isn't being opened, so it isn't landed on a line (that hid the text for a
+    // moment and moved him to an old line of it). When the line changes later (the voice, a link), it goes there as usual.
+    // (For the first seconds a change of the line is only the page's own saved line arriving.)
+    if (scrolledInto.current?.ref === src.ref && (scrolledInto.current.focus === src.focus || Date.now() - turnedAt.current < 3000)) { scrolledInto.current.focus = src.focus; landedRef.current = src.ref; return; }
     const tl = tappedLine.current;
     if (tl && tl.ref === src.ref && tl.n === src.focus && Date.now() - tl.at < 4000) return;
     // Land at the start of the line (its Hebrew first), with its Intro and the step heading above it when they are on.
@@ -534,7 +540,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // the page (the same amud twice), then nothing around it: the flash, and his place thrown off, even to the top.
   const carry = useRef<{ ref: string; prev: SourceData | null; next: SourceData | null } | null>(null);
   const carried = () => { const c = carry.current; return c && src && (c.ref === src.ref || c.ref === src.ref.replace(/:\d+(-\d+)?$/, '')) ? c : null; };
-  useLayoutEffect(() => { if (restoring.current) return; setPrevSrc(carried()?.prev ?? null); setPrevState('idle'); setInView('main'); }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   function loadPrev(keep = false) {
     if (!prevRef || prevSrc || prevState !== 'idle') return;
     setPrevState('loading');
@@ -563,30 +568,40 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // English lined up by the AI arriving a few seconds later, a box filling in), the page jumped to another place in the
   // amud. Now the first line on the screen is noted on every scroll, and when anything in the page changes size the
   // view is moved by exactly what that line moved. (This took over the old watch on the amud above only.)
-  const topLine = useRef<{ el: HTMLElement; y: number } | null>(null);
+  const topLine = useRef<{ el: HTMLElement; y: number; st: number } | null>(null); // st: how far the page was scrolled then
   const noteTop = () => {
     const box = sc(); if (!box) return;
     const top = viewTop(box) + 8;
     for (const el of Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]) {
       const r = el.getBoundingClientRect();
-      if (r.bottom > top) { topLine.current = { el, y: r.top }; return; }
+      if (r.bottom > top) { topLine.current = { el, y: r.top, st: box.scrollTop }; return; }
     }
     topLine.current = null;
   };
-  useEffect(() => {
-    const flow = bodyRef.current?.querySelector('.sefer-flow');
-    if (!flow || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-      const box = sc(), a = topLine.current;
-      if (!box || !a || hold.current || restoring.current) { noteTop(); return; }
-      if (!a.el.isConnected) { noteTop(); return; }
-      const d = a.el.getBoundingClientRect().top - a.y;
+  // Dec 21: how much the page itself moved that line: its move on the screen, less what he scrolled. (Without taking his
+  // scrolling into account, a box growing just as he scrolled was missed, and a fast flick could be pulled back.)
+  const holdTop = () => {
+    const box = sc(), a = topLine.current;
+    if (box && a && !hold.current && !restoring.current && a.el.isConnected) {
+      const d = a.el.getBoundingClientRect().top - a.y + (box.scrollTop - a.st);
       if (Math.abs(d) > 0.5) { box.scrollTop += d; lastTop.current = box.scrollTop; }
-      noteTop();
-    });
-    ro.observe(flow);
+    }
     noteTop();
-    return () => ro.disconnect();
+  };
+  useEffect(() => {
+    const body = bodyRef.current, flow = body?.querySelector('.sefer-flow');
+    if (!body || !flow || typeof ResizeObserver === 'undefined') return;
+    const keep = holdTop;
+    const ro = new ResizeObserver(keep);
+    // Dec 21: whatever sits above the text too (the amud's intro, its boxes), not only the text: they come and go when the
+    // page changes amud, and the view moved by their height.
+    const watch = () => { ro.observe(flow); for (const el of Array.from(body.children)) ro.observe(el); for (const el of Array.from(flow.parentElement?.children ?? [])) ro.observe(el); };
+    const mo = new MutationObserver(() => { keep(); watch(); });
+    mo.observe(body, { childList: true });
+    if (flow.parentElement && flow.parentElement !== body) mo.observe(flow.parentElement, { childList: true });
+    watch();
+    noteTop();
+    return () => { ro.disconnect(); mo.disconnect(); };
   }, [src?.ref, docScroll]); // eslint-disable-line react-hooks/exhaustive-deps
   // The amud above appeared: show its END (where you were heading), not its top. The view is placed so the last
   // lines of the amud above sit just above where you were. Done again after the phone's pull-down bounce settles,
@@ -612,6 +627,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const [inView, setInView] = useState<'prev' | 'main' | 'next'>('main');
   const promoteTimer = useRef<number | null>(null);
   const promoteTo = useRef<{ ref: string; line: number; off: number } | null>(null);
+  // Dec 21: the page he scrolled into (it became the main one under his finger). The layout effect below clears promoteTo
+  // before the ordinary effects run, so they look here instead: he's already in his place, nothing may move him.
+  const scrolledInto = useRef<{ ref: string; focus?: number } | null>(null);
+  const cameByScroll = () => !!src && scrolledInto.current?.ref === src.ref;
   const turnedAt = useRef(0); // Dec 16: when the page last switched amud (the amud above isn't brought in while it settles)
   const lastTop = useRef(0);
   // Going in or out of full screen: keep your place on the page.
@@ -638,7 +657,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   };
   function onBodyScroll() {
     lastScrollAt.current = Date.now(); // Dec 2: a touch while the page is still moving only stops it (see toggleLine)
-    noteTop(); // Dec 16: the line at the top, kept in place if something above changes size
+    holdTop(); // Dec 16: the line at the top, kept in place if something above changes size
     const el = sc();
     if (!el) return;
     const goingUp = el.scrollTop < lastTop.current - 1;
@@ -739,6 +758,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   useEffect(() => {
     if (!src || isComm || spotDone.current === src.ref) return;
     spotDone.current = src.ref;
+    if (cameByScroll()) return; // Dec 21: he scrolled into this amud: not "coming back" to it (it threw him to an older spot)
     let spot: { ref: string; line: number; off: number; x?: number[]; c?: number[]; s?: number[]; i?: number[]; e?: number[]; h?: number[]; b?: string | null; at: number } | null = null;
     try { spot = JSON.parse(localStorage.getItem('chavrusa-spot') ?? 'null'); } catch { /* */ }
     if (!spot || spot.ref !== src.ref || Date.now() - spot.at > 14 * 86400_000 || (src.focus && Math.abs(src.focus - spot.line) > 1)) return;
@@ -861,7 +881,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const [libBackOn, setLibBackOn] = useState(false);
   useEffect(() => {
     if (!src?.ref) return;
-    if (libPick.current) { libPick.current = false; setLibBackOn(true); } else if (!promoteTo.current && !turningRef.current) setLibBackOn(false);
+    if (libPick.current) { libPick.current = false; setLibBackOn(true); } else if (!cameByScroll() && !turningRef.current) setLibBackOn(false);
   }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const go = (e: Event) => { const d = (e as CustomEvent<{ handled: boolean }>).detail; if (!libBackOn || !src || showLib) return; if (d) d.handled = true; libReopened.current = true; setShowLib(true); };
@@ -871,7 +891,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // A new amud opened: start at its top (unless the chavrusa put us on a later line).
   useEffect(() => {
     scrolled.current = false;
-    if (restoring.current || (src?.focus && src.focus > 1) || promoteTo.current) return;
+    if (restoring.current || (src?.focus && src.focus > 1) || cameByScroll()) return;
     const t = window.setTimeout(() => { sc()?.scrollTo({ top: 0 }); }, 30);
     return () => window.clearTimeout(t);
   }, [src?.ref]);
@@ -880,16 +900,23 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     const p = promoteTo.current;
     if (!p || !src || p.ref !== src.ref.replace(/:\d+(-\d+)?$/, '') && p.ref !== src.ref) return;
     promoteTo.current = null;
+    scrolledInto.current = { ref: src.ref, focus: src.focus };
     turnedAt.current = Date.now();
     const put = () => {
       const box = sc(), el = bodyRef.current?.querySelector<HTMLElement>(`.sefer-flow [data-line="${p.line}"]`);
       if (box && el) box.scrollTop += el.getBoundingClientRect().top - viewTop(box) - p.off;
     };
-    put(); // Dec 16: at once, before the screen is painted (it runs as a layout effect now), then again as things fill in
-    const ts = [40, 120, 400].map((ms) => window.setTimeout(put, ms));
+    put(); // Dec 16: at once, before the screen is painted (it runs as a layout effect now)
+    // Dec 21: and only once. (It was put back again 40, 120 and 400 ms later; in a fast flick the page keeps gliding, and
+    // each of those pulled him back.) As things fill in above, the top line is held in its place by the keeper above.
+    topLine.current = null;
+    const ts = [window.setTimeout(noteTop, 0)];
     ts.push(window.setTimeout(() => window.dispatchEvent(new Event('scroll')), 700)); // the bottom buttons re-measure (ViewportFix)
     return () => ts.forEach((t) => window.clearTimeout(t));
   }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // (After all the effects above: a page opened any other way later, even the same one, is opened as usual.)
+  useEffect(() => { if (scrolledInto.current && scrolledInto.current.ref !== src?.ref) scrolledInto.current = null; }, [src?.ref]);
 
   // The text keeps going: under the last line, the next amud / perek appears by itself (when you reach the end
   // or scroll down to it), and you can tap a line there to learn on from it. Free, straight from Sefaria.
@@ -947,7 +974,20 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const dropNote = async (id: string) => { await fetch(`/api/notes?id=${id}`, { method: 'DELETE' }).catch(() => {}); loadNotes(); };
   const [nextSrc, setNextSrc] = useState<SourceData | null>(restoring.current?.next ?? null);
   const [nextState, setNextState] = useState<'idle' | 'loading' | 'none'>('idle');
-  useLayoutEffect(() => { if (restoring.current) return; setNextSrc(carried()?.next ?? null); setNextState('idle'); carry.current = null; }, [src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 21: the page changed: the amudim above and below it change in the very same drawing (set while rendering, not in
+  // an effect after it). Before, the page was drawn once with the old neighbor still there (the same amud twice), he was
+  // put on his line, and then the extra amud was taken away: the view jumped by a whole amud, back and forth, on an
+  // iPhone (Chrome covers it up by itself). This was the flash and the lost place when scrolling past an amud.
+  const [aroundRef, setAroundRef] = useState(src?.ref);
+  if (src?.ref !== aroundRef) {
+    setAroundRef(src?.ref);
+    if (!restoring.current) {
+      const c = carried();
+      setPrevSrc(c?.prev ?? null); setPrevState('idle'); setInView('main');
+      setNextSrc(c?.next ?? null); setNextState('idle');
+    }
+  }
+  useEffect(() => { carry.current = null; }, [src?.ref]);
   // Coming back: the same amudim, and the same place on the page (again as the page settles).
   useEffect(() => {
     const k = restoring.current;
@@ -1029,7 +1069,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       // Not lined up yet (the first time, for a few seconds): the line and its English as usual.
       return <><div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>{en && <div className="en">{enB ? <BoldEn text={enB} /> : yeshivishEnglish(en)}</div>}</>;
     }
-    return <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" heCls="il-he" trCls="il-en" lead={<span className="num">{i + 1}</span>} />;
+    return <TrInline refText={ref.replace(/:\d+(-\d+)?$/, '')} n={i + 1} he={plainOf(showHe(line))} en={plainOf(en ?? '')} by={uw ?? 'word'} lang="en" quick cls="rd-tr" heCls="il-he" trCls="il-en" lead={<span className="num">{i + 1}</span>}
+      plain={<><div className="he">{showHe(line)}<span className="num">{i + 1}</span></div>{en && <div className="en">{yeshivishEnglish(en)}</div>}</>} />;
   };
   const alPh = !!settings.interlinear && settings.ilBy !== 'sentence';
   const alWant = !!settings.interlinear && settings.ilBy === 'sentence';
@@ -1184,14 +1225,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
   }
 
-  // The ✦ (AiHub): which line it is about — the one you tapped, else the first line showing on the screen.
-  const hubLine = (): number | null => {
-    if (picked != null) return picked;
-    if (open.size) return Math.max(...open);
-    const els = [...(bodyRef.current?.querySelectorAll<HTMLElement>('[data-line]') ?? [])].filter((e) => /^\d+$/.test(e.dataset.line ?? ''));
-    for (const e of els) if (e.getBoundingClientRect().bottom > 120) return Number(e.dataset.line) - 1;
-    return els.length ? 0 : null;
-  };
   // After the ✦ opens a box under a line, bring that box into view (a line can be long: it scrolls to the new box).
   // Nov 27: a choice made from the line's ✦ opens right there: the page isn't scrolled to the line's start (the ✦ brings
   // the new box to where he tapped instead), and Learn with me doesn't move the page for its first line.
@@ -1328,8 +1361,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       if (!s2) return;
       d.ref = s2.ref; d.n = Number(m[2]); d.source = s2;
     };
-    window.addEventListener('chavrusa-where', on);
-    return () => window.removeEventListener('chavrusa-where', on);
+    // (Its own name: 'chavrusa-where' is the "Where was I?" card's, which popped up at every Talk.)
+    window.addEventListener('chavrusa-here', on);
+    return () => window.removeEventListener('chavrusa-here', on);
   });
   const topLineNow = () => { const box = sc(); if (!box) return 0; const top = viewTop(box) + 8; const el = (Array.from(bodyRef.current?.querySelectorAll<HTMLElement>('.sefer-flow [data-line]') ?? []) as HTMLElement[]).find((e) => /^\d+$/.test(e.dataset.line ?? '') && e.getBoundingClientRect().bottom > top); return el ? Number(el.dataset.line) - 1 : 0; };
   useEffect(() => {

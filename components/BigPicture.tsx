@@ -59,34 +59,6 @@ export function BigPictureBtn({ lineRef, onTalk, liveOn, label = 'Big picture' }
   );
 }
 
-// Nov 17: the same big picture to read: a button that opens a short note under the line (and folds it again).
-export function BigPictureTextBtn({ lineRef, onTalk }: { lineRef: string; onTalk?: (text: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
-  const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
-  const go = () => {
-    if (open) { setOpen(false); return; }
-    setOpen(true);
-    if (text) return;
-    setState('loading');
-    fetch(`/api/bigpicture?ref=${encodeURIComponent(lineRef)}`).then((r) => r.json())
-      .then((d) => { if (d.text) { setText(d.text); setState('idle'); } else setState('failed'); })
-      .catch(() => setState('failed'));
-  };
-  const he = isHebText(text);
-  return (
-    <>
-      <button className={`comm-btn ai ${open ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); go(); }}><span className="ai-star">✦</span> Big picture</button>
-      {open && (
-        <div className={`bp-text ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'} onClick={(e) => e.stopPropagation()}>
-          <span className="bp-label">✦ Big picture · written by AI</span>
-          {state === 'loading' ? <span className="wait-dots"><span /><span /><span /></span> : state === 'failed' ? 'It couldn’t be written just now. Tap again to try.' : text}
-          {onTalk && text && state === 'idle' && <button className="bp-talk-in" onClick={(e) => { e.stopPropagation(); onTalk(text); }}>🎙 Talk about it</button>}
-        </div>
-      )}
-    </>
-  );
-}
 
 // Nov 27: one Big picture, in the line's ✦: the note to read, with 🔊 Hear it and 🎙 Talk about it inside (the two
 // separate Big picture buttons under the line are gone).

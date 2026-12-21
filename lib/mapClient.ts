@@ -35,13 +35,6 @@ export function placeOf(m: MapData, n: number): { ti: number; topic: MapTopic | 
   return { ti, topic, step };
 }
 
-/** Does a new topic begin on line n? Then its background is shown there. */
-export const topicBeginsAt = (m: MapData, n: number) => m.topics.findIndex((t) => topicStart(t) === n);
-/** Is n the last line of topic ti (the next topic starts after it, or the text ends)? */
-export function topicEndsAt(m: MapData, ti: number, n: number, total: number) {
-  const nx = m.topics[ti + 1];
-  return nx ? topicStart(nx) - 1 === n : n === total;
-}
 
 // "The Gemara asks", "Rav Pappa answers": a step's label as the flow of the text.
 const VERB: Record<string, string> = { Question: 'asks', Answer: 'answers', Proof: 'brings a proof', Rejection: 'pushes it off', Statement: 'says', Opinion: 'holds', Reason: 'explains', Speech: 'speaks', Prayer: 'prays' };

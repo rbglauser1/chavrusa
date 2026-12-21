@@ -19,7 +19,7 @@ export function getTaitch(a: { refText: string; n: number; he: string; en: strin
   }
   return trGot.get(key)!;
 }
-export default function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls, heCls, trCls }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: ReactNode; cls?: string; heCls?: string; trCls?: string }) {
+export default function TrInline({ refText, n, he, en, by, lang, quick, mid, size, lead, cls, heCls, trCls, plain }: { refText: string; n: number; he: string; en: string; by: 'word' | 'phrase'; lang: string; quick: boolean; mid?: boolean; size?: number; lead?: ReactNode; cls?: string; heCls?: string; trCls?: string; plain?: ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(false);
   const [pieces, setPieces] = useState<{ he: string; tr: string }[] | null>(null);
@@ -41,6 +41,9 @@ export default function TrInline({ refText, n, he, en, by, lang, quick, mid, siz
     trGot.get(key)!.then((x) => { if (!gone) setPieces(x); }).catch(() => { if (!gone) setBad(true); });
     return () => { gone = true; };
   }, [seen, by, lang, quick, mid, refText, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Dec 21: in the reader the line itself always shows: until its words come, and when they can't (no internet, the AI is
+  // down), the line and its English as usual. (It was three dots, then a dash, and the Gemara was gone.)
+  if (plain && !pieces) return <div ref={el}>{plain}</div>;
   return (
     <div ref={el} className={`sm-tr${by === 'phrase' ? ' sm-ph' : ''}${cls ? ` ${cls}` : ''}`} dir="rtl" style={size ? { ['--tr-size' as string]: `${size}px` } : undefined}>
       {lead}{bad ? <span className="muted">—</span> : !pieces ? <span className="wait-dots"><span /><span /><span /></span>

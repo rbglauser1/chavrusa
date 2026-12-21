@@ -182,7 +182,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
     <div className="lib">
       <div className="lib-crumbs">
         {crumbs.map((c, i) => (
-          <span key={i}>{i > 0 && <span className="sep">›</span>}<button onClick={() => goCrumb(i)} disabled={i === crumbs.length - 1}>{i === 0 && crumbs.length > 1 ? `‹ ${c}` : c}</button></span>
+          <span key={i}>{i > 0 && <span className="sep">›</span>}<button onClick={() => goCrumb(i)} disabled={i === crumbs.length - 1}>{i === 0 && crumbs.length > 1 ? `‹ ${c}` : spellName(c)}</button></span>
         ))}
         <button className="lib-close" onClick={() => onClose()} aria-label="Close library">✕</button>
       </div>
@@ -280,7 +280,7 @@ export default function Library({ onOpen, onClose, shown = true, mine = false }:
       {book && (
         <div className="lib-book">
           {!shape && !msg && <div className="muted">Opening…</div>}
-          {shape && <div className="lib-title"><span>{shape.title}</span>{shape.he && <span className="he" dir="rtl">{shape.he}</span>}</div>}
+          {shape && <div className="lib-title"><span>{spellName(shape.title)}</span>{shape.he && <span className="he" dir="rtl">{shape.he}</span>}</div>}
           {shape && offlineOn() && <Download shape={shape} />}
           {shape?.parshiyos && shape.parshiyos.length > 0 && (
             <>

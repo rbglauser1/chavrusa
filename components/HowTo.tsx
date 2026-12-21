@@ -199,7 +199,3 @@ export function HowTo({ onClose, onStart }: { onClose: () => void; onStart?: () 
   );
 }
 
-/** Whether the movie has been seen on this device (it opens by itself once, the first time). */
-export function howToSeen(): boolean {
-  try { return localStorage.getItem(HOWTO_SEEN_KEY) === '1'; } catch { return true; }
-}

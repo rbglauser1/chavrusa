@@ -219,7 +219,6 @@ export async function prepareLamdan(base: string, lines: number[], approved: App
   const others = [...new Set(hits.map((l) => l.title))].filter((t) => !out.some((o) => o.startsWith(`${t} on`)));
   return out.join('\n') + (others.length ? `\n(Also on these lines, not shown: ${others.slice(0, 12).join(', ')}. Open one with get_text if the learner wants more.)` : '');
 }
-const stripNikudLocal = (t: string) => t.replace(/[֑-ׇ]/g, '');
 
 export function warmTexts(refs: string[], approved: ApprovedEntry[]): Promise<unknown> {
   return Promise.allSettled(refs.slice(0, 8).map((r) => getText(r, approved)));

@@ -811,6 +811,16 @@ export function styleForChat(s: { style?: string; customStyles?: CustomStyle[] |
   return `# The learner's learning style\nTalk with him in this style (its tone and the kind of push it gives), within this feature's own length limits: ${card}${s.mussarAngle ? ' Now and then, once the meaning is clear, a short lesson for his avodah from the words.' : ''}`;
 }
 
+// Dec 21: where the English goes, as ONE choice (Aa and Settings → Page layout). It was three switches that could
+// contradict each other (by phrase and under each word both on: only one of them showed).
+export type EnLayout = 'line' | 'sentence' | 'phrase' | 'under';
+export const EN_LAYOUTS: [EnLayout, string][] = [['line', 'Under the line'], ['sentence', 'By sentence'], ['phrase', 'By phrase'], ['under', 'Under each word']];
+export function enLayoutOf(s: Settings): EnLayout {
+  return s.underWord === 'word' || s.underWord === 'phrase' ? 'under' : s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line';
+}
+export function setEnLayout(v: EnLayout): Partial<Settings> {
+  return v === 'under' ? { underWord: 'word', interlinear: false } : v === 'line' ? { underWord: 'off', interlinear: false } : { underWord: 'off', interlinear: true, ilBy: v };
+}
 // Nov 23: the "Sefaria look", one tap (the Aa panel, and Settings → Look → Fonts): Sefaria's Hebrew font (Taamey Frank,
 // the same file Sefaria uses), Garamond for the English (EB Garamond, the free cut of Sefaria's Adobe Garamond Pro) at
 // Sefaria's 18px, the Hebrew a little larger, normal spacing, the word-for-word translation in bold and the added

@@ -1,5 +1,5 @@
 'use client';
-import { sayText, setVoicePeer } from '@/lib/voiceLevel';
+import { sayText } from '@/lib/voiceLevel';
 import { fixSpokenName } from '@/lib/nameFix';
 // Gemini Live (a test, side by side with GPT-Live; Settings → Voice → Live voice).
 // The same job as useLive, with the same controls, so the rest of the app doesn't care which voice is talking:
@@ -74,27 +74,6 @@ function silentWav(): string {
   v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
   w(36, 'data'); v.setUint32(40, n * 2, true);
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-}
-// Gemini's sound is sent through a WebRTC connection inside the page and played from there, the same way GPT-Live's
-// sound arrives (log of Nov 6, 12:29 AM: played straight from the page it still crackled on the iPhone, and the
-// phone's echo cancelling didn't remove it, so the mic heard the voice). Resolves once the sound is flowing.
-async function loopback(stream: MediaStream, el: HTMLAudioElement): Promise<() => void> {
-  const a = new RTCPeerConnection(), b = new RTCPeerConnection();
-  a.onicecandidate = (e) => { if (e.candidate) b.addIceCandidate(e.candidate).catch(() => {}); };
-  b.onicecandidate = (e) => { if (e.candidate) a.addIceCandidate(e.candidate).catch(() => {}); };
-  stream.getAudioTracks().forEach((t) => a.addTrack(t, stream));
-  setVoicePeer(b); // the talking face reads how loud the voice is (Nov 22)
-  const got = new Promise<void>((res) => { b.ontrack = (ev) => { el.removeAttribute('src'); el.srcObject = ev.streams[0]; el.play().catch(() => {}); res(); }; });
-  const offer = await a.createOffer();
-  // Voice-quality Opus, a little higher than the default, mono.
-  offer.sdp = offer.sdp?.replace(/a=fmtp:111 ([^\r\n]*)/, (m, x) => `a=fmtp:111 ${x};maxaveragebitrate=64000;stereo=0`);
-  await a.setLocalDescription(offer);
-  await b.setRemoteDescription(offer);
-  const ans = await b.createAnswer();
-  await b.setLocalDescription(ans);
-  await a.setRemoteDescription(ans);
-  await Promise.race([got, new Promise((_, rej) => setTimeout(() => rej(new Error('loopback timeout')), 4000))]);
-  return () => { try { a.close(); b.close(); } catch { /* ignore */ } el.srcObject = null; };
 }
 
 export function useGeminiLive(opts: Opts) {
@@ -607,7 +586,7 @@ export function useGeminiLive(opts: Opts) {
     if (bp) {
       const t = ++pointTry.current;
       setS('thinking');
-      void bp.catch(() => '').then((b) => { if (t === pointTry.current) pointToRef.current?.(ref, n, he, en, undefined, undefined, b || ''); });
+      void Promise.race([bp.catch(() => ''), new Promise<string>((res) => window.setTimeout(() => res(''), 15_000))]).then((b) => { if (t === pointTry.current) pointToRef.current?.(ref, n, he, en, undefined, undefined, b || ''); });
       return;
     }
     const r = reading.current; reading.current = null; r?.(false);

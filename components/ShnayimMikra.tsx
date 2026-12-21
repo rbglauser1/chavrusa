@@ -333,17 +333,17 @@ export default function ShnayimMikra({ start: start0, end: end0, title: title0, 
           <label>Made by</label>
           <span className="tt-seg">{([['quick', 'Quick (Haiku)'], ['full', 'Full (main model)']] as const).map(([k, t]) => <button key={k} className={(p.quick ? 'quick' : 'full') === k ? 'on' : ''} onClick={() => set({ quick: k === 'quick' })}>{t}</button>)}</span>
           <label>Mark each pasuk done</label>
-          <span className="tt-seg">{([['on', 'On'], ['off', 'Off']] as const).map(([k, t]) => <button key={k} className={(p.doneBox !== false ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ doneBox: k === 'on' })}>{t}</button>)}</span>
+          <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.doneBox !== false ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ doneBox: k === 'on' })}>{t}</button>)}</span>
           <label>On each pasuk</label>
           <span className="tt-seg">{([['aiBtn', '✦ AI'], ['rtBtn', '🔤 Read & translate'], ['noteBtn', '✎ Note']] as const).map(([k, t]) => <button key={k} className={p[k] !== false ? 'on' : ''} aria-pressed={p[k] !== false} onClick={() => set({ [k]: p[k] === false } as Partial<Prefs>)}>{p[k] !== false ? '✓ ' : ''}{t}</button>)}</span>
-          <label>English</label>
+          <label>Sefaria&rsquo;s English under the pasuk</label>
           <span className="tt-seg">{([['off', 'Off'], ['on', 'On']] as const).map(([k, t]) => <button key={k} className={(p.english ? 'on' : 'off') === k ? 'on' : ''} onClick={() => set({ english: k === 'on' })}>{t}</button>)}</span>
           <p className="muted tt-help" style={{ margin: '6px 0 0' }}>Each translation underneath follows its text&rsquo;s size, a little smaller.</p>
-          <label>The pasuk (Hebrew)</label>
+          <label>Size of the pasuk</label>
           <div className="range sm-range"><input type="range" min={18} max={48} step={1} value={p.size ?? 18} onChange={(e) => set({ size: Number(e.target.value) })} aria-label="The pasuk (Hebrew)" /><span className="sm-sz-he" dir="rtl" style={{ fontSize: p.size }}>בְּרֵאשִׁית</span></div>
-          <label>The Targum (Aramaic)</label>
+          <label>Size of the Targum</label>
           <div className="range sm-range"><input type="range" min={14} max={40} step={1} value={p.onkSize ?? 14} onChange={(e) => set({ onkSize: Number(e.target.value) })} aria-label="The Targum (Aramaic)" /><span className="sm-sz-he" dir="rtl" style={{ fontSize: p.onkSize }}>בְּקַדְמִין</span></div>
-          <label>Rashi</label>
+          <label>Size of Rashi</label>
           <div className="range sm-range"><input type="range" min={12} max={36} step={1} value={p.rashiSize ?? 12} onChange={(e) => set({ rashiSize: Number(e.target.value) })} aria-label="Rashi" /><span className="sm-sz-rashi" dir="rtl" style={{ fontSize: p.rashiSize }}>בראשית ברא</span></div>
           <p className="muted tt-help">Read each pasuk twice, then the Targum (Rashi may be learned in its place); each piece can be turned on or off, and the word-by-word translation put under any of them. The ✦ by each pasuk has Explain, Kashya, Meforshim, Ask and the rest. Auto-scroll glides at your speed and stops when you touch the page; your place is kept for the week.</p>
           <button className="tt-done" onClick={() => setOpts(false)}>Done</button>

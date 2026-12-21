@@ -1,5 +1,6 @@
 'use client';
 import { spellName } from '@/lib/hebrew';
+import { useLibOpen } from '@/lib/libOpen';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ContinueInfo } from './Home';
 import { SandIcon } from './SandTeal';
@@ -8,7 +9,8 @@ import { fiveEnd, startFive, stopFive, streak } from '@/lib/focus';
 import MoodPicker from './MoodPicker';
 
 type View = 'home' | 'learn' | 'recent' | 'themes' | 'settings';
-export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => void; onLibrary: () => void; onNotebook: () => void; onRecent: () => void; onThemes: () => void; onSettings: () => void; onReview: () => void; onTalk?: () => void; talkOn?: boolean; onGuide?: () => void; fiveLen?: number }) {
+export function LaunchNav(p: { dockOnly?: boolean; notebook?: boolean; view: View; onHome: () => void; onLibrary: () => void; onNotebook: () => void; onRecent: () => void; onThemes: () => void; onSettings: () => void; onReview: () => void; onTalk?: () => void; talkOn?: boolean; onGuide?: () => void; fiveLen?: number }) {
+  const lib = useLibOpen() && p.view === 'learn';
   const [more, setMore] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -21,7 +23,7 @@ export function LaunchNav(p: { dockOnly?: boolean; view: View; onHome: () => voi
     return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', outside); };
   }, [more]);
   const go = (fn: () => void) => { setMore(false); fn(); };
-  return <><DeskNav {...p} />{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button>{p.onTalk && <button className={`launch-icon launch-call${p.talkOn ? ' on' : ''}`} aria-label={p.talkOn ? 'Return to call' : 'Voice call'} title={p.talkOn ? 'Return to call' : 'Voice call'} onClick={() => go(p.onTalk!)}><SandIcon name="phone" size={23}/></button>}<button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
+  return <><DeskNav {...p} />{!p.dockOnly && <header className="launch-header"><button className="launch-brand" onClick={() => go(p.onHome)}>Chavrusa</button>{p.onTalk && <button className={`launch-icon launch-call${p.talkOn ? ' on' : ''}`} aria-label={p.talkOn ? 'Return to call' : 'Voice call'} title={p.talkOn ? 'Return to call' : 'Voice call'} onClick={() => go(p.onTalk!)}><SandIcon name="phone" size={23}/></button>}<button className="launch-icon" aria-label="Settings" onClick={() => go(p.onSettings)}><SandIcon name="settings" size={25}/></button></header>}<nav className="launch-dock" aria-label="Main navigation"><button aria-current={p.view === 'home' ? 'page' : undefined} onClick={() => go(p.onHome)}><SandIcon name="home"/><span>Home</span></button><button aria-current={!p.notebook && lib ? 'page' : undefined} onClick={() => go(p.onLibrary)}><SandIcon name="book"/><span>Library</span></button><button aria-current={!p.notebook && p.view === 'recent' ? 'page' : undefined} onClick={() => go(p.onRecent)}><SandIcon name="review"/><span>Recents</span></button><button aria-current={p.notebook ? 'page' : undefined} onClick={() => go(p.onNotebook)}><SandIcon name="notes"/><span>Notebook</span></button></nav></>; // Nov 16: Home, Library, Recents, Notebook
 }
 // Nov 29: the desktop and tablet side menu (the learner's mockup and Claude's desktop design). Shown from 1050px wide
 // (app/desk.css): a full menu with words on a computer, a slim strip of icons on a tablet held sideways. Under that,

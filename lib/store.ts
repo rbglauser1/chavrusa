@@ -36,9 +36,6 @@ export async function writeJson(path: string, v: unknown): Promise<void> {
   const { error } = await db().storage.from(BUCKET).upload(path, Buffer.from(JSON.stringify(v)), { contentType: 'application/json', upsert: true });
   if (error) throw new Error(error.message);
 }
-export async function removeJson(path: string): Promise<void> {
-  await db().storage.from(BUCKET).remove([path]).catch(() => {});
-}
 
 /** A binary file (the audio of "Listen to the daf") in the same private bucket. */
 export async function writeBytes(path: string, bytes: Buffer, contentType: string): Promise<void> {

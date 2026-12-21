@@ -315,7 +315,7 @@ export async function POST(req: NextRequest) {
           // Already handed by the page: the same note the read-at-once path gives, without handing it again.
           early = handed.early;
           const said = (handed.early.match(/\[\[say\]\]([\s\S]*?)\[\[\/say\]\]/i)?.[1] ?? '').split('|').map((x) => x.trim()).filter(Boolean).join('\n');
-          readNext = `\n\n[ALREADY BEING READ: the learner said to go on, and the app has already handed the voice the next piece, ${handed.at.base} line ${handed.at.n}${handed.at.part ? ` part ${handed.at.part}` : ''}, which it is reading aloud right now:\n${stripNikud(said)}\nDo not read it again and write no [[say]] block. Write only what comes after the reading in your style (the explanation, and a question if your style asks one), starting right in, as if continuing straight after the reading.]`;
+          readNext = `\n\n[ALREADY BEING READ: the learner said to go on, and the app has already handed the voice the next piece, ${handed.at.base} line ${handed.at.n}${handed.at.part ? ` part ${handed.at.part}` : ''}, which it is reading aloud right now:\n${stripNikud(said)}\nDo not read it again and write no [[say]] block. Write only what comes after the reading in your style (the explanation, and a question if your style asks one), starting right in, as if continuing straight after the reading.${settings.bigFirst ? ' Its background and big picture are being said before the reading too: do not give them again.' : ''}]`;
           nextAt = handed.at;
         } else if (goOn && place && settings.nusach !== 'sephardi' && !/ on /i.test(place.base)) {
           try {
@@ -338,8 +338,8 @@ export async function POST(req: NextRequest) {
               const enLine = nx.en ? namesForSpeechEn(englishFor(nx.en, enB, settings.translate, !!nx.part, nx.he)) : '';
               const body = `${hePh.map((x) => voiceHe(x, settings.heRead)).join(' | ')}${enLine ? ` | ${enLine}` : ''}`;
               early = `${nb !== place.base ? `${nb}. ` : ''}[[say]]${body}[[/say]]`;
-              send({ type: 'early', text: early, at: { base: nb, n: nx.n } });
-              readNext = `\n\n[ALREADY BEING READ: the learner said to go on, and the app has already handed the voice the next piece, ${nb} line ${nx.n}${nx.part ? ` part ${nx.part}` : ''}, which it is reading aloud right now:\n${stripNikud(nx.he)}${nx.en ? `\n    ${nx.en}` : ''}\nDo not read it again and write no [[say]] block. Write only what comes after the reading in your style (the explanation, and a question if your style asks one), starting right in, as if continuing straight after the reading.]`;
+              send({ type: 'early', text: early, at: { base: nb, n: nx.n, ...(nx.part ? { part: nx.part } : {}) } });
+              readNext = `\n\n[ALREADY BEING READ: the learner said to go on, and the app has already handed the voice the next piece, ${nb} line ${nx.n}${nx.part ? ` part ${nx.part}` : ''}, which it is reading aloud right now:\n${stripNikud(nx.he)}${nx.en ? `\n    ${nx.en}` : ''}\nDo not read it again and write no [[say]] block. Write only what comes after the reading in your style (the explanation, and a question if your style asks one), starting right in, as if continuing straight after the reading.${settings.bigFirst ? ' Its background and big picture are being said before the reading too: do not give them again.' : ''}]`;
               nextAt = { base: nb, n: nx.n, ...(nx.part ? { part: nx.part } : {}) };
             } else if (nx) {
               readNext = settings.voiceReads === 'gist'

@@ -5,7 +5,6 @@ import { costUsd } from '@/lib/config';
 import { approvedList, logCost } from '@/lib/db';
 import { getText } from '@/lib/sefaria';
 import { stripNikud } from '@/lib/hebrew';
-import { runAnthropic } from '@/lib/llm/anthropic';
 import { needCredit } from './credits';
 import { keptModel, runKept } from './keptModel';
 import { AWAKE_INTRO, customBlock, toneNow, toneTail, unlabel } from './tone';

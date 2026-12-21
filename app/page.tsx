@@ -126,17 +126,22 @@ export default function Home() {
   // Dec 21: Big picture first (Settings → Learning style): each line's background and big picture, said by the voice
   // before it reads the line. Kept once per line on the server; fetched ahead with the next piece, so it's usually ready.
   const bigAsk = useRef(new Map<string, Promise<string>>());
-  const bigGot = useRef(new Map<string, string>());
   const bigText = (base: string, n: number): Promise<string> => {
     const k = `${base}:${n}`;
     let p = bigAsk.current.get(k);
     if (!p) {
-      p = fetch(`/api/bigpicture?ref=${encodeURIComponent(k)}&say=1`).then((r) => r.json()).then((d) => { const t = typeof d?.text === 'string' ? d.text : ''; if (t) bigGot.current.set(k, t); else bigAsk.current.delete(k); return t; })
+      p = fetch(`/api/bigpicture?ref=${encodeURIComponent(k)}&say=1`).then((r) => r.json()).then((d) => { const t = typeof d?.text === 'string' ? d.text : ''; if (!t) bigAsk.current.delete(k); return t; })
         .catch(() => { bigAsk.current.delete(k); return ''; });
       bigAsk.current.set(k, p);
     }
     return p;
   };
+  // The big picture to say before a piece, or '' (off; the later parts of a long line, whose big picture was already
+  // said with its first; or it didn't come within 12 s).
+  const bigFor = (at?: { base?: string; n?: number; part?: number } | null): Promise<string> => (
+    settingsRef.current.bigFirst && at?.base && at.n && (at.part ?? 1) <= 1
+      ? Promise.race([bigText(at.base, at.n), new Promise<string>((res) => window.setTimeout(() => res(''), 12_000))]) : Promise.resolve(''));
+  const earlyGate = useRef<Promise<void>>(Promise.resolve()); // the piece goes to the voice first, then its explanation
   const prefetchNext = () => {
     const sid = sessionIdRef.current;
     nextReady.current = null;
@@ -285,7 +290,7 @@ export default function Home() {
           earlyHanded.current = next.id;
           send(next.text, { live: true, handed: { early: ready.early, at: ready.at } });
         };
-        if (settingsRef.current.bigFirst) void bigText(ready.at.base, ready.at.n).then(go); else go('');
+        void bigFor(ready.at).then(go);
         return;
       }
     }
@@ -307,7 +312,7 @@ export default function Home() {
         // Dec 21: start exactly where he is on the page: the line he's looking at (the Sefer answers), saved as where
         // we are (so "go on" goes on from there) and sent with the call's setup.
         const here = { ref: '', n: 0 } as { ref: string; n: number; source?: SourceData };
-        window.dispatchEvent(new CustomEvent('chavrusa-where', { detail: here }));
+        window.dispatchEvent(new CustomEvent('chavrusa-here', { detail: here }));
         if (here.ref && here.n > 0) {
           setStartHere(`${here.ref}:${here.n}`);
           if (settingsRef.current.bigFirst && !/ on /i.test(here.ref)) void bigText(here.ref, here.n); // ready by the time the call opens
@@ -1002,8 +1007,7 @@ export default function Home() {
         if (liveDelegation.current && 'readNow' in live) {
           const body = String(e.text).match(/\[\[say\]\]([\s\S]*?)\[\[\/say\]\]/i)?.[1] ?? '';
           const lead = String(e.text).split('[[say]]')[0].trim();
-          const bpAt = e.at && typeof e.at.base === 'string' && settingsRef.current.bigFirst ? bigGot.current.get(`${e.at.base}:${e.at.n}`) ?? '' : '';
-          if (body) { logLine('BRAIN', `next piece handed at once: ${body.slice(0, 300)}`); live.readNow(liveDelegation.current, `${lead ? `${lead} ` : ''}${body}`, bpAt || undefined); earlyHanded.current = liveDelegation.current; }
+          if (body) { logLine('BRAIN', `next piece handed at once: ${body.slice(0, 300)}`); const id = liveDelegation.current, piece = `${lead ? `${lead} ` : ''}${body}`; earlyHanded.current = id; earlyGate.current = bigFor(e.at).then((b) => live.readNow(id, piece, b || undefined)); }
         }
         break;
       }
@@ -1025,7 +1029,7 @@ export default function Home() {
         liveIdx.current = null;
         if (liveDelegation.current && e.early && earlyHanded.current === liveDelegation.current && 'explainAfter' in live) {
           // The piece is already being read: the rest (the explanation) waits until the reading is done.
-          live.explainAfter(liveDelegation.current, String(e.after ?? ''));
+          { const id = liveDelegation.current, after = String(e.after ?? ''); void earlyGate.current.then(() => live.explainAfter(id, after)); }
           earlyHanded.current = null;
           liveDelegation.current = null;
         } else if (liveDelegation.current) {
@@ -1132,7 +1136,7 @@ export default function Home() {
     setView('learn');
     window.setTimeout(() => toggleTalk(), 0);
   };
-  const experienceNav = (look === 'clay' || look === 'chatgpt') ? (<LaunchNav dockOnly={view !== 'home'} view={view} onHome={() => setView('home')} onLibrary={() => { setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)} fiveLen={settings.fiveLen ?? 5} talkOn={talking} onTalk={voice.supported ? deskTalk : undefined} onGuide={() => { setView('home'); window.setTimeout(() => window.dispatchEvent(new Event('chavrusa-guide')), 200); }}/>) : <ExperienceNav look={look} view={view}
+  const experienceNav = (look === 'clay' || look === 'chatgpt') ? (<LaunchNav dockOnly={view !== 'home'} view={view} notebook={notebook} onHome={() => { setNotebook(false); setView('home'); }} onLibrary={() => { setNotebook(false); setView('learn'); openLibrary(); setTextTick(n => n + 1); }} onNotebook={() => setNotebook(true)} onRecent={() => { setNotebook(false); setSettingsFrom(view === 'learn' ? 'learn' : 'home'); refreshSessions(); setView('recent'); }} onThemes={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('themes'); }} onSettings={() => { setSettingsFrom(view === 'learn' ? 'learn' : 'home'); setView('settings'); }} onReview={() => setSandReview(true)} fiveLen={settings.fiveLen ?? 5} talkOn={talking} onTalk={voice.supported ? deskTalk : undefined} onGuide={() => { setView('home'); window.setTimeout(() => window.dispatchEvent(new Event('chavrusa-guide')), 200); }}/>) : <ExperienceNav look={look} view={view}
     onHome={() => setView('home')} onLearn={() => { if(look==='sand-teal'||look==='guided-learning'||look==='paper-ink'||look==='midnight-sefer') void resumeLearning(); else { setView('learn'); setTextTick((n) => n + 1); } }}
     onLibrary={() => { setView('learn'); openLibrary(); setTextTick((n) => n + 1); }}
     onNotebook={() => setNotebook(true)} onThemes={() => setView('themes')} onReview={() => setSandReview(true)} onSettings={() => {setSettingsFrom(view==='learn'?'learn':'home');setView('settings');}} />;
@@ -1205,7 +1209,7 @@ export default function Home() {
           />
         )}
         {view === 'recent' && (
-          <HomePage title="Recent" onBack={() => setView(settingsFrom)}>
+          <HomePage title="Recents" onBack={() => setView(settingsFrom)}>
             {/* Nov 30: Your learning (chazara, progress) lives here now, folded at the top (it was under Home's card) */}
             <details className="recent-yours"><summary>📈 Your learning</summary><HomeExtras settings={settings} onSettings={updateSettings} onOpen={(ref) => { goLearn(); void openExact(ref); }} /></details>
             <RecentList

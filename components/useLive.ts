@@ -452,6 +452,7 @@ export function useLive(opts: {
   // The learner pointed to a line mid-call: go there now (the line's words are given, so nothing is said from memory).
   // enB: the line's English with Sefaria's bold marked (to line the phrases up by); literal: only its bold words are read.
   const pointTry = useRef(0);
+  const gettingBig = useRef(false); // the background of a line is on its way: the call isn't stuck, only waiting for it
   const pointTo = useCallback((ref: string, n: number, he: string, en: string, enB?: string, literal?: boolean, before?: string) => {
     bump();
     // Dec 21: Big picture first: the line's background and big picture (kept once per line) is fetched, then handed
@@ -461,7 +462,14 @@ export function useLive(opts: {
       const t = ++pointTry.current;
       logLine('──', `big picture first: getting the background of ${ref} line ${n}`);
       setS('thinking');
-      void bp.catch(() => '').then((b) => { if (t === pointTry.current && pc.current) pointToRef.current?.(ref, n, he, en, enB, literal, b || ''); });
+      gettingBig.current = true;
+      // At most 15 s: then the line is read without it.
+      void Promise.race([bp.catch(() => ''), new Promise<string>((res) => window.setTimeout(() => res(''), 15_000))]).then((b) => {
+        if (t !== pointTry.current) return; // another tap is on its way
+        gettingBig.current = false;
+        if (!b) logLine('CHECK', 'the big picture did not come in time: reading the line without it');
+        if (pc.current) pointToRef.current?.(ref, n, he, en, enB, literal, b || '');
+      });
       return;
     }
     // The tap overrides everything: stop a read-through, and drop any answer still on its way (closing it for the voice).
@@ -546,7 +554,7 @@ export function useLive(opts: {
   // Read at once, explain after: on "go on" the app hands the voice the next piece right away (readNow), while the
   // brain writes the explanation; that is held until the voice has read the piece to its end (explainAfter), so
   // nothing new arrives in the middle of a reading (that made it stop, pivot, or jump to the next line).
-  const early = useRef<{ id: string; text: string; at: number; from: number } | null>(null);
+  const early = useRef<{ id: string; text: string; at: number; from: number; limit: number } | null>(null);
   const readNow = useCallback((delegationId: string, body: string, before?: string) => {
     if (!pending.current.has(delegationId)) return;
     const ex = forSpeech(body.replace(/\s*\|\s*/g, ' … '));
@@ -558,9 +566,11 @@ export function useLive(opts: {
     setS('speaking');
     handed.current = { text: `⟪${ex}⟫`, at: Date.now() };
     toCheck(`⟪${ex}⟫`);
-    early.current = { id: delegationId, text: ex, at: Date.now(), from: voiceAll.current.length };
+    // How long the reading may take before the explanation goes anyway: 40 s, and longer when its big picture is said first.
+    early.current = { id: delegationId, text: ex, at: Date.now(), from: voiceAll.current.length, limit: 40_000 + (before?.length ?? 0) * 75 };
     logLine('AUTO', 'reading the next piece at once; the explanation follows when it has been read');
-    send({ type: 'session.instructions.append', delegation_id: delegationId, content: `For this result: the text between ⟪ and ⟫ is the next piece of the text itself. ${before ? `FIRST, before reading anything, tell him the background and the big picture of this line, warmly, in your own natural voice (this is your explanation, not the text), saying this: "${before}". THEN ` : ''}Read it now, the way a chavrusa reads inside, ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'}: every phrase in order to the end, each lashon kodesh phrase and then its English. Then stop: what comes after the reading follows in a moment.` });
+    // In pieces: OpenAI turns down a message over 500 tokens whole, and with the big picture this one could be.
+    for (const c of chunks(`For this result: the text between ⟪ and ⟫ is the next piece of the text itself. ${before ? `FIRST, before reading anything, tell him the background and the big picture of this line, warmly, in your own natural voice (this is your explanation, not the text), saying this: "${before}". THEN ` : ''}Read it now, the way a chavrusa reads inside, ${SEPH ? 'with Israeli Sephardi pronunciation for the lashon kodesh' : 'in your American yeshivish accent (never Israeli)'}: every phrase in order to the end, each lashon kodesh phrase and then its English. Then stop: what comes after the reading follows in a moment.`)) send({ type: 'session.instructions.append', delegation_id: delegationId, content: c });
     for (const c of textChunks(ex)) send({ type: 'session.commentary.append', delegation_id: delegationId, content: g(c) });
   }, [send]);
   const explainAfter = useCallback((delegationId: string, text: string) => {
@@ -580,7 +590,7 @@ export function useLive(opts: {
       const said = voiceAll.current.slice(e.from);
       const quietFor = recOut.current ? 0 : Date.now() - lastUtter.current.at;
       const done = !!said.trim() && endHeard(e.text, said);
-      if ((done && quietFor > 700) || (Date.now() - e.at > 40_000 && quietFor > 1500)) {
+      if ((done && quietFor > 700) || (Date.now() - e.at > e.limit && quietFor > 1500)) {
         window.clearInterval(timer); early.current = null;
         logLine('AUTO', done ? 'the piece has been read: now the explanation' : 'the explanation (the reading took long)');
         answer(delegationId, text);
@@ -826,7 +836,7 @@ export function useLive(opts: {
     const t = window.setInterval(() => {
       const now = Date.now();
       if (pc.current !== peer || closingTo.current || recOut.current || lastUtter.current.at > opened || lastInputAt.current > opened || now - opened > 60_000) { window.clearInterval(t); return; }
-      if (pending.current.size) { waitFrom = now; return; } // the brain is still preparing what the voice will say
+      if (pending.current.size || gettingBig.current) { waitFrom = now; return; } // the brain is still preparing what the voice will say
       // 6 s on the first try; the retry gets longer (some sessions are only slow to start, not stuck).
       if (now - waitFrom < (silentTry.current ? 15000 : 6000)) return;
       window.clearInterval(t);

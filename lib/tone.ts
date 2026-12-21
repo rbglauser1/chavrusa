@@ -2,10 +2,6 @@ import 'server-only';
 import { getSettings } from './db';
 import { TALK_LIKE_HIM, nameNote } from './learner';
 
-// Nov 18: the "Wake me up" tone (Settings → The AI → How it writes → Tone; on unless Calm is chosen). Written so the
-// learner is pulled into the text, not lulled: a mix of voices, each piece ending with a hook. Used by Learn with me
-// (app/api/weave), the Steps (app/api/outline) and the amud intro (lib/intro.ts). What each tone made is kept apart.
-export const awakeOn = async () => (await getSettings().catch(() => null))?.lwTone !== 'calm';
 
 const VOICES = `a mix of voices, whichever fits each piece best:
 - the rebbi who won't let him coast: loud and loving ("Stop! Read that word again. PERMITTED, not pushed aside!"), urgency in words only;

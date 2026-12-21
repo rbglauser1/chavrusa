@@ -350,12 +350,6 @@ function lineFromSource(src: SourceData): LineText {
   return { ref: src.ref, he: src.he.join(' '), en: src.en.join(' '), translation: src.translation };
 }
 
-// Which line is the learner on? The line the app last showed, or the furthest line the AI looked up last turn.
-function currentLine(ctx: RouteCtx): string | null {
-  // Same tracking the AI's "text in hand" uses: the line shown last, the line the AI finished on, or a later lookup.
-  const p = currentPlace(ctx.history, ctx.sources);
-  return p ? `${p.base}:${p.n}` : null;
-}
 
 // What one step is called in this kind of text: a mishnah, a pasuk, or a line of Gemara.
 const TANAKH_BOOK = /^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|I Samuel|II Samuel|I Kings|II Kings|Isaiah|Jeremiah|Ezekiel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Psalms|Proverbs|Job|Song of Songs|Ruth|Lamentations|Ecclesiastes|Esther|Daniel|Ezra|Nehemiah|I Chronicles|II Chronicles)\b/;

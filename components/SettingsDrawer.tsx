@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useLab, setLab } from '@/lib/lab';
 import { ALL_STARTERS } from '@/lib/starters';
-import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, DEFAULT_VOICE_DESIGN, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE } from '@/lib/config';
+import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE, EN_LAYOUTS, enLayoutOf, setEnLayout } from '@/lib/config';
 import type { Memory } from '@/lib/db';
 import { LookPicker } from './Modals';
 import { VoicePicker } from './VoicePicker';
@@ -12,7 +12,6 @@ import CallLogs from './CallLogs';
 import HebrewLab from './HebrewLab';
 import GptPronunciation from './GptPronunciation';
 import GuidedPalettePicker from './GuidedPalettePicker';
-import { SettingIcon } from './SettingsIcons';
 import { Group, GroupList, RootRow } from './SettingsGroup';
 import { HomePhotoPicker } from './HomePhoto';
 import { DrawnFacePreview, FacePhotoPicker } from './TalkingFace';
@@ -213,12 +212,12 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Show commentaries</label>
               <Seg value={s.autoComms ? 'on' : 'off'} options={[['off', 'When I tap a line'], ['on', 'Under every line']]} onPick={(v) => onChange({ autoComms: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi, Tosafos and the other commentaries&apos; buttons under every line, without tapping it first. Also in the ⋯ menu.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi, Tosafos and the other commentaries&apos; buttons under every line, without tapping it first.</div>
             </div>
             <div className="field">
               <label>Rashi open on every line</label>
               <Seg value={s.autoRashi ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ autoRashi: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi&apos;s words open by themselves under each line that has a Rashi, on Gemara and Chumash (on Mishnayos, the Bartenura). Also in the ⋯ menu.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Rashi&apos;s words open by themselves under each line that has a Rashi, on Gemara and Chumash (on Mishnayos, the Bartenura).</div>
             </div>
             <div className="field">
               <label>Bartenura in its place (Mishnayos)</label>
@@ -232,7 +231,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Tosafos open on every line</label>
               <Seg value={s.autoTosfos ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ autoTosfos: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>On the Gemara, Tosafos opens by itself under each line that has a Tosafos (after Rashi, if Rashi is on too). Also in the ⋯ menu.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>On the Gemara, Tosafos opens by itself under each line that has a Tosafos (after Rashi, if Rashi is on too).</div>
             </div>
             <div className="field">
               <label>Steinsaltz among the commentaries (Gemara)</label>
@@ -259,27 +258,31 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Lines between lines</label>
               <Seg value={s.lineRules ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ lineRules: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A thin line between each line of the text, with its Hebrew and English kept together above it. Also in the ⋯ menu.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A thin line between each line of the text, with its Hebrew and English kept together above it.</div>
             </div>
             <div className="field">
               <label>English layout</label>
-              <Seg value={s.interlinear ? (s.ilBy === 'sentence' ? 'sentence' : 'phrase') : 'line'} options={[['line', 'Under the line'], ['sentence', 'Sentence by sentence'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange(v === 'line' ? { interlinear: false } : { interlinear: true, ilBy: v as 'phrase' | 'sentence' })} />
+              <Seg value={enLayoutOf(s)} options={EN_LAYOUTS} onPick={(v) => onChange(setEnLayout(v))} />
               <label style={{ marginTop: 10 }}>English matched to each line</label>
               <Seg value={s.enFix ? 'ai' : 'off'} options={[['off', 'As Sefaria has it'], ['ai', 'AI fixes it']]} onPick={(v) => onChange({ enFix: v === 'ai' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Sefaria sometimes cuts the English in the wrong place, so a line&apos;s English runs into the next line (or misses its end). With AI fixes it, the AI (Haiku) moves the English back to the line it belongs to: the same words, only the cut moved. Once per amud, kept for everyone. Always on in ✨ Line by line.</div>
-              <label style={{ marginTop: 10 }}>English under each Hebrew word</label>
-              <Seg value={s.underWord ?? 'off'} options={[['off', 'Off'], ['word', 'Word by word'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange({ underWord: v as 'off' | 'word' | 'phrase' })} />
-              {s.underWord && s.underWord !== 'off' && <div style={{ marginTop: 8 }}><Seg value={s.underSrc ?? 'ai'} options={[['ai', 'AI translation, each word'], ['sefaria', 'Steinsaltz (Sefaria), by phrase']]} onPick={(v) => onChange({ underSrc: v as 'ai' | 'sefaria' })} /></div>}
+              {enLayoutOf(s) === 'under' && <>
+              <label style={{ marginTop: 10 }}>Under each word: how</label>
+              <Seg value={s.underWord === 'phrase' ? 'phrase' : 'word'} options={[['word', 'Word by word'], ['phrase', 'Phrase by phrase']]} onPick={(v) => onChange({ underWord: v as 'word' | 'phrase' })} />
+              <div style={{ marginTop: 8 }}><Seg value={s.underSrc ?? 'ai'} options={[['ai', 'AI translation, each word'], ['sefaria', 'Steinsaltz (Sefaria), by phrase']]} onPick={(v) => onChange({ underSrc: v as 'ai' | 'sefaria' })} /></div>
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Like the Targum in Shnayim Mikra: the Hebrew read right to left, each word (or phrase) with its English right under it. Any sefer: Mishnah, Gemara, the rest. The AI (Haiku) makes the translation itself, from the Hebrew, so Steinsaltz&apos;s added words don&apos;t get in the way; made once per line and kept for everyone. Shown wherever the English is shown (every line, or the line you tap).</div>
-              <label style={{ marginTop: 10 }}>Phrase by phrase: lined up by</label>
+              </>}
+              {enLayoutOf(s) === 'phrase' && <>
+              <label style={{ marginTop: 10 }}>By phrase: lined up by</label>
               <Seg value={s.ilAiAll ? 'ai' : 'free'} options={[['free', 'Free (by punctuation and length)'], ['ai', 'AI, every line (more exact)']]} onPick={(v) => onChange({ ilAiAll: v === 'ai' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Free lines up the English by punctuation and length; it can put a word or two under the wrong phrase. AI (Haiku) lines up every line: done once per amud and kept for everyone, so after the first time it&apos;s instant. Until it arrives (a few seconds the first time), the free way shows.</div>
-              <label style={{ marginTop: 10 }}>Phrase by phrase: the phrases</label>
+              </>}
+              <label style={{ marginTop: 10 }}>Phrases (everywhere they show)</label>
               <Seg value={s.phCenter ? 'center' : 'side'} options={[['side', 'As they run'], ['center', 'Centered, one under another']]} onPick={(v) => onChange({ phCenter: v === 'center' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Centered: each phrase in the middle of its own line, with its English right under it, also centered. Everywhere phrase by phrase shows: the reader (with English by phrase), Mikraos Gedolos, Read &amp; translate, and Shnayim Mikra.</div>
               <label style={{ marginTop: 10 }}>Side by side (as on Sefaria)</label>
               <Seg value={s.sbs ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ sbs: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The Hebrew on the right and the English on the left, like Sefaria: line by line with Under the line, or sentence by sentence or phrase by phrase with those.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The Hebrew on the right and the English on the left, like Sefaria. Works with Under the line, By sentence and By phrase (not with Under each word).</div>
               {s.interlinear && <>
                 <div className="muted" style={{ fontSize: 12, margin: '10px 0 4px' }}>Under each {s.ilBy === 'sentence' ? 'sentence' : 'phrase'}:</div>
                 <Seg value={s.ilEn ?? (s.enMark === 'only' ? 'only' : 'full')} options={[['full', 'Sefaria’s full English'], ['only', 'Only the translation']]} onPick={(v) => onChange({ ilEn: v as 'full' | 'only' })} />
@@ -304,7 +307,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <label>The text on the screen</label>
               <Seg value={s.display === 'off' ? 'off' : s.seferEnglish !== false ? 'both' : 'tap'} options={[['both', 'Hebrew + English'], ['tap', 'Hebrew, tap for English'], ['off', 'Hidden (voice only)']]}
                 onPick={(v) => onChange(v === 'off' ? { display: 'off' } : { display: 'toggle', seferEnglish: v === 'both' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Hebrew + English: Sefaria’s English under every line. Hebrew, tap for English: just the Hebrew and Aramaic; tap a line to see its English. Hidden: no text on the screen, for learning only by voice. Also in the ⋯ menu as “Translation”.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Hebrew + English: Sefaria’s English under every line. Hebrew, tap for English: just the Hebrew and Aramaic; tap a line to see its English. Hidden: no text on the screen, for learning only by voice. Also in Aa.</div>
             </div>
             <div className="field">
               <label>Nikud</label>
@@ -319,7 +322,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Onkelos (Chumash)</label>
               <Seg value={s.onkelos ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ onkelos: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Onkelos under each pasuk, with its English when Sefaria has one. Straight from Sefaria, no AI, free. Also in Quiet chat&apos;s ⋯ menu.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Onkelos under each pasuk, with its English when Sefaria has one. Straight from Sefaria, no AI, free.</div>
             </div>
             </Group>
             <Group id="shown-sef" level={2} title="Seforim and the Library" hint={s.approveAll ? 'all allowed' : 'classic and approved only'}>
@@ -403,11 +406,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
           <>
           {/* Nov 16: everything the AI does, in one place. */}
           <Group id="ai" title="The AI" hint={`${MODELS[s.provider][s.tier].label}${s.saver !== false ? ' · Saver' : ''} · ${s.aiHub === false ? 'tools under each line' : 'tools in the ✦'}`}>
-            <Group id="ai-tools" level={2} title="The ✦ and its tools" hint="Learn with me, Ask about this line, Where it goes, maps, review…">
+            <Group id="ai-tools" level={2} title="The ✦ and its tools" hint="Where they show, which ones, and your own buttons">
             <div className="field">
               <label>Where the AI tools are</label>
               <Seg value={s.aiHub === false ? 'lines' : 'hub'} options={[['hub', 'In one ✦ button'], ['lines', 'Under each line']]} onPick={(v) => onChange({ aiHub: v === 'hub' })} />
-              <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>In one ✦ (recommended): the floating button at the bottom right holds Learn with me, Ask about this line, Where it goes, and the page’s map, review, Listen and source sheet. Under each line: the old way, a row of buttons under every line you tap.</div>
+              <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>In one ✦ (recommended): tap the ✦ at the end of a line for everything the AI can do there, under four headings. Under each line: the old way, a row of buttons under every line you tap.</div>
             </div>
             <div className="field">
               <label>The ✦ menu</label>
@@ -424,7 +427,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <SayButtons hide={s.sayHide} onChange={onChange} />
             </div>
             <div className="field">
-              <label>✦ AI buttons on the lines (Step, Pshat, In my words?)</label>
+              <label>Which lines have the ✦ (and Step and Pshat)</label>
               <Seg value={s.lineAi ?? 'all'} options={[['all', 'Every line'], ['tap', 'Line I tap'], ['off', 'Off']]} onPick={(v) => onChange({ lineAi: v as 'all' | 'tap' | 'off' })} />
               <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>One switch for all the small ✦ buttons between the lines. Line I tap: they show only on the line you tapped (the same tap that opens the meforshim), so the page stays clean. Off hides them all; your Steps, Pshat and In my words choices are kept for when you turn them back on. Also in the Aa button.</div>
             </div>
@@ -433,20 +436,20 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               {renderToggles([
                 ['bigPictureText', '✦ Big picture (written)', 'Under a line: a short note to read, where this line stands in the sugya (what it is doing and where the discussion is going). In the language the AI writes in. Made once per line (about a cent), then free.'],
                 ['bigPicture', '🔊 Big picture (by voice)', 'Under a line: one tap and the voice tells you, in about half a minute, where this line stands in the sugya (what it is doing and where the discussion is going), then stops. Tap again to stop it. In the same voice as Listen. Made once per line (about 1–2¢), then free.'],
-                ['explainLine', 'Full depth explanation', 'In ✦ → Ask about this line, and ✦ Full depth in Learn with me: what the line says and where it stands in the sugya, with the meforshim, each source tappable. Made once per line and kept.'],
-                ['lineChat', 'Back and forth', 'Under the explanation in Ask about this line (and in Learn with me): ask about the line in your own words or tap a ready question (a kashya, a chakira…). Short answers, in your learning style.'],
-                ['lineSources', 'Sources (in Where it goes)', 'In ✦ → Where it goes: what Sefaria links to the line (pesukim, Midrash, other seforim), with ✦ Summarize to pull them together.'],
-                ['elsewhere', 'Elsewhere in Shas (in Where it goes)', 'In ✦ → Where it goes, on Gemara and Mishnah: the same sugya or statement in other places. From Sefaria’s links, no AI.'],
-                ['halachaTrail', 'Halacha (in Where it goes)', 'In ✦ → Where it goes, on Gemara and Mishnah: the road from the line to the Rambam, the Tur, the Shulchan Aruch and the Mishnah Berurah.'],
-                ['sayIt', '✦ In my words?', 'At the end of each line (in Sentence by sentence, each sentence): one tap and the chavrusa says what it means and what it is doing, in its own plain words (made once and kept), with a box under it to ask a follow-up. Also in the Aa button.'],
-                ['flowColors', 'Color the give and take', 'In the sefer: each line colored by what it is doing, from the sugya map (made once per amud and kept): a question or rejection red, an answer green, a proof blue, a statement amber, with a small label where each begins and who says it. Also in the Aa button.'],
-                ['sugyaMap', 'Sugya map', 'In ✦ → This page and more, and in Where it goes: the big picture of the amud or perek, its topics and their steps, in English. Made once and kept.'],
+                ['explainLine', 'Full depth explanation', 'In Learn with me, the ✦ Full depth button: what the line says and where it stands in the sugya, with the meforshim, each source tappable. Made once per line and kept.'],
+                ['lineChat', 'Back and forth', 'In Learn with me, under the explanation: ask about the line in your own words or tap a ready question (a kashya, a chakira…). Short answers, in your learning style.'],
+                ['lineSources', 'Sources (in Where it goes)', 'In ✦ → Sources → Where it goes: what Sefaria links to the line (pesukim, Midrash, other seforim), with ✦ Summarize to pull them together.'],
+                ['elsewhere', 'Elsewhere in Shas (in Where it goes)', 'In ✦ → Sources → Where it goes, on Gemara and Mishnah: the same sugya or statement in other places. From Sefaria’s links, no AI.'],
+                ['halachaTrail', 'Halacha (in Where it goes)', 'In ✦ → Sources → Where it goes, on Gemara and Mishnah: the road from the line to the Rambam, the Tur, the Shulchan Aruch and the Mishnah Berurah.'],
+                ['sayIt', 'The ✦ at the end of each line', 'Tap it for everything the AI can do on that line (Understand, Challenge, Sources, Practice). With English by sentence, each sentence has one. Off takes the ✦ away altogether.'],
+                ['flowColors', 'Color the give and take', 'In the sefer: each line colored by what it is doing, from the sugya map (made once per amud and kept): a question or rejection red, an answer green, a proof blue, a statement amber, with a small label where each begins and who says it. Also in Aa.'],
+                ['sugyaMap', 'Sugya map', 'In ✦ → Understand → Sugya chart, and in Where it goes: the big picture of the amud or perek, its topics and their steps, in English. Made once and kept.'],
                 ['mapComms', 'Meforshim in the sugya map', 'Under each step of the map, the meforshim on it; tap one and it opens right there.'],
-                ['review', 'Review this passage', 'In ✦ → This page and more: questions on the amud or perek to test yourself, each answer hidden until you tap. Made once and kept.'],
-                ['listenDaf', 'Listen to this page', 'In ✦ → This page and more: a spoken overview of the amud or perek, eight to ten minutes, for the car. Written and recorded once, then free.'],
-                ['sourceSheet', 'Source sheet', 'In ✦ → This page and more: one printable page of the amud or perek (the big picture, who holds what, the text with its English, the halacha, your notes).'],
+                ['review', 'Review this passage', 'In ✦ → Practice: questions on the amud or perek to test yourself, each answer hidden until you tap. Made once and kept.'],
+                ['listenDaf', 'Listen to this page', 'In ✦ → Practice: a spoken overview of the amud or perek, eight to ten minutes, for the car. Written and recorded once, then free.'],
+                ['sourceSheet', 'Source sheet', 'In ✦ → Sources: one printable page of the amud or perek (the big picture, who holds what, the text with its English, the halacha, your notes).'],
                 ['tosSteps', 'Outline and Steps on the commentaries', 'On Rashi, Tosafos and every meforesh: Outline gives the piece in a few points; Steps cuts the same words into its steps. Made once and kept.'],
-                ['chazara', 'Chazara on Home', 'On Home: a short recap of what you learned last time, and a few questions on an older sugya.'],
+                ['chazara', 'Chazara', 'In Recents → Your learning: a short recap of what you learned last time, and a few questions on an older sugya.'],
                 ['daySummary', 'What we learned (after a call)', 'After a call of three minutes or more, a short summary of it is saved to your Notebook. About a cent a call.'],
               ])}
             </div>
@@ -622,7 +625,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                   <VoicePicker kind="live" voices={[...(s.customVoices ?? []).map((v) => ({ id: v.id, name: `${v.name} (your design)` })), ...LIVE_VOICES]} value={s.liveVoice} onPick={(v) => onChange({ liveVoice: v })} disabled={liveActive} />
                 </div>
               )}
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A new voice applies the next time you tap Talk.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A new voice applies the next time you start a call.</div>
             </Group>
             <div className="field" style={{ padding: '0 2px' }}>
               <label>The voice talks in</label>
@@ -634,10 +637,10 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 <div className="field">
                   <label>Speaking speed</label>
                   <Seg value={s.livePace ?? 'natural'} options={[['slow', 'Slow'], ['relaxed', 'Relaxed'], ['natural', 'Normal'], ['brisk', 'Brisk']]} onPick={(v) => onChange({ livePace: v })} />
-                  <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>Applies the next time you tap Talk. In a call you can also just say “speak faster.”</div>
+                  <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>Applies the next time you start a call. In a call you can also just say “speak faster.”</div>
                   <label>Pauses</label>
                   <Seg value={s.livePauses ?? 'normal'} options={[['few', 'Few'], ['normal', 'Normal'], ['more', 'More'], ['most', 'Most']]} onPick={(v) => onChange({ livePauses: v as 'few' | 'normal' | 'more' | 'most' })} />
-                  <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>More: a short pause between phrases when it reads, a beat after each point, and time to think around a question. Most: long, unhurried pauses after every phrase and point. Applies the next time you tap Talk; in a call you can also say “slow down and pause more.”</div>
+                  <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>More: a short pause between phrases when it reads, a beat after each point, and time to think around a question. Most: long, unhurried pauses after every phrase and point. Applies the next time you start a call; in a call you can also say “slow down and pause more.”</div>
                 </div>
               )}
             </Group>
@@ -645,13 +648,13 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="field">
                 <label>In a call, who reads the text</label>
                 <Seg value={s.voiceReads ?? 'all'} options={[['all', 'He reads it all'], ['english', 'English only'], ['gist', 'Just the gist']]} onPick={(v) => onChange({ voiceReads: v as 'all' | 'english' | 'gist' })} />
-                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{(s.voiceReads ?? 'all') === 'all' ? 'The chavrusa reads the lashon kodesh and its English, phrase by phrase.' : (s.voiceReads === 'english' ? 'You read the lashon kodesh yourself; the chavrusa reads only the English, then goes on in your style.' : 'You read the text yourself; the chavrusa doesn\'t read it at all, just gives the gist of each piece and goes on in your style (explaining, asking…).')} Works with every style. Also in the ⋯ menu.</div>
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{(s.voiceReads ?? 'all') === 'all' ? 'The chavrusa reads the lashon kodesh and its English, phrase by phrase.' : (s.voiceReads === 'english' ? 'You read the lashon kodesh yourself; the chavrusa reads only the English, then goes on in your style.' : 'You read the text yourself; the chavrusa doesn\'t read it at all, just gives the gist of each piece and goes on in your style (explaining, asking…).')} Works with every style.</div>
               </div>
               <div className="field">
                 <label>After each piece</label>
                 <Seg value={s.autoGo ? 'go' : 'wait'} options={[['wait', 'Wait for me'], ['go', 'Keep going by itself']]} onPick={(v) => onChange({ autoGo: v === 'go' })} />
                 <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{s.autoGo
-                  ? `After reading and explaining a piece, the chavrusa waits a few seconds (${({ few: 2, normal: 4, more: 6, most: 8 } as Record<string, number>)[s.livePauses ?? 'normal'] ?? 4}, by your Pauses setting) and goes on to the next one by itself. Just start talking to stop him; say "stop" or "wait" to hold, and "go on" to start again. Not after a question: he waits for your answer. Good for Bekius.`
+                  ? `After reading and explaining a piece, the chavrusa waits a few seconds (${({ few: 1.5, normal: 2, more: 4, most: 6 } as Record<string, number>)[s.livePauses ?? 'normal'] ?? 2}, by your Pauses setting) and goes on to the next one by itself. Just start talking to stop him; say "stop" or "wait" to hold, and "go on" to start again. Not after a question: he waits for your answer. Good for Bekius.`
                   : 'After each piece he stops and waits for you to say "go on" (or anything else).'}</div>
               </div>
               <div className="field">
@@ -739,7 +742,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <Group id="voice-steady" level={2} title="Keeping it steady" hint={`${s.liveShort !== false ? 'short' : 'full'} instructions${s.liveFresh !== false ? ' · fresh starts' : ''}${s.liveCheck !== false ? ' · catch skips' : ''}`}>
 
               <div className="field">
-                <div className="muted" style={{ fontSize: 12, margin: '2px 0 8px' }}>Ways to make the good readings the usual ones. Each applies the next time you tap Talk.</div>
+                <div className="muted" style={{ fontSize: 12, margin: '2px 0 8px' }}>Ways to make the good readings the usual ones. Each applies the next time you start a call.</div>
                 <label>Instructions to the voice</label>
                 <Seg value={s.liveShort !== false ? 'short' : 'full'} options={[['short', 'Short'], ['full', 'Full']]} onPick={(v) => onChange({ liveShort: v === 'short' })} />
                 <div className="muted" style={{ fontSize: 12, margin: '6px 0 14px' }}>{s.liveShort !== false ? 'Short: the same rules, each said once, in well under half the words, with the full pronunciation guide kept. Long instructions make a live voice drift in accent and cadence.' : 'Full: every rule as it grew, word for word (Steady mode and the coach work only with these).'}</div>
@@ -796,7 +799,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             </Group>
               </>
             )}
-            <p className="muted" style={{ fontSize: 13, margin: 0 }}>Tap <b>Talk</b> at the top for a hands-free conversation: speak, pause, and your chavrusa answers out loud.</p>
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>For a hands-free conversation, tap the 🎙 in the sefer (it starts at the line on your screen) or the phone on Home. Speak, pause, and your chavrusa answers out loud.</p>
           </Group>
 
           <Group id="extras" title="Your learning" hint="Notes, marks, progress, by heart, word meanings, offline">
@@ -805,8 +808,8 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 ['byHeart', 'Learn by heart', 'A “🧠 By heart” button on each Mishnah and in Pirkei Avos: the words hide a little more each round until you say it all from memory. “Check me” listens (the phone’s own speech recognition, free) and marks the words you missed.'],
                 ['marks', 'Color marks', 'Press and drag over words in a line, and pick Question (blue), Answer (green) or Key (yellow), like a pencil in a Gemara. The marks stay on the page and show in your Notebook. “Unmark” takes one off.'],
                 ['wordTap', 'Word meanings', 'In a line that is open, or in a meforesh open under it, tap any Hebrew or Aramaic word to see what it means, from Jastrow’s dictionary. Tap an abbreviation (כה"ג, וי"ל, א"נ) and it is opened into its words. Free (no AI).'],
-                ['notes', 'Notes on the line', 'Add a note to any line (tap the line, then ✎), or say “make a note: …” in a call. Lines with notes show ✎; all your notes are in the Library under My Notes.'],
-                ['progress', 'Progress and plans', 'On Home: the amudim and perakim you have learned, your goals (“finish Yoma by …”), daf yomi, and a siyum when you finish.'],
+                ['notes', 'Notes on the line', 'Add a note to any line (tap the line, then ✎), or say “make a note: …” in a call. Lines with notes show ✎; all your notes are in the Notebook, at the bottom of the screen.'],
+                ['progress', 'Progress and plans', 'In Recents → Your learning: the amudim and perakim you have learned, your goals (“finish Yoma by …”), daf yomi, and a siyum when you finish.'],
                 ['offline', 'Offline reading', 'A “Download” button on a masechta or sefer in the Library: read it with no internet (the chavrusa itself still needs internet).'],
                 ['cacheTexts', 'Saved texts', 'Keep a copy of each text you open, so it still opens when Sefaria is slow or down. Free storage; refreshed monthly.'],
               ])}
@@ -904,7 +907,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <label>Quiet mode</label>
               <Seg value={s.quietMode ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ quietMode: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Only the text, with Next and Back. The ✦, the mic, the scroll button, the daf counter, the tabs at the bottom and the buttons under each line are hidden. The back arrow and ⋯ at the top stay, to get out.</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Only the text, with Next and Back. The ✦, the mic, the scroll button, the daf counter, the tabs at the bottom and the buttons under each line are hidden. The buttons at the top stay, to get out.</div>
             </div>
           </Group>
 
@@ -1011,45 +1014,6 @@ function StyleMaker({ start, onSave, onCancel }: { start: CustomStyle; onSave: (
   );
 }
 
-function VoiceDesigner({ onCreated, hasCustom }: { onCreated: (p: Partial<Settings>) => void; hasCustom: boolean }) {
-  const [open, setOpen] = useState(!hasCustom);
-  const [name, setName] = useState(DEFAULT_VOICE_DESIGN.name);
-  const [prompt, setPrompt] = useState(DEFAULT_VOICE_DESIGN.prompt);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-
-  async function create() {
-    setBusy(true); setMsg('');
-    try {
-      const res = await fetch('/api/live/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, prompt, script: DEFAULT_VOICE_DESIGN.script }) });
-      const d = await res.json();
-      if (d.error) { setMsg(d.error); return; }
-      onCreated({ customVoices: d.settings.customVoices, liveVoice: d.voice.id });
-      setMsg(`Created "${d.voice.name}" and selected it. Tap ▶ Hear to try it.`);
-      setOpen(false);
-    } catch (e) { setMsg((e as Error).message); }
-    finally { setBusy(false); }
-  }
-
-  if (!open) return (
-    <div style={{ marginTop: 8 }}>
-      <button className="btn" onClick={() => setOpen(true)}>Redesign Rebbi or design another voice</button>
-      {msg && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{msg}</div>}
-    </div>
-  );
-  return (
-    <div className="designer">
-      <div className="field"><label htmlFor="vd-name">Design a voice: name</label><input id="vd-name" type="text" value={name} onChange={(e) => setName(e.target.value)} /></div>
-      <div className="field">
-        <label htmlFor="vd-prompt">Describe how it should sound</label>
-        <textarea id="vd-prompt" rows={5} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
-      </div>
-      <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>Describe qualities (age, accent, pace, tone), not a real person. Works with Live only. A new voice with the same name replaces the old one.</div>
-      <button className="btn primary" onClick={create} disabled={busy || prompt.trim().length < 20}>{busy ? 'Creating…' : 'Create voice'}</button>
-      {msg && <div className="goto-msg" style={{ padding: '6px 0 0' }}>{msg}</div>}
-    </div>
-  );
-}
 
 // Messages sent through Contact us (app/contact), newest first: tap one to mark it read; × deletes it.
 function Inbox() {

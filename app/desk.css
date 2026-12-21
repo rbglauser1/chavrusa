@@ -1086,3 +1086,46 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .xpp-body { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 14px 14px; min-height: 0; }
 .xpp-body .sayit-box { display: block; margin: 0; border: 0; box-shadow: none; background: none; padding: 4px 4px 0; }
 [data-paper='night'] .xpp { background: #23272f; color: #e8e6e1; }
+
+/* Dec 21 (the whole-app check) */
+/* The voice's message ("Could not start the voice…") was hidden behind the daf counter and the buttons: on a phone it's a
+   small card above them. (While a call goes well, the mic itself shows it; no line of text behind the buttons.) */
+@media (max-width: 1049px) {
+  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer.st-has-voice-status > p { display: none; }
+  :is([data-look='clay'],[data-look='chatgpt']) .st-study-footer.st-has-voice-status > p.st-voice-err { display: block; position: fixed; z-index: 62; left: 16px; right: 16px; bottom: calc(var(--row-mid) + 34px);
+    margin: 0; padding: 11px 14px; border-radius: 14px; background: var(--surface, #fff); color: var(--danger, #a33); border: 1px solid var(--rule); box-shadow: 0 10px 28px -12px rgba(20, 30, 50, .4); font: 500 14px/1.45 var(--f-ui); }
+  /* The Notebook keeps the tabs at the bottom, like Recents. */
+  :is([data-look='clay'],[data-look='chatgpt']) .nb { bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+/* The Aa menu: its own padding and left-aligned labels (the header's title rule shifted it), and headings. */
+:is([data-look='clay'],[data-look='chatgpt']) .st-study-header > div.ql { padding: 14px 16px 12px !important; text-align: start !important; }
+.ql .ql-label { text-align: start; }
+.ql-h { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font: 650 15px/1.3 var(--f-ui); color: var(--ink); letter-spacing: 0; }
+.ql-h:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ql .ql-label { text-transform: none; letter-spacing: 0; font: 500 13px var(--f-ui); }
+.ql .ql-modes { margin-bottom: 0; }
+/* Library: a parsha's whole name shows (Lech Lecha, Chayei Sarah). */
+.lib .parsha-list .parsha > .lib-item { gap: 6px; padding: 8px 10px !important; }
+.lib .parsha-list .parsha > .lib-item .en { white-space: normal; overflow: visible; line-height: 1.25; }
+.lib .lib-item.lib-today { align-items: center; }
+/* Night: what was dark on dark */
+[data-look='clay'][data-paper='night'][data-enmark='soft'] :is(.en, .min-en, .il-en) .en-x { color: #97a1b0; }
+[data-look='clay'][data-paper='night'][data-enmark='light'] :is(.en, .min-en, .il-en) .en-x { color: #b9c1cd; }
+[data-paper='night'] .xpp { background: #151b24; color: #e8ecf3; }
+[data-paper='night'] .xpp-head { color: #a9c4ea; }
+[data-paper='night'] .sayit-ask button[type='submit'] { color: #0f1622; }
+[data-paper='night'] .nb-bar .nb-new { background: #1c2738; color: #a9c4ea; }
+:is([data-look='clay'], [data-look='chatgpt'])[data-paper='night'] .sefer .comm-btn.mf.on { color: #0f1622 !important; }
+[data-paper='night'] .comm-btn.mf.on .mf-he { background: rgba(15, 22, 34, .16); color: #0f1622; }
+/* The Learning guide's new drawings */
+.gd-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .8); color: var(--soft); }
+.gd-tab small { font-size: calc(var(--u) * 2.6); }
+.gd-tab-on { color: var(--accent); }
+.gd-screen svg { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); }
+.gd-hello { font-family: var(--f-voice, Georgia, serif); font-size: calc(var(--u) * 9.4); line-height: 1.1; }
+.gd-hr { border: 0; border-top: 1px solid var(--rule); margin: calc(var(--u) * 2.4) 0 calc(var(--u) * 1.6); }
+/* The Library's first page: the title at the top says Library and ‹ goes back, so the little row under it isn't needed. */
+:is([data-look='clay'],[data-look='chatgpt']) .st-study .lib-crumbs:not(:has(.sep)) { display: none; }
+/* The empty Notebook's directions: the size of the app's other directions, not of the sefer. The guide's mic: the app's blue. */
+.nb-empty { font-family: var(--f-ui, 'DM Sans', system-ui, sans-serif) !important; font-size: 15.5px !important; line-height: 1.55 !important; }
+.gd-screen .gd-mic { background: #2F5F9E !important; border-color: #2F5F9E !important; color: #fff !important; }
