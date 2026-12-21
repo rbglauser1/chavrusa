@@ -147,7 +147,7 @@ export function useLive(opts: {
   const lastHeardPaint = useRef(0);
   const connectTry = useRef(0); // which attempt to connect is current (the 15-second limit checks it)
   const startRef = useRef<((retry?: boolean | 'silent') => Promise<void>) | null>(null);
-  const pointToRef = useRef<((ref: string, n: number, he: string, en: string, enB?: string, literal?: boolean) => void) | null>(null);
+  const pointToRef = useRef<((ref: string, n: number, he: string, en: string, enB?: string, literal?: boolean, before?: string) => void) | null>(null);
   const firstResume = useRef(false); // whether the call being started is a resume (a retry keeps the same opening)
   const silentTry = useRef(0);       // reconnects because the voice said nothing after connecting
   const closingTo = useRef<'off' | 'paused' | null>(null); // set when we asked the session to close
