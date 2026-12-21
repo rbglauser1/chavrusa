@@ -985,6 +985,34 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // Dec 19: …or the library's English (Steinsaltz on the Gemara), phrase by phrase: his words for each Hebrew phrase,
   // lined up by the AI (once per amud, kept), his translation in bold and his added explanation lighter.
   const uwSef = !!uw && settings.underSrc === 'sefaria';
+  // Dec 20: English under each word, justified: the first word of each row flush with the right edge, the last word of a
+  // full row flush with the left edge (a cell is as wide as its English, so its Hebrew is pushed to the cell's outer
+  // side). Which word ends a row is known only after layout, so it is marked here, and again when the width changes.
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!uw || !body || typeof ResizeObserver === 'undefined') return;
+    let raf = 0;
+    const mark = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        for (const g of Array.from(body.querySelectorAll<HTMLElement>('.sefer-flow .rd-tr')) as HTMLElement[]) {
+          const cells = Array.from(g.querySelectorAll<HTMLElement>(':scope > .sm-tr-cell')) as HTMLElement[];
+          cells.forEach((c, k) => {
+            const nx = cells[k + 1], pv = cells[k - 1];
+            const start = !pv || c.offsetTop > pv.offsetTop + 4, end = !start && !!nx && nx.offsetTop > c.offsetTop + 4;
+            if (c.classList.contains('row-start') !== start) c.classList.toggle('row-start', start);
+            if (c.classList.contains('row-end') !== end) c.classList.toggle('row-end', end);
+          });
+        }
+      });
+    };
+    const ro = new ResizeObserver(mark);
+    ro.observe(body);
+    const mo = new MutationObserver(mark);
+    mo.observe(body, { childList: true, subtree: true });
+    mark();
+    return () => { ro.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); };
+  }, [uw]);
   const underGrid = (ref: string, i: number, line: string, en: string | undefined) => {
     if (uwSef) {
       const sec = src && ref === src.ref ? src : nextSrc && ref === nextSrc.ref ? nextSrc : prevSrc && ref === prevSrc.ref ? prevSrc : null;

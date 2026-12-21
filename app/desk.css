@@ -1062,3 +1062,11 @@ html[data-phc='on'] .tt-grid.tt-ph .tt-tr { max-width: 26em; text-align: center;
 .sefer .sm-tr.rd-tr { justify-content: space-between; column-gap: 10px; }
 .sefer .sm-tr.rd-tr::after { content: ''; flex: 1 1 0; min-width: 0; }
 .sefer .sm-tr.rd-tr > .num { order: -1; }
+/* …each word at its row's edge: the first at the right, a full row's last at the left (marked in SeferPanel); the line
+   number out in the margin so it doesn't take the first place in the row. */
+.sefer .sm-tr.rd-tr { position: relative; }
+.sefer .sm-tr.rd-tr > .num { position: absolute; top: 6px; right: -18px; margin: 0; }
+.sefer .sm-tr.rd-tr > .sm-tr-cell.row-start { align-items: flex-start; }
+.sefer .sm-tr.rd-tr > .sm-tr-cell.row-start > .sm-tr-tr { text-align: right; }
+.sefer .sm-tr.rd-tr > .sm-tr-cell.row-end { align-items: flex-end; }
+.sefer .sm-tr.rd-tr > .sm-tr-cell.row-end > .sm-tr-tr { text-align: left; }
