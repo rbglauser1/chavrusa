@@ -117,6 +117,7 @@ export function useLive(opts: {
   onTurn?: (learner: string, said: string) => void; // the voice finished a turn (anything it said): for coach notes
   checkOn?: () => boolean; // catch skipped words: compare what the voice said with the text it was given
   checkHeOn?: () => boolean; // catch skipped Hebrew: look for each Hebrew phrase in what the voice said (English letters)
+  bigFirst?: () => boolean; // Dec 21: Big picture first: a tapped line goes to the brain (background first), not straight to the voice
   autoGo?: () => number;   // keep going by itself: seconds of quiet after a piece before going on (0 = wait for the learner)
   onAside?: (learner: string, voice: string) => void; // an exchange the voice handled by itself (not sent to the brain)              // the current learning session (so the voice knows the style, place and requests)                  // while paused, reconnect when the learner starts talking
 }) {
@@ -457,6 +458,16 @@ export function useLive(opts: {
     pending.current.forEach((id) => { if (!isAppId(id)) send({ type: 'session.commentary.append', delegation_id: id, content: '(Skip this: the learner just moved to a different place.)' }); });
     pending.current.clear(); partial.current.clear(); exactTold.current.clear();
     userBuf.current = ''; voiceBuf.current = ''; setHeard('');
+    // Dec 21: Big picture first: the line isn't handed to the voice to read at once; the brain gives its background and
+    // big picture first, then reads it.
+    if (optsRef.current.bigFirst?.()) {
+      const id = `app_${Date.now()}`;
+      logLine('──', `tapped ${ref} line ${n}: big picture first, asking the brain`);
+      pending.current.add(id);
+      setS('thinking');
+      optsRef.current.onRequest(`Learn ${ref} line ${n} with me: first its background and the big picture, then read it.`, id);
+      return;
+    }
     setS('speaking');
     const first = he ? splitPieces(he, en)[0] : null; // a long line: its first piece ("next" goes on)
     // Phrase by phrase (each Hebrew phrase, then its English), as the brain's readings are: given as one block (all

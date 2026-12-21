@@ -126,7 +126,7 @@ export default function Home() {
   const prefetchNext = () => {
     const sid = sessionIdRef.current;
     nextReady.current = null;
-    if (!sid || settingsRef.current.liveEngine === 'gemini') return;
+    if (!sid || settingsRef.current.liveEngine === 'gemini' || settingsRef.current.bigFirst) return; // Big picture first: the brain brings each piece
     const t = ++nextTry.current;
     fetch('/api/live/next', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid }) })
       .then((r) => r.json()).then((d) => { if (t === nextTry.current && d?.next?.early) nextReady.current = { ...d.next, sid }; }).catch(() => {});
@@ -166,6 +166,7 @@ export default function Home() {
   const liveErrTimer = useRef(0);
   const showLiveErr = (m: string) => { setLiveErr(m); window.clearTimeout(liveErrTimer.current); liveErrTimer.current = window.setTimeout(() => setLiveErr(''), 12_000); };
   const liveOpts: Parameters<typeof useLive>[0] = {
+    bigFirst: () => !!settingsRef.current.bigFirst,
     onRequest: (text, id) => {
       const dismiss = 'dismiss' in live ? live.dismiss : null; // GPT-Live (Gemini has no such step)
       if (dismiss && isGoOn(text) && ((liveDelegation.current && isGoOn(liveAsked.current)) || liveQueue.current.some((q) => isGoOn(q.text)))) { dismiss(id); return; }

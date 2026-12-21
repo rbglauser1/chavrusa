@@ -607,6 +607,14 @@ export function useGeminiLive(opts: Opts) {
     pending.current.forEach((_s, id) => send({ toolResponse: { functionResponses: [{ id, name: 'ask_backend', response: { result: '(Skip this: the learner just moved to a different place.)' } }] } }));
     pending.current.clear();
     userBuf.current = ''; voiceBuf.current = ''; setHeard('');
+    if (optsRef.current.bigFirst?.()) { // Dec 21: Big picture first: the brain gives the background, then reads it
+      const id = `app_${Date.now()}`;
+      pending.current.set(id, []);
+      setS('thinking');
+      logLine('──', `tapped ${ref} line ${n}: big picture first, asking the brain`);
+      optsRef.current.onRequest(`Learn ${ref} line ${n} with me: first its background and the big picture, then read it.`, id);
+      return;
+    }
     const first = he ? splitPieces(he, en)[0] : null;
     const exact = first ? `${toSpeech(first.he)}${first.en ? ` — ${first.en.slice(0, 900)}` : ''}` : '';
     answering.current = true;
