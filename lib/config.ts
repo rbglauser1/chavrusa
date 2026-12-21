@@ -306,7 +306,7 @@ export function styleById(id: string | undefined, custom?: CustomStyle[] | null)
   return allStyles(custom).find((s) => s.id === id) ?? STYLES[0];
 }
 
-// Dec 21: one look, Soft. (The fourteen older ones, last in the Lab, were removed at his request; commit ccfa532100
+// Dec 21: one look, Soft. (The twenty older ones, last in the Lab, were removed at his request; commit ccfa532100
 // has them.)
 export type Look = 'clay';
 
