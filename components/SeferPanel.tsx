@@ -35,8 +35,8 @@ import Library, { jumpLibrary, libraryTrail } from './Library';
 import type { Settings } from '@/lib/config';
 import { stripNikud, yeshivishEnglish, heShower } from '@/lib/hebrew';
 import { nextSection, prevSection, sectionWord } from '@/lib/refs';
-import { useIntro, useOutline, usePshat, useTargum } from './useOutline';
-import { AiNotes, PshatInline, isHebText } from './AiNote';
+import { useIntro, useLineIntros, useOutline, usePshat, useTargum } from './useOutline';
+import { AiNotes, LineIntro, PshatInline, isHebText } from './AiNote';
 import { useFlow, flowTags, MARK } from './useFlow';
 import SayIt from './SayIt';
 import { getOfflineText, putText } from '@/lib/offlineStore';
@@ -253,10 +253,10 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     if (!src?.focus || restoring.current) return;
     const tl = tappedLine.current;
     if (tl && tl.ref === src.ref && tl.n === src.focus && Date.now() - tl.at < 4000) return;
-    // Land at the start of the line (its Hebrew first), with the step heading above it when Steps are on.
+    // Land at the start of the line (its Hebrew first), with its Intro and the step heading above it when they are on.
     const lineTop = () => {
       let el = bodyRef.current?.querySelector(`[data-line="${src.focus}"]`) as HTMLElement | null;
-      while (el?.previousElementSibling && (el.previousElementSibling as HTMLElement).classList.contains('move')) el = el.previousElementSibling as HTMLElement;
+      while (el?.previousElementSibling && /(^| )(move|line-intro|flow-tags|ai-dot)( |$)/.test(el.previousElementSibling.className)) el = el.previousElementSibling as HTMLElement;
       return el;
     };
     if (landedRef.current !== src.ref) {
@@ -1049,6 +1049,11 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const prevPshat = usePshat(prevSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!prevSrc && wantPshat(prevSrc?.ref));
   const introOn = settings.amudIntro !== false;
   const intro = useIntro(src?.ref, introOn && !isComm);
+  // Dec 21: the written Big picture first: an Intro before every line, where we are and what's coming up.
+  const liOn = settings.lineIntro !== false;
+  const lineIntros = useLineIntros(src?.ref, liOn && !isComm);
+  const nextLineIntros = useLineIntros(nextSrc?.ref, liOn && !!nextSrc);
+  const prevLineIntros = useLineIntros(prevSrc?.ref, liOn && !!prevSrc);
   const nextIntro = useIntro(nextSrc?.ref, introOn && !!nextSrc);
   const prevIntro = useIntro(prevSrc?.ref, introOn && !!prevSrc);
   // A commentary opened as its own text ("Learn it in the Sefer"): with summaries on, each comment gets its summary here too.
@@ -1473,6 +1478,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       return (
                         <div key={`p${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(prevSrc?.ref, i + 1)}
+                        <LineIntro text={prevLineIntros.byLine[i + 1]} />
                         {settings.lineAi !== 'tap' && <AiNotes kind="move" texts={prevOutline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} />}
                         <div data-line={`p${i + 1}`} className="line" onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); }); } else { pickAfter.current = { ref: prevSrc.ref, i }; onPoint?.(prevSrc, i + 1); } }}>
                           {pairs
@@ -1539,6 +1545,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
             )}
             {isComm && ownGists?.state === 'loading' && <div className="gist muted">Summarizing…</div>}
             {introBox(intro)}
+            {liOn && !isComm && lineIntros.loading && <div className="ai-note left" role="status">Writing the intros to the lines…</div>}
+            {liOn && !isComm && !lineIntros.loading && lineIntros.failed && <div className="ai-note left">The intros to the lines couldn&apos;t be written just now. <button className="linklike" onClick={lineIntros.retry}>Try again</button></div>}
+            {Object.keys(lineIntros.byLine).length > 0 && <div className="ai-note left">The intros to the lines are written by AI · AI makes mistakes</div>}
             {settings.outline && Object.keys(outline.byLine).length > 0 && <div className="ai-note left">The step headings are written by AI · AI makes mistakes</div>}
             {settings.pshat && Object.keys(pshat.byLine).length > 0 && <div className="ai-note left">The pshat notes are written by AI · AI makes mistakes · ask your rav</div>}
             {src.he.map((line, i) => {
@@ -1561,6 +1570,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
               return (
                 <div key={i} style={{ display: 'contents' }}>
                 {mishnahHead(src.ref, i + 1)}
+                <LineIntro text={lineIntros.byLine[Number(partNum(i))]} />
                 {aiHere && <AiNotes kind="move" texts={outline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} names={(outline.byLine[i + 1] ?? []).map((_, k) => moveNames[`${i + 1}:${k}`])} onName={(k, v) => nameMove(i + 1, k, v)} />}
                 {tags.length > 0 && <div className="flow-tags">{tags.map((t, k) => <span key={k} className={`flow-tag t-${t.tone}`}>{t.text}</span>)}</div>}
                 <div data-line={i + 1} className={`line ${open.has(i) ? 'open' : ''} ${src.focus === i + 1 ? 'focus' : ''} ${fl && !marks ? `flow flow-${fl.tone}` : ''}`} onClick={(e) => {
@@ -1799,6 +1809,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       return (
                         <div key={`n${i}`} style={{ display: 'contents' }}>
                         {mishnahHead(nextSrc?.ref, i + 1)}
+                        <LineIntro text={nextLineIntros.byLine[i + 1]} />
                         {settings.lineAi !== 'tap' && <AiNotes kind="move" texts={nextOutline.byLine[i + 1] ?? []} tap={settings.stepsMode === 'tap'} />}
                         <div data-line={`n${i + 1}`} className="line" onClick={(e) => { if (dbl) { e.stopPropagation(); tap(() => { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); }); } else { pickAfter.current = { ref: nextSrc.ref, i }; onPoint?.(nextSrc, i + 1); } }}>
                           {pairs

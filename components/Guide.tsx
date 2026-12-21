@@ -134,6 +134,7 @@ export const SET_PAGES: SetPage[] = [
   { id: 'set-shown2', chapter: 'What’s shown', title: 'Extras written by the AI', rows: [
     { label: 'Amud intro', opts: ON_OFF, on: 0, text: 'A short paragraph at the top of each amud on what is coming. Written by the AI once and kept.' },
     { label: 'Voice says the intro', opts: ON_OFF, on: 0, text: 'With Read & Big Picture, the chavrusa says the intro out loud before reading.' },
+    { label: 'Intro before each line', opts: ON_OFF, on: 0, text: 'Before every line, a sentence or two in simple words: the big picture, and what is coming up. Written by the AI once and kept.' },
     { label: 'Steps', opts: ['Off', 'On'], on: 0, text: 'A one-line summary above each move of the Gemara (question, answer, proof).' },
     { label: 'Commentary summaries', opts: ['Off', 'On'], on: 0, text: 'Rashi, Tosafos, Bartenura and others in short English, under the commentary.' },
   ] },

@@ -69,6 +69,32 @@ export function useIntro(ref: string | null | undefined, on: boolean): string {
   return text;
 }
 
+// The Intro before every line (Dec 21): where we are and what's coming up. Line number -> its intro. Made once per amud.
+// A text opened at a line or a few lines takes them from its whole amud or perek (the numbers are the sefer's own).
+export function useLineIntros(ref: string | null | undefined, on: boolean): { byLine: Record<number, string>; loading: boolean; failed: boolean; retry: () => void } {
+  const aiV = useAiChanged();
+  const base = ref ? ref.replace(/:\d+(-\d+)?$/, '') : '';
+  const [got, setGot] = useState<{ base: string; byLine: Record<number, string> }>({ base: '', byLine: {} });
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setGot({ base: '', byLine: {} }); setFailed(false); setLoading(false);
+    if (!on || !base || / on /i.test(base)) return;
+    let gone = false;
+    setLoading(true);
+    aiFetch(`/api/lineintro?ref=${encodeURIComponent(base)}`).then((r) => r.json()).then((d) => {
+      if (gone) return;
+      const m: Record<number, string> = {};
+      for (const x of (d.intros ?? []) as { line: number; intro: string }[]) m[x.line] = x.intro;
+      setGot({ base, byLine: m });
+      setFailed(!!d.error);
+    }).catch(() => { if (!gone) setFailed(true); }).finally(() => { if (!gone) setLoading(false); });
+    return () => { gone = true; };
+  }, [base, on, attempt, aiV]);
+  return { byLine: got.base === base ? got.byLine : {}, loading, failed, retry: () => setAttempt((n) => n + 1) };
+}
+
 // Onkelos on a perek of Chumash, when switched on: the Aramaic of each pasuk and its English (from Sefaria, no AI).
 export function useTargum(ref: string | null | undefined, on: boolean): { he: string[]; en: string[] } {
   const [t, setT] = useState<{ he: string[]; en: string[] }>({ he: [], en: [] });

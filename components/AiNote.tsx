@@ -80,6 +80,13 @@ export function AiNotes({ kind, texts, tap, keepKey, names, onName }: { kind: 'm
   );
 }
 
+// Dec 21: the Intro before a line (where we are and what's coming up), always open.
+export function LineIntro({ text }: { text?: string }) {
+  if (!text) return null;
+  const he = isHebText(text);
+  return <div className={`line-intro ${he ? 'he-note' : ''}`} dir={he ? 'rtl' : 'ltr'}>{text}</div>;
+}
+
 // Nov 23: with Color the give and take on, the colored label right beside the step already says what it is and who says
 // it ("? Question · the Gemara"); the step's heading then gives only the substance ("Why does the Mishnah…"), not
 // "The Gemara asks: why does the Mishnah…" again.

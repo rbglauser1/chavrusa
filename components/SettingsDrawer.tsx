@@ -464,13 +464,18 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When I tap it: each phrase’s Go deeper is written the first time you open it. With the cards: all of a line’s Go deepers are written together with its cards, so they open at once. With the cards is cheaper if you open Go deeper on most phrases (about two or more a line), and costs more if you rarely do. Either way each one is made once and kept. Lines already made are made again once.</div>
             </div>
             </Group>
-            <Group id="ai-page" level={2} title="What it adds to the page" hint="Amud intro, steps, commentary summaries">
+            <Group id="ai-page" level={2} title="What it adds to the page" hint="Amud intro, line intros, steps, commentary summaries">
             <div className="field">
               <label>Amud intro (a paragraph on what&apos;s coming, at the top of each amud)</label>
               <Seg value={s.amudIntro !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ amudIntro: v === 'on' })} />
               <label style={{ marginTop: 10 }}>Voice says the intro (Read &amp; Big Picture)</label>
               <Seg value={s.introVoice !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ introVoice: v === 'on' })} />
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The AI writes each amud&apos;s intro once (about 1–2 cents the first time), then it&apos;s kept, free. In Read &amp; Big Picture the voice says it when a new amud begins, once per session.</div>
+            </div>
+            <div className="field">
+              <label>Intro before each line</label>
+              <Seg value={s.lineIntro !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ lineIntro: v === 'on' })} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Before every line, a sentence or two in simple words: the big picture, and what&apos;s coming up. The AI writes them for the whole amud or perek once (a few cents the first time), then they&apos;re kept, free.</div>
             </div>
             <div className="field">
               <label>Steps (a one-line summary above each move)</label>

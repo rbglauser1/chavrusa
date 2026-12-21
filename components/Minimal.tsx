@@ -14,11 +14,11 @@ import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactEl
 import type { SourceData } from '@/lib/db';
 import type { Settings } from '@/lib/config';
 import { stripNikud, yeshivishEnglish, heShower } from '@/lib/hebrew';
-import { AiNotes } from './AiNote';
+import { AiNotes, LineIntro } from './AiNote';
 import { useFlow, flowTags, MARK } from './useFlow';
 import SayIt from './SayIt';
 import { Formatted } from './Message';
-import { useOutline } from './useOutline';
+import { useLineIntros, useOutline } from './useOutline';
 import { BoldEn } from './BoldEn';
 import { Interlinear, pairPhrases } from './Interlinear';
 import AutoScroll from './AutoScroll';
@@ -96,6 +96,8 @@ function TextView({ src, settings, pointAt, dimOthers, englishAll, inlineComm }:
   const showEn = settings.display !== 'off';
   const lineAi = settings.lineAi ?? 'all'; // Nov 24: the ✦ on the lines: every line, the line he tapped, or none
   const outline = useOutline(src.ref, !!settings.outline && lineAi !== 'off');
+  const lineIntros = useLineIntros(src.ref, settings.lineIntro !== false && !comm); // Dec 21: an Intro before every line, here too
+  const line1 = Number(src.ref.match(/:(\d+)(?:-\d+)?$/)?.[1] ?? 1); // opened at a few lines: their own numbers
   const flow = useFlow(src.ref, !!settings.flowColors); // Nov 23: color the give and take, here too
   const sayOn = settings.sayIt !== false && lineAi !== 'off' && !/^Mine /.test(src.ref); // Nov 23: ✦ In my words?
   return (
@@ -113,6 +115,7 @@ function TextView({ src, settings, pointAt, dimOthers, englishAll, inlineComm }:
         const tags = fl && !marks ? flowTags(fl) : [];
         return (
           <div key={i} data-n={n} className={`min-line ${on ? 'on' : ''} ${dimOthers && !on ? 'dim' : ''} ${fl && !marks ? `flow flow-${fl.tone}` : ''}`}>
+            <LineIntro text={lineIntros.byLine[line1 + i]} />
             {aiHere && <AiNotes kind="move" texts={outline.byLine[n] ?? []} tap={settings.stepsMode === 'tap'} keepKey={`${src.ref}:${n}`} />}
             {tags.length > 0 && <div className="flow-tags">{tags.map((t, k) => <span key={k} className={`flow-tag t-${t.tone}`}>{t.text}</span>)}</div>}
             <button className={`min-he ${comm ? 'rashi' : ''}`} dir="rtl" onClick={() => pointAt(src, n)} aria-label={`Learn from line ${n}`}>
@@ -338,6 +341,7 @@ export default function Minimal(p: Props) {
               <button role="menuitemcheckbox" aria-checked={!!p.settings.autoTosfos} onClick={() => p.onToggle!({ autoTosfos: !p.settings.autoTosfos })}>Tosafos on every line <span className="min-check">{p.settings.autoTosfos ? 'on' : 'off'}</span></button>
               <button role="menuitemcheckbox" aria-checked={!!p.settings.lineRules} onClick={() => p.onToggle!({ lineRules: !p.settings.lineRules })}>Lines between lines <span className="min-check">{p.settings.lineRules ? 'on' : 'off'}</span></button>
               <button role="menuitemcheckbox" aria-checked={p.settings.amudIntro !== false} onClick={() => p.onToggle!({ amudIntro: p.settings.amudIntro === false })}>Amud intro <span className="min-check">{p.settings.amudIntro !== false ? 'on' : 'off'}</span></button>
+              <button role="menuitemcheckbox" aria-checked={p.settings.lineIntro !== false} onClick={() => p.onToggle!({ lineIntro: p.settings.lineIntro === false })}>Intro before each line <span className="min-check">{p.settings.lineIntro !== false ? 'on' : 'off'}</span></button>
               <button role="menuitemcheckbox" aria-checked={!!p.settings.outline} onClick={() => p.onToggle!({ outline: !p.settings.outline })}>Steps <span className="min-check">{p.settings.outline ? 'on' : 'off'}</span></button>
               <button role="menuitemcheckbox" aria-checked={!!p.settings.commSummary} onClick={() => p.onToggle!({ commSummary: !p.settings.commSummary })}>Commentary summaries <span className="min-check">{p.settings.commSummary ? 'on' : 'off'}</span></button>
               <span className="min-menu-rule" />
