@@ -1,27 +1,30 @@
 'use client';
 // A meforesh broken into its steps (app/api/commsteps): a "Steps" button above a long piece. Tapped, the same words
 // are shown cut into steps, each with a label, punctuation, and one line of English; tapped again, the piece as it is.
-// Shown on Tosafos always (Settings → Extras → Tosafos steps), and on any other long meforesh when Steps is on.
+// Settings → Steps on the commentaries.
 import Thinking from './Thinking';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Bullets } from './Bullets';
 
 type Step = { label: string; he: string; en: string };
 const cache = new Map<string, Step[]>();
-const outlines = new Map<string, string>();
-// Nov 16: Outline and Steps on every meforesh (Rashi, Tosafos, Bartenura, Ramban…) on any text, unless the piece is
+const sums = new Map<string, string>();
+// Nov 16: Steps on every meforesh (Rashi, Tosafos, Bartenura, Ramban…) on any text, unless the piece is
 // only a few words.
 export const stepsPiece = (he: string[]) => he.join(' ').replace(/[^א-ת ]/g, '').length >= 80;
 
-export default function Stepped({ refText, children, heClass = 'he rashi' }: { refText: string; children: ReactNode; heClass?: string }) {
+// Dec 22: the Outline is gone (Steps shows the same structure, in the piece's own words); instead the steps open with the
+// point of the whole piece in a sentence or two (the same summary as Settings → Summary of each comment: app/api/gist).
+export default function Stepped({ refText, children, heClass = 'he rashi', title, section, sumOn }: { refText: string; children: ReactNode; heClass?: string; title?: string; section?: string; sumOn?: boolean }) {
   const [on, setOn] = useState(false);
   const [steps, setSteps] = useState<Step[] | null>(cache.get(refText) ?? null);
   const [state, setState] = useState<'idle' | 'loading' | 'failed'>('idle');
   const [why, setWhy] = useState('');
-  // Outline (Nov 13): a short bulleted outline by the AI, to read before Steps.
-  const [ol, setOl] = useState(false);
-  const [outline, setOutline] = useState<string | null>(outlines.get(refText) ?? null);
-  const [olState, setOlState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const [sum, setSum] = useState(sums.get(refText) ?? '');
+  const loadSum = () => { // optional: the steps don't wait for it
+    if (sumOn || sum || !title || !section) return; // with the summaries on, it's already on the piece
+    fetch('/api/gist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, section, refs: [refText] }) })
+      .then((r) => r.json()).then((d) => { const t = String(d.gists?.[refText] ?? ''); if (t) { sums.set(refText, t); setSum(t); } }).catch(() => {});
+  };
   const load = () => {
     setState('loading');
     fetch(`/api/commsteps?ref=${encodeURIComponent(refText)}`).then((r) => r.json())
@@ -38,7 +41,7 @@ export default function Stepped({ refText, children, heClass = 'he rashi' }: { r
   const flip = (e: MouseEvent) => {
     e.stopPropagation();
     before.current = btn.current?.getBoundingClientRect().top ?? null;
-    const next = !on; setOn(next); if (next && !steps && state !== 'loading') load();
+    const next = !on; setOn(next); if (next) { loadSum(); if (!steps && state !== 'loading') load(); }
   };
   useLayoutEffect(() => {
     const top = before.current, el = btn.current;
@@ -49,37 +52,17 @@ export default function Stepped({ refText, children, heClass = 'he rashi' }: { r
     if (Math.abs(d) > 1) { if (box) box.scrollTop += d; else window.scrollBy(0, d); }
     if (!steps && state === 'loading') return; // again when the steps arrive
     before.current = null;
-  }, [on, steps, state, ol, outline]);
-  // Outline (Nov 13): a short bulleted outline of the piece by the AI, to read before Steps. Opens above the piece.
-  const loadOutline = () => {
-    setOlState('loading');
-    fetch(`/api/commoutline?ref=${encodeURIComponent(refText)}`).then((r) => r.json())
-      .then((d) => { if (d.outline) { outlines.set(refText, d.outline); setOutline(d.outline); setOlState('idle'); } else setOlState('failed'); })
-      .catch(() => setOlState('failed'));
-  };
-  const flipOutline = (e: MouseEvent) => {
-    e.stopPropagation();
-    before.current = btn.current?.getBoundingClientRect().top ?? null;
-    const next = !ol; setOl(next); if (next && !outline && olState !== 'loading') loadOutline();
-  };
+  }, [on, steps, state, sum]);
   return (
     <>
       <div className="steps-btns">
-        <button className={`steps-btn ${ol ? 'on' : ''}`} onClick={flipOutline}>{ol ? '• Outline ▴' : '• Outline'}</button>
         <button ref={btn} className={`steps-btn ${on ? 'on' : ''}`} onClick={flip}>{on ? '☰ Steps ▴' : '☰ Steps'}</button>
       </div>
-      {ol && (
-        <div className="comm-outline" onClick={(e) => e.stopPropagation()}>
-          <div className="ai-note left">Outline by AI · AI makes mistakes · check it inside</div>
-          {outline ? <Bullets text={outline} className="comm-outline-pts" />
-            : olState === 'loading' ? <div className="gist muted"><span className="wait-dots"><span /><span /><span /></span><Thinking /></div>
-            : <div className="gist muted">Couldn’t make the outline just now. <button className="linklike" onClick={(e) => { e.stopPropagation(); loadOutline(); }}>Try again</button></div>}
-        </div>
-      )}
       {!on ? children
         : steps ? (
           <div className="stepped">
             <div className="ai-note left">Divided, punctuated and explained by AI · AI makes mistakes · the Hebrew words are the meforesh’s own, checked letter by letter</div>
+            {!sumOn && sum && <div className="gist stepped-sum"><span>In short</span> {sum}</div>}
             {steps.map((s, k) => (
               <div key={k} className="stepped-row" data-step={k}>
                 <div className="stepped-label">{s.label}</div>

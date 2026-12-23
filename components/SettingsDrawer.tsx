@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLab, setLab } from '@/lib/lab';
-import { ALL_STARTERS } from '@/lib/starters';
-import { COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE, EN_LAYOUTS, enLayoutOf, setEnLayout } from '@/lib/config';
+import { BEFORE, beforeOf, setBefore, COLOR_DEFAULTS, COLOR_IDS, COLOR_PARTS, colorOf, CustomStyle, FONTS_COMM, FONTS_EN, FONTS_HE, GEMINI_VOICES, LIVE_VOICES, MODELS, Provider, Settings, STYLES, styleById, Tier, TIER_LABELS, isSefariaLook, sefariaLook, SIZE_RANGE, EN_LAYOUTS, enLayoutOf, setEnLayout } from '@/lib/config';
 import type { Memory } from '@/lib/db';
 import { VoicePicker } from './VoicePicker';
 import GeminiSample from './GeminiSample';
@@ -37,7 +36,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
   const themes = part !== 'settings', rest = part !== 'themes';
   const [editing, setEditing] = useState<CustomStyle | null>(null);
   // Nov 16: one renderer for the on/off rows (the AI tools, your learning, calls). Same defaults as before.
-  const DEFAULT_ON = ['sayIt', 'bigPictureText', 'bigPicture', 'cacheTexts', 'mapComms', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'explainLine', 'listenDaf', 'halachaTrail', 'tosSteps', 'wordTap', 'lineChat', 'lineSources'];
+  const DEFAULT_ON = ['sayIt', 'cacheTexts', 'mapComms', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'listenDaf', 'halachaTrail', 'tosSteps', 'wordTap', 'lineSources'];
   const renderToggles = (rows: [keyof Settings, string, string][]) => rows.map(([k, label, about]) => {
     const on = DEFAULT_ON.includes(k as string) ? s[k] !== false : !!s[k];
     return (
@@ -422,10 +421,6 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
             <div className="field">
               <div className="muted" style={{ fontSize: 12, margin: '2px 0 10px' }}>Each one is optional: turn on what you want.</div>
               {renderToggles([
-                ['bigPictureText', '✦ Big picture (written)', 'Under a line: a short note to read, where this line stands in the sugya (what it is doing and where the discussion is going). In the language the AI writes in. Made once per line (about a cent), then free.'],
-                ['bigPicture', '🔊 Big picture (by voice)', 'Under a line: one tap and the voice tells you, in about half a minute, where this line stands in the sugya (what it is doing and where the discussion is going), then stops. Tap again to stop it. In the same voice as Listen. Made once per line (about 1–2¢), then free.'],
-                ['explainLine', 'Full depth explanation', 'In Learn with me, the ✦ Full depth button: what the line says and where it stands in the sugya, with the meforshim, each source tappable. Made once per line and kept.'],
-                ['lineChat', 'Back and forth', 'In Learn with me, under the explanation: ask about the line in your own words or tap a ready question (a kashya, a chakira…). Short answers, in your learning style.'],
                 ['lineSources', 'Sources (in Where it goes)', 'In ✦ → Sources → Where it goes: what Sefaria links to the line (pesukim, Midrash, other seforim), with ✦ Summarize to pull them together.'],
                 ['elsewhere', 'Elsewhere in Shas (in Where it goes)', 'In ✦ → Sources → Where it goes, on Gemara and Mishnah: the same sugya or statement in other places. From Sefaria’s links, no AI.'],
                 ['halachaTrail', 'Halacha (in Where it goes)', 'In ✦ → Sources → Where it goes, on Gemara and Mishnah: the road from the line to the Rambam, the Tur, the Shulchan Aruch and the Mishnah Berurah.'],
@@ -436,13 +431,11 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
                 ['review', 'Review this passage', 'In ✦ → Practice: questions on the amud or perek to test yourself, each answer hidden until you tap. Made once and kept.'],
                 ['listenDaf', 'Listen to this page', 'In ✦ → Practice: a spoken overview of the amud or perek, eight to ten minutes, for the car. Written and recorded once, then free.'],
                 ['sourceSheet', 'Source sheet', 'In ✦ → Sources: one printable page of the amud or perek (the big picture, who holds what, the text with its English, the halacha, your notes).'],
-                ['tosSteps', 'Outline and Steps on the commentaries', 'On Rashi, Tosafos and every meforesh: Outline gives the piece in a few points; Steps cuts the same words into its steps. Made once and kept.'],
+                ['tosSteps', 'Steps on the commentaries', 'On Rashi, Tosafos and every meforesh: the piece in a sentence or two, then its own words cut into its steps. Made once and kept.'],
                 ['chazara', 'Chazara', 'In Recents → Your learning: a short recap of what you learned last time, and a few questions on an older sugya.'],
                 ['daySummary', 'What we learned (after a call)', 'After a call of three minutes or more, a short summary of it is saved to your Notebook. About a cent a call.'],
               ])}
             </div>
-            <MyQuestions list={s.myQuestions ?? []} onChange={(l) => onChange({ myQuestions: l })} />
-            <HideQuestions hidden={s.hideQuestions ?? []} onChange={(l) => onChange({ hideQuestions: l })} />
             <MyButtons list={s.myButtons ?? []} onChange={(l) => onChange({ myButtons: l })} />
             <div className="field">
               <label>Learn with me looks like</label>
@@ -455,7 +448,7 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When I tap it: each phrase’s Go deeper is written the first time you open it. With the cards: all of a line’s Go deepers are written together with its cards, so they open at once. With the cards is cheaper if you open Go deeper on most phrases (about two or more a line), and costs more if you rarely do. Either way each one is made once and kept. Lines already made are made again once.</div>
             </div>
             </Group>
-            <Group id="ai-page" level={2} title="What it adds to the page" hint="Amud intro, line intros, steps, commentary summaries">
+            <Group id="ai-page" level={2} title="What it adds to the page" hint="Amud intro, before I read, Pshat, summaries">
             <div className="field">
               <label>Amud intro (a paragraph on what&apos;s coming, at the top of each amud)</label>
               <Seg value={s.amudIntro !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ amudIntro: v === 'on' })} />
@@ -464,14 +457,13 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The AI writes each amud&apos;s intro once (about 1–2 cents the first time), then it&apos;s kept, free. In Read &amp; Big Picture the voice says it when a new amud begins, once per session.</div>
             </div>
             <div className="field">
-              <label>Intro before each line</label>
-              <Seg value={s.lineIntro !== false ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]} onPick={(v) => onChange({ lineIntro: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Before every line, a sentence or two in simple words: the big picture, and what&apos;s coming up. The AI writes them for the whole amud or perek once (a few cents the first time), then they&apos;re kept, free.</div>
-            </div>
-            <div className="field">
-              <label>Steps (a one-line summary above each move)</label>
-              <Seg value={!s.outline ? 'off' : s.stepsMode === 'tap' ? 'tap' : 'auto'} options={[['off', 'Off'], ['tap', 'Tap to show'], ['auto', 'Always']]} onPick={(v) => onChange(v === 'off' ? { outline: false } : { outline: true, stepsMode: v as 'auto' | 'tap' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>The AI summarizes each step of an amud or perek once (about 1–2 cents the first time), then it's kept, free. With Steps on, every long meforesh opened under a line (Ramban, Rashba, Maharsha…) also gets a “Steps” button that cuts it into its steps, the way Tosafos has (Extras → Tosafos steps). Tap to show: a small ✦ Step marker where each move begins; tap it to read, tap the note to fold it.</div>
+              <label>Before I read</label>
+              <Seg value={beforeOf(s)} options={BEFORE} onPick={(v) => onChange(setBefore(v))} />
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Each step: before each step of the sugya (a question, an answer, a proof), what is about to happen and why it matters. Each line: before every line, a sentence or two in simple words on where we are and what&apos;s coming. Written once for each amud or perek (a few cents the first time), then kept, free.</div>
+              {beforeOf(s) === 'step' && <>
+                <label style={{ marginTop: 10 }}>The steps show</label>
+                <Seg value={s.stepsMode === 'tap' ? 'tap' : 'auto'} options={[['auto', 'Always'], ['tap', 'When I tap ✦ Step']]} onPick={(v) => onChange({ stepsMode: v as 'auto' | 'tap' })} />
+              </>}
             </div>
             <div className="field">
               <label>Pshat (the AI says it over, after each move)</label>
@@ -848,9 +840,9 @@ export default function SettingsDrawer({ settings: s, onChange, onClose, onHelp,
               <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>A quiet ✓ after each Step, every 5 lines and at the end of the amud, with how many days in a row you’ve learned (also on Home).</div>
             </div>
             <div className="field">
-              <label>Where was I?</label>
+              <label>Remind me where I was</label>
               <Seg value={s.whereWasI !== false ? 'on' : 'off'} options={[['off', 'Off'], ['on', 'On']]} onPick={(v) => onChange({ whereWasI: v === 'on' })} />
-              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>In the ✦: a sentence or two on where you are in the sugya, to step back in without rereading. Offered by itself when you come back after 3 minutes away. Made once per line and kept (a fraction of a cent the first time).</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>When you come back after 3 minutes away, it offers to remind you: Catch me up opens with a sentence or two on where you are in the sugya. Catch me up is always in the ✦ too. Made once per line and kept (a fraction of a cent the first time).</div>
             </div>
             <div className="field">
               <label>Sit with me (voice)</label>
@@ -1053,49 +1045,6 @@ function Credits({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => voi
 }
 
 
-// Back and forth: your own questions (Nov 15). Each shows with the suggested questions when Back and forth opens.
-function MyQuestions({ list, onChange }: { list: string[]; onChange: (l: string[]) => void }) {
-  const [draft, setDraft] = useState('');
-  const add = () => { const q = draft.trim().slice(0, 120); if (!q || list.includes(q)) return; onChange([...list, q].slice(0, 12)); setDraft(''); };
-  return (
-    <div style={{ margin: '4px 0 16px' }}>
-      <label>Your own questions in Back and forth</label>
-      <div className="muted" style={{ fontSize: 12, margin: '4px 0 8px' }}>They show with the suggested questions every time Back and forth opens, on any sefer. For example: “How does the Chazon Ish learn this?” or “What would my rebbi ask here?”</div>
-      {list.map((q, i) => (
-        <div key={q} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span style={{ flex: 1, fontSize: 14 }} dir="auto">{q}</span>
-          <button className="btn ghost" onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label={`Remove ${q}`}>Remove</button>
-        </div>
-      ))}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <input dir="auto" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); }} placeholder="Write a question" style={{ flex: 1 }} />
-        <button className="btn" onClick={add} disabled={!draft.trim()}>Add</button>
-      </div>
-    </div>
-  );
-}
-
-// Back and forth: take out suggested questions you don't want (Nov 15). Tap one to hide it; tap again to bring it back.
-function HideQuestions({ hidden, onChange }: { hidden: string[]; onChange: (l: string[]) => void }) {
-  return (
-    <div style={{ margin: '4px 0 16px' }}>
-      <label>Suggested questions in Back and forth</label>
-      <div className="muted" style={{ fontSize: 12, margin: '4px 0 8px' }}>Tap a question to take it out; tap it again to bring it back. Crossed out ones don’t show.</div>
-      {ALL_STARTERS.map(([kind, qs]) => (
-        <div key={kind} style={{ marginBottom: 8 }}>
-          <div className="muted" style={{ fontSize: 12, marginBottom: 4 }}>{kind}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {qs.map((q) => {
-              const off = hidden.includes(q);
-              return <button key={kind + q} className="btn ghost" style={{ fontSize: 13, textDecoration: off ? 'line-through' : 'none', opacity: off ? 0.55 : 1 }} aria-pressed={!off}
-                onClick={() => onChange(off ? hidden.filter((x) => x !== q) : [...hidden, q])}>{q}</button>;
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // Dec 1: Learn with a friend: a shared page for the text that's open, the link good for two days, no sign-in; a tapped
 // line lights up for both, a chat under it, and ✦ Ask the chavrusa brings the AI in as a third voice.

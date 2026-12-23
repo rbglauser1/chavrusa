@@ -337,7 +337,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
   };
 
   // Nov 27: three more ways (designs C, E, G): a swipe Deck (each line a full-screen card; flip it, rate yourself, a recap
-  // at the end), a Split screen (the sefer on top, the guide below with tabs: Explain, Ask me, Full depth, Sources), and
+  // at the end), a Split screen (the sefer on top, the guide below with tabs: Explain, Ask me, Go deeper, Sources), and
   // a Mini bar (a one-line bar at the bottom, like a music player; tap it to open all the way).
   const deck = view === 'deck', split = view === 'split', mini = view === 'mini';
   const [flip, setFlip] = useState(false);
@@ -783,7 +783,7 @@ export default function LearnWoven({ refText, total, start, lineEl, onNext, onVo
   // E · Split screen tabs (and the Mini bar opened all the way, which shrinks back with ▾).
   const tabs = split ? (
     <div className="lw-tabs" role="tablist">
-      {([['explain', 'Explain'], ['ask', 'Ask me'], ['deep', 'Full depth'], ['src', 'Sources']] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}
+      {([['explain', 'Explain'], ['ask', 'Ask me'], ['deep', 'Go deeper'], ['src', 'Sources']] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t}</button>)}
     </div>
   ) : null;
   const tabBody = split && tab !== 'explain' && phrases.length && !done ? (

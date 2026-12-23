@@ -1,8 +1,7 @@
 'use client';
 import Thinking from './Thinking';
-import LineChat from './LineChat';
 // Under a line in the Sefer, next to its meforshim (Settings → Extras):
-//   Explain: what this line says and where it stands in the sugya, by the AI (Opus, made once per line and kept).
+//   Go deeper (in 💡 Explain): the line with the meforshim and sources that matter for it (Opus, once per line, kept).
 //   Sources: what Sefaria links to this line (halacha, parallels, Midrash, verses, machshava), each opening right here
 //            in Hebrew and English. No AI.
 import { useEffect, useState } from 'react';
@@ -43,7 +42,9 @@ export function WithSources({ text, sources, pClass = 'lx-p' }: { text: string; 
   );
 }
 
-export function ExplainBox({ lineRef, onClose }: { lineRef: string; onClose: () => void }) {
+// Dec 22: Go deeper, at the end of 💡 Explain (it was the "Full depth" box under a line): what the line says and where it
+// stands, with Tosafos and the other sources that matter for it, each one tappable. Made once per line and kept.
+export function GoDeeper({ lineRef, onClose, onText }: { lineRef: string; onClose: () => void; onText?: (t: string) => void }) {
   const [data, setData] = useState<{ text: string; sources: string[] } | null>(null);
   const [err, setErr] = useState('');
   const [tick, setTick] = useState(0);
@@ -51,18 +52,24 @@ export function ExplainBox({ lineRef, onClose }: { lineRef: string; onClose: () 
     let gone = false;
     setData(null); setErr('');
     fetch(`/api/explain?ref=${encodeURIComponent(lineRef)}`).then((r) => r.json())
-      .then((d) => { if (!gone) { if (d.text) setData({ text: d.text, sources: Array.isArray(d.sources) ? d.sources : [] }); else setErr('The explanation couldn’t be made just now.'); } })
-      .catch(() => { if (!gone) setErr('The explanation couldn’t be made just now.'); });
+      .then((d) => {
+        if (gone) return;
+        if (!d.text) { setErr(d.error || 'It couldn’t go deeper just now.'); return; }
+        setData({ text: d.text, sources: Array.isArray(d.sources) ? d.sources : [] });
+        onText?.(String(d.text).replace(/⟦[^⟧]+⟧/g, ''));
+      })
+      .catch(() => { if (!gone) setErr('It couldn’t go deeper just now.'); });
     return () => { gone = true; };
-  }, [lineRef, tick]);
+  }, [lineRef, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const text = data?.text;
   return (
-    <div className="comm line-x" onClick={(e) => e.stopPropagation()}>
-      <div className="comm-title">✦ Full depth explanation{text && <NoteAdd refText={split(lineRef)[0]} n={split(lineRef)[1]} on="the explanation" quote={text.replace(/⟦[^⟧]+⟧/g, '').slice(0, 140)} label="✎" />}<button className="comm-x" aria-label="Close the explanation" onClick={onClose}>✕</button></div>
-      {text && <div className="ai-note left">Written by AI · AI makes mistakes{data.sources.length ? ' · tap a source to check it inside' : ''}</div>}
-      {data ? <><WithSources text={data.text} sources={data.sources} /><LineChat lineRef={lineRef} onClose={() => {}} follow={{ about: data.text }} /></>
+    <div className="sayit-ex go-deeper" onClick={(e) => e.stopPropagation()}>
+      <button type="button" className="sayit-ex-x" onClick={onClose} aria-label="Close Go deeper">×</button>
+      <span className="sayit-ex-label">Go deeper</span>
+      {data ? <WithSources text={data.text} sources={data.sources} />
         : err ? <div className="muted">{err} <button className="linklike" onClick={() => setTick((n) => n + 1)}>Try again</button></div>
         : <div className="muted"><span className="wait-dots"><span /><span /><span /></span><Thinking /></div>}
+      {text && <div className="ai-note left">Written by AI · AI makes mistakes{data.sources.length ? ' · tap a source to check it inside' : ''} <NoteAdd refText={split(lineRef)[0]} n={split(lineRef)[1]} on="the explanation" quote={text.replace(/⟦[^⟧]+⟧/g, '').slice(0, 140)} label="✎" /></div>}
     </div>
   );
 }

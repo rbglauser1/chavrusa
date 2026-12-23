@@ -6,7 +6,7 @@
 //  - One line at a time: only that line clear, the rest faint; Next / Back below, or swipe sideways;
 //  - Soft glow: that line gently lit (slow, no blinking; still for "reduce motion");
 //  - Small wins: a quiet ✓ after each Step, every 5 lines, and at the end of the amud, with the days-in-a-row count;
-//  - Where was I?: from the ✦, or offered by itself after 3 minutes away: a sentence or two on where you are.
+//  - Remind me: offered by itself after 3 minutes away; it opens 🔁 Catch me up, whose top is where you are.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Settings } from '@/lib/config';
@@ -41,8 +41,6 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   const curRef = useRef<number | null>(null); curRef.current = cur;
   const [toast, setToast] = useState<string | null>(null);
   const [offer, setOffer] = useState(false);
-  type Rc = { n: number; text: string | null; err?: boolean; words?: { line: number; phrase: string }[]; ask?: string };
-  const [recap, setRecap] = useState<Rc | null>(null);
   const [lit, setLit] = useState<{ line: number; phrase: string }[] | null>(null);
   const best = useRef(0), sinceWin = useRef(0);
 
@@ -55,17 +53,18 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   }, [cur, base]);
   useEffect(() => () => { (window as unknown as { __chavrusaPlace?: unknown }).__chavrusaPlace = undefined; }, []);
   // A new amud: start over.
-  useEffect(() => { best.current = 0; sinceWin.current = 0; setCur(null); setRecap(null); }, [base]);
+  useEffect(() => { best.current = 0; sinceWin.current = 0; setCur(null); }, [base]);
   // The line you're on: the voice's place, or the line you tapped.
   useEffect(() => { if (focus) setCur(focus); }, [focus]);
   // Nov 30: 🔁 Catch me up: from the ✦ (Understand), or from Home ("Catch me up first" on the Continue card).
   const [catchN, setCatchN] = useState<number | null>(null);
+  const [catchAll, setCatchAll] = useState(false); // back after days (from Home): the whole of it at once, not only the short answer
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent).detail as { ref?: string } | undefined;
       const m = d?.ref?.match(/^(.*?):(\d+)/);
       if (m && m[1] !== base) return;
-      setCatchN(m ? Number(m[2]) : (cur ?? focus ?? 1));
+      setCatchAll(false); setCatchN(m ? Number(m[2]) : (cur ?? focus ?? 1));
     };
     window.addEventListener('chavrusa-catchup', on);
     return () => window.removeEventListener('chavrusa-catchup', on);
@@ -77,7 +76,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
     // His place: the line he was on when he left this page (kept with "Return to your learning"), else the opening line.
     let at = focus ?? 0;
     try { const l = JSON.parse(localStorage.getItem('chavrusa_last') ?? 'null'); if (!at && l?.ref === base && Number(l.line) > 0) at = Number(l.line); } catch { /* optional */ }
-    window.setTimeout(() => setCatchN(at || 1), 400);
+    window.setTimeout(() => { setCatchAll(true); setCatchN(at || 1); }, 400);
   }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked != null) setCur(picked + 1); }, [picked]);
   // A tap on a line makes it the line you're on (in One line at a time, a tap on a faint line too).
@@ -319,7 +318,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   }, [tz, base]); // eslint-disable-line react-hooks/exhaustive-deps
   // On reaching a line with a teaser (going forward), at most one every 40 seconds.
   useEffect(() => {
-    if (!tz || tz.base !== base || cur == null || tzShow || recap) return;
+    if (!tz || tz.base !== base || cur == null || tzShow || catchN != null) return;
     if (Date.now() - lastTz.current < 40_000) return;
     // The teaser on this line, or else the nearest one on a line just passed over (scrolling skips lines).
     const from = Math.max(1, (tzPrev.current ?? cur) - 0), back = cur - 3;
@@ -345,7 +344,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
   const [lqClosed, setLqClosed] = useState(false);
   useEffect(() => { setLqClosed(false); }, [base]);
 
-  // Where was I? lights up the words it's talking about, in the text itself (the browser's highlight, no change to the page).
+  // Catch me up lights up the words it's talking about, in the text itself (the browser's highlight, no change to the page).
   useEffect(() => {
     const H = (globalThis as unknown as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights;
     const HL = (globalThis as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
@@ -382,8 +381,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
     if (ranges.length) H.set('fh-words', new HL(...ranges)); else H.delete('fh-words');
     return () => { H.delete('fh-words'); };
   }, [lit]);
-  // The lit words stay after the card closes, until the next tap on the text.
-  useEffect(() => { if (recap?.words?.length) setLit(recap.words); }, [recap]);
+  // The lit words stay after Catch me up closes, until the next tap on the text.
   useEffect(() => {
     if (!lit) return;
     const off = (e: MouseEvent) => { if ((e.target as Element).closest?.('.sefer-flow')) setLit(null); };
@@ -403,21 +401,11 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
       .then((r) => r.json()).then((d) => setExplain((y) => (y && y.n === x.n ? { ...y, reply: d.text || d.error || 'It couldn’t answer just now.' } : y)))
       .catch(() => setExplain((y) => (y ? { ...y, reply: 'It couldn’t answer just now.' } : y)));
   };
-  // Where was I?
-  const ask = (n?: number) => {
-    const line = n ?? curRef.current ?? numbered().find((e) => e.getBoundingClientRect().bottom > 140)?.dataset.line;
-    const k = Number(line) || 1;
-    setOffer(false);
-    setRecap({ n: k, text: null });
-    fetch(`/api/recap?ref=${encodeURIComponent(`${base}:${k}`)}`).then((r) => r.json())
-      .then((d) => setRecap((x) => (x && x.n === k ? { n: k, text: d.text || null, err: !d.text, words: d.words, ask: d.ask } : x)))
-      .catch(() => setRecap((x) => (x && x.n === k ? { n: k, text: null, err: true } : x)));
+  // Remind me: Catch me up, which opens with where you are (Dec 22: "Where was I?" was a card of its own for just that).
+  const ask = () => {
+    const line = curRef.current ?? numbered().find((e) => e.getBoundingClientRect().bottom > 140)?.dataset.line;
+    setOffer(false); setCatchAll(false); setCatchN(Number(line) || 1);
   };
-  useEffect(() => {
-    const on = (e: Event) => ask((e as CustomEvent<number | undefined>).detail);
-    window.addEventListener('chavrusa-where', on);
-    return () => window.removeEventListener('chavrusa-where', on);
-  }); // ask uses the line you're on now
   useEffect(() => {
     if (!where) return;
     let away = 0, t = 0;
@@ -472,7 +460,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
           <button className="five-stop" onClick={() => { setGoalCard(false); window.dispatchEvent(new Event('chavrusa-home')); }}>Stop here</button>
         </div>
       </div>}
-      {offer && !recap && !explain && (
+      {offer && catchN == null && !explain && (
         <div className="fh-offer fh-offer3">
           <button onClick={() => ask()}>↩ Remind me</button>
           <button onClick={startExplain}>🗣 Let me explain</button>
@@ -495,15 +483,7 @@ export default function FocusHelp({ settings, refText, total, focus, picked, tal
           </>
         )}
       </div>}
-      {catchN != null && <span key={`${base}:${catchN}`}><CatchUp base={base} n={Math.min(Math.max(1, catchN), total || catchN)} onClose={() => setCatchN(null)} onGo={(n) => { setCatchN(null); setCur(n); window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }} /></span>}
-      {recap && <div className="fh-recap" role="dialog" aria-label="Where was I?">
-        <div className="fh-recap-top"><b>↩ Where was I? · line {recap.n}</b><button onClick={() => setRecap(null)} aria-label="Close">✕</button></div>
-        <p dir="auto" className={heCls(recap.text)}>{recap.text ?? (recap.err ? 'Couldn’t get it right now. Try again in a moment.' : 'Thinking…')}</p>
-        {recap.text && recap.words?.length ? <p className="fh-recap-hint">The words it’s about are lit up in the text.</p> : null}
-        {recap.ask && <p dir="auto" className={`fh-recap-ask ${heCls(recap.ask) ?? ''}`}><b>Think about it:</b> {recap.ask}</p>}
-        {recap.text && <button className="fh-recap-go" onClick={() => { const n = recap.n; setRecap(null); setCur(n); lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }}>Take me to the line</button>}
-        <div className="ai-note left">Written by AI · AI makes mistakes</div>
-      </div>}
+      {catchN != null && <span key={`${base}:${catchN}`}><CatchUp base={base} n={Math.min(Math.max(1, catchN), total || catchN)} all={catchAll} onWords={setLit} onClose={() => setCatchN(null)} onGo={(n) => { setCatchN(null); setCur(n); window.setTimeout(() => lineEl(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 80); }} /></span>}
     </>,
     document.body,
   );

@@ -16,7 +16,6 @@ import MyButtonBox from './MyButtonBox';
 import MapPeek from './MapPeek';
 import Taitch from './Taitch';
 import LearnWoven from './LearnWoven'; // Nov 18: the woven Learn with me (the older one is kept in LearnWithMe.tsx)
-import LineChat from './LineChat';
 import Clamp from './Clamp';
 import Elsewhere from './Elsewhere';
 import ByHeart from './ByHeart';
@@ -26,12 +25,12 @@ import HalachaTrail from './HalachaTrail';
 import ListenBox from './ListenBox';
 import Stepped, { StepExplain, stepsPiece } from './Stepped';
 import WordBox, { wordAt } from './WordBox';
-import { ExplainBox, IdeasBox, SourcesBox, hasIdeas, sourcesCount, type Groups } from './LineExtras';
+import { IdeasBox, SourcesBox, hasIdeas, sourcesCount, type Groups } from './LineExtras';
 import { useBackLayer } from '@/lib/back';
 import { tintStatus, shaded } from '@/lib/statusTint';
 import type { SourceData } from '@/lib/db';
 import Library, { jumpLibrary, libraryTrail } from './Library';
-import type { Settings } from '@/lib/config';
+import { beforeOf, setBefore, type Settings } from '@/lib/config';
 import { stripNikud, yeshivishEnglish, heShower } from '@/lib/hebrew';
 import { nextSection, prevSection, sectionWord } from '@/lib/refs';
 import { useIntro, useLineIntros, useOutline, usePshat, useTargum } from './useOutline';
@@ -39,7 +38,6 @@ import { AiNotes, LineIntro, PshatInline, isHebText } from './AiNote';
 import { useFlow, flowTags, MARK } from './useFlow';
 import SayIt from './SayIt';
 import { getOfflineText, putText } from '@/lib/offlineStore';
-import { BigPictureBox } from './BigPicture';
 import FocusHelp from './FocusHelp';
 import { setVoiceGuide } from '@/lib/voiceGuide';
 
@@ -182,7 +180,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // as a tap on a line of this amud (before, it took a second tap).
   const pickAfter = useRef<{ ref: string; i: number } | null>(null);
   useEffect(() => {
-    setOpen(new Set()); setComm({}); setXOpen(new Set()); setCOpen(new Set()); setHeartOpen(new Set()); setWordOn(null); setIOpen(new Set()); setBOpen(null); setTopOpen(null);
+    setOpen(new Set()); setComm({}); setHeartOpen(new Set()); setWordOn(null); setIOpen(new Set()); setBOpen(null); setTopOpen(null);
     const want = pickAfter.current;
     // Nov 26: coming back from Settings (or a redraw): the line he had tapped, and the lines he had opened, stay so.
     let back: { p?: number | null; o?: number[] } | null = null;
@@ -192,7 +190,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     // Coming back to a text: the AI boxes you had open on it (Explain, Chat, Ideas) open again (Nov 13).
     if (src?.ref) try {
       const v = JSON.parse(localStorage.getItem(`chavrusa-aiopen:${src.ref}`) ?? 'null');
-      if (v) { setXOpen(new Set(v.x ?? [])); setCOpen(new Set(v.c ?? [])); setIOpen(new Set(v.i ?? [])); }
+      if (v) setIOpen(new Set(v.i ?? []));
     } catch { /* optional */ }
   }, [selected, src?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // Nov 26: remember them for this tab
@@ -312,8 +310,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   }, [src?.ref, isComm, connTry]);
   // Explain and Sources under a line (Settings → Extras, both on unless switched off): which lines have them open, and
   // what Sefaria links to each line of this amud / perek (fetched once per amud / perek; free).
-  const [xOpen, setXOpen] = useState<Set<number>>(new Set());
-  const [cOpen, setCOpen] = useState<Set<number>>(new Set()); // the line chats open
   const [heartOpen, setHeartOpen] = useState<Set<number>>(new Set()); // "Learn by heart" open on these lines
   const flowEl = useCallback(() => bodyRef.current?.querySelector('.sefer-flow') as HTMLElement | null, []);
   const [listenOpen, setListenOpen] = useState(false); // "Listen to the daf" at the top of the Sefer
@@ -323,15 +319,14 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // "Where it goes" (Nov 16): Sources, Elsewhere, Halacha and the map for a line, in one box with tabs.
   const [wOpen, setWOpen] = useState<number | null>(null);
   const [wTab, setWTab] = useState<'sources' | 'elsewhere' | 'halacha'>('sources');
-  const [chatAsk, setChatAsk] = useState<{ i: number; q: string } | null>(null); // a question the ✦ sends into a line's Chat
   useEffect(() => { // remember the open AI boxes on this text (above)
     if (!src?.ref) return;
     try {
       const k = `chavrusa-aiopen:${src.ref}`;
-      if (xOpen.size + cOpen.size + iOpen.size) localStorage.setItem(k, JSON.stringify({ x: [...xOpen], c: [...cOpen], i: [...iOpen] }));
+      if (iOpen.size) localStorage.setItem(k, JSON.stringify({ i: [...iOpen] }));
       else localStorage.removeItem(k);
     } catch { /* optional */ }
-  }, [xOpen, cOpen, iOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [iOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // The learner's own buttons (Settings → Extras → My buttons): which is open on which line ("line|id"), and at the top.
   const [bOpen, setBOpen] = useState<string | null>(null);
   const [topOpen, setTopOpen] = useState<string | null>(null);
@@ -495,6 +490,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   // the amud makes them for it (then the markers show, tap one to read it). An amud he asked for is remembered.
   const [asked, setAsked] = useState<Record<string, true>>(() => { try { return JSON.parse(localStorage.getItem('chavrusa-ai-asked') || '{}'); } catch { return {}; } });
   const ask = (k: string) => setAsked((a) => { const n = { ...a, [k]: true as const }; try { localStorage.setItem('chavrusa-ai-asked', JSON.stringify(n)); } catch { /* optional */ } return n; });
+  const before = beforeOf(settings), stepsOn = before === 'step'; // Dec 22: Before I read: each step, each line, or nothing
   const wantSteps = (ref?: string) => !!ref && (settings.stepsMode !== 'tap' || !!asked[`s|${ref}`]);
   const wantPshat = (ref?: string) => !!ref && (settings.pshatMode !== 'tap' || !!asked[`p|${ref}`]);
   useEffect(() => { // once: Steps and Pshat move to "Tap to show" (the learner's choice, Nov 30)
@@ -504,16 +500,16 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       if (settings.stepsMode !== 'tap' || settings.pshatMode !== 'tap') window.dispatchEvent(new CustomEvent('chavrusa-settings', { detail: { stepsMode: 'tap', pshatMode: 'tap' } }));
     } catch { /* optional */ }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const outline = useOutline(src?.ref, !!settings.outline && settings.lineAi !== 'off' && wantSteps(src?.ref));
+  const outline = useOutline(src?.ref, stepsOn && settings.lineAi !== 'off' && wantSteps(src?.ref));
   // Nov 30: his own names for the steps of this page (✎ on a step), kept for good.
   const [moveNames, setMoveNames] = useState<Record<string, string>>({});
   useEffect(() => {
     setMoveNames({});
-    if (!src?.ref || !settings.outline) return;
+    if (!src?.ref || !stepsOn) return;
     let gone = false;
     fetch(`/api/movename?ref=${encodeURIComponent(src.ref)}`).then((r) => r.json()).then((d) => { if (!gone) setMoveNames(d.names ?? {}); }).catch(() => {});
     return () => { gone = true; };
-  }, [src?.ref, settings.outline]);
+  }, [src?.ref, stepsOn]);
   const nameMove = (line: number, k: number, name: string) => {
     if (!src?.ref) return;
     setMoveNames((m) => { const n = { ...m }; if (name) n[`${line}:${k}`] = name; else delete n[`${line}:${k}`]; return n; });
@@ -725,7 +721,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         // open under the lines (Explain, the line's chat, Sources, Ideas…), so reopening the app comes back right here.
         if (s2 === src && n) {
           const arr = (x: Set<number>) => Array.from(x);
-          try { localStorage.setItem('chavrusa-spot', JSON.stringify({ ref: src.ref, line: n, off: Math.round(top - el.getBoundingClientRect().top), x: arr(xOpen), c: arr(cOpen), i: arr(iOpen), b: bOpen, at: Date.now() })); } catch { /* */ }
+          try { localStorage.setItem('chavrusa-spot', JSON.stringify({ ref: src.ref, line: n, off: Math.round(top - el.getBoundingClientRect().top), i: arr(iOpen), b: bOpen, at: Date.now() })); } catch { /* */ }
         }
       }, 800);
     }
@@ -761,8 +757,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     if (!spot || spot.ref !== src.ref || Date.now() - spot.at > 14 * 86400_000 || (src.focus && Math.abs(src.focus - spot.line) > 1)) return;
     const s0 = spot;
     const set = (a?: number[]) => new Set((a ?? []).filter((k) => k >= 0 && k < src.he.length));
-    if (s0.x?.length) setXOpen(set(s0.x));
-    if (s0.c?.length) setCOpen(set(s0.c));
     if (s0.i?.length) setIOpen(set(s0.i));
     if (s0.b) setBOpen(s0.b);
     const put = () => {
@@ -1051,14 +1045,14 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     if (!pairs) return pairs;
     const hs = heSentences(line); return a.length === hs.length ? hs.map((he, k) => ({ ...pairs[0], he, en: a[k] })) : pairs;
   };
-  const nextOutline = useOutline(nextSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!nextSrc && wantSteps(nextSrc?.ref));
-  const prevOutline = useOutline(prevSrc?.ref, !!settings.outline && settings.lineAi !== 'off' && !!prevSrc && wantSteps(prevSrc?.ref));
+  const nextOutline = useOutline(nextSrc?.ref, stepsOn && settings.lineAi !== 'off' && !!nextSrc && wantSteps(nextSrc?.ref));
+  const prevOutline = useOutline(prevSrc?.ref, stepsOn && settings.lineAi !== 'off' && !!prevSrc && wantSteps(prevSrc?.ref));
   const nextPshat = usePshat(nextSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!nextSrc && wantPshat(nextSrc?.ref));
   const prevPshat = usePshat(prevSrc?.ref, !!settings.pshat && settings.lineAi === 'all' && !!prevSrc && wantPshat(prevSrc?.ref));
   const introOn = settings.amudIntro !== false;
   const intro = useIntro(src?.ref, introOn && !isComm);
   // Dec 21: the written Big picture first: an Intro before every line, where we are and what's coming up.
-  const liOn = settings.lineIntro !== false;
+  const liOn = before === 'line';
   const lineIntros = useLineIntros(src?.ref, liOn && !isComm);
   const nextLineIntros = useLineIntros(nextSrc?.ref, liOn && !!nextSrc);
   const prevLineIntros = useLineIntros(prevSrc?.ref, liOn && !!prevSrc);
@@ -1114,7 +1108,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     r.t = now; r.timer = window.setTimeout(() => { r.timer = null; run(); }, 300);
   }
   const dbl = embedded && !!onDoubleTap;
-  // Nov 16: a double tap inside the boxes under a line (Full depth explanation, Back and forth, Where it goes, a
+  // Nov 16: a double tap inside the boxes under a line (Where it goes, a
   // commentary) also goes in and out of full screen; those boxes keep single taps to themselves.
   const boxTap = useRef(0);
   const dblDone = useRef(false);
@@ -1245,16 +1239,13 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   const hubMain = (at: number | null): HubAction[] => {
     if (!src) return [];
     const c = at != null ? whereCounts(at) : null;
-    const askOn = at != null && aiX && (settings.explainLine !== false || settings.lineChat !== false);
     return [
       ...(wholeSec ? [{ label: '✦ Learn with me (I’ll lead)', run: () => setLwmAt(at != null ? at + 1 : 1) }] : []),
       ...(src.he.length ? [{ label: '🔤 Read & translate', run: () => setTaitchAt(at != null ? at + 1 : 1) }] : []), // Nov 29
       ...(src.he.length && !isComm ? [{ label: '⚡ One word at a time', run: () => setFlashAt(at != null ? at + 1 : 1) }] : []), // Dec 19
-      ...(askOn ? [{ label: '✦ Ask about this line (you lead)', run: () => { if (settings.explainLine !== false) addIn(setXOpen, at!); if (settings.lineChat !== false) addIn(setCOpen, at!); } }] : []),
       ...(at != null && c && (c.sources || c.elsewhere || c.halacha || mapOn) ? [{ label: '⇄ Where it goes', run: () => openWhere(at) }] : []),
       ...(at != null && lineX && settings.byHeart !== false && (kind === 'mishnah' || /^Pirkei Avot/.test(src.ref) || (kind === 'tanakh' && settings.byHeart === true)) ? [{ label: '🧠 By heart', run: () => addIn(setHeartOpen, at) }] : []),
       // Nov 16, Focus help: where you are, in a sentence; and a quiet call that keeps you company while you read.
-      ...(wholeSec && settings.whereWasI !== false ? [{ label: '↩ Where was I?', run: () => window.dispatchEvent(new CustomEvent('chavrusa-where', { detail: at != null ? at + 1 : undefined })) }] : []),
       ...(wholeSec && voiceLead && settings.sitWithMe !== false ? [{ label: '🎙 Sit with me while I learn', run: () => { setVoiceGuide({ mode: 'sit', at: `${src.ref.replace(/:\d+(-\d+)?$/, '')}:${at != null ? at + 1 : 1}` }); voiceLead(); } }] : []),
     ];
   };
@@ -1291,9 +1282,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
   });
   // Nov 27: for the ✦ at the end of line i: the terracotta ✦'s line choices (but Ask, which the line's ✦ has) and the
   // page's.
-  const lineBp = (i: number) => (aiX && (settings.bigPicture !== false || settings.bigPictureText !== false) && src
-    ? () => <BigPictureBox lineRef={`${src.ref}:${i + 1}`} liveOn={!!talk?.on} onTalk={onTalkAbout && talk ? (t) => onTalkAbout(src, i + 1, t) : undefined} />
-    : undefined);
   // Dec 1: 🎙 Talk it over from any ✦ result (Simple, Explain, Kashya…): the voice takes it up on that line.
   useEffect(() => {
     const go = (e: Event) => {
@@ -1328,7 +1316,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       if (!s2) return;
       d.ref = s2.ref; d.n = Number(m[2]); d.source = s2;
     };
-    // (Its own name: 'chavrusa-where' is the "Where was I?" card's, which popped up at every Talk.)
+    // (Its own name: 'chavrusa-where' was the "Where was I?" card's, which popped up at every Talk.)
     window.addEventListener('chavrusa-here', on);
     return () => window.removeEventListener('chavrusa-here', on);
   });
@@ -1339,7 +1327,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
     window.addEventListener('chavrusa-reveal', a); window.addEventListener('chavrusa-flash', b);
     return () => { window.removeEventListener('chavrusa-reveal', a); window.removeEventListener('chavrusa-flash', b); };
   });
-  const lineActs = (i: number) => () => ({ line: hubMain(i).filter((x) => !/Ask about this line/.test(x.label)).map(starWrap), page: hubMore(i).map(starWrap) });
+  const lineActs = (i: number) => () => ({ line: hubMain(i).map(starWrap), page: hubMore(i).map(starWrap) });
   const hub = src && !showLib && (aiX || hubAmud.length > 0)
     ? <>
         {/* Nov 27: the floating terracotta ✦ is gone: its choices are in the ✦ at the end of each line (lineActs). */}
@@ -1408,7 +1396,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
             <button className={`toggle ${settings.commSummary ? 'on' : ''}`} onClick={() => onSettings({ commSummary: !settings.commSummary })} title="Rashi, Tosafos… summarized in short English under each comment">Summaries {settings.commSummary ? 'on' : 'off'}</button>
           )}
           {!isComm && (
-            <button className={`toggle ${settings.outline ? 'on' : ''}`} onClick={() => onSettings({ outline: !settings.outline })} title="A one-line summary of each step, above its line">Steps {settings.outline ? 'on' : 'off'}</button>
+            <button className={`toggle ${stepsOn ? 'on' : ''}`} onClick={() => onSettings(setBefore(stepsOn ? 'off' : 'step'))} title="A short preview of each step, above its line">Steps {stepsOn ? 'on' : 'off'}</button>
           )}
           {embedded && !isComm && (
             <button className={`toggle ${settings.amudIntro !== false ? 'on' : ''}`} onClick={() => onSettings({ amudIntro: settings.amudIntro === false })}>Intro {settings.amudIntro !== false ? 'on' : 'off'}</button>
@@ -1425,8 +1413,8 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
       {/* Nov 30: one small, clear notice (not two see-through ones over the text): at the bottom, above the buttons */}
       {(() => {
         const w = src ? sectionWord(src.ref) : 'page';
-        const p1 = settings.pshat && pshat.loading && !showLib && !isComm, o1 = settings.outline && outline.loading && !showLib;
-        const failed = settings.outline && outline.failed && !outline.loading && !showLib && !isComm;
+        const p1 = settings.pshat && pshat.loading && !showLib && !isComm, o1 = stepsOn && outline.loading && !showLib;
+        const failed = stepsOn && outline.failed && !outline.loading && !showLib && !isComm;
         const say = p1 && o1 ? `Getting the steps and the pshat of this ${w} ready…` : p1 ? `Getting the pshat of this ${w} ready…` : o1 ? `Getting the steps of this ${w} ready…` : '';
         if (typeof document === 'undefined' || (!say && !failed)) return null;
         return createPortal(
@@ -1440,9 +1428,9 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
         {/* The text and its page texture scroll as one (the texture is painted on this, not on the scrolling box). */}
         <div className={`sefer-flow${src && /[\u0591-\u05AF]/.test(src.he.slice(0, 4).join(' ')) ? ' pointed' : ''}`}>
           {/* Dec 1: at the top of the amud, in the text (it scrolls away with it) */}
-          {src && !showLib && !isComm && settings.lineAi !== 'off' && ((settings.outline && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
+          {src && !showLib && !isComm && settings.lineAi !== 'off' && ((stepsOn && !wantSteps(src.ref)) || (settings.pshat && !wantPshat(src.ref))) && (
             <div className="ai-ask-bar">
-              {settings.outline && !wantSteps(src.ref) && <button type="button" onClick={() => ask(`s|${src.ref}`)}><span aria-hidden="true">✦</span> Steps of this {sectionWord(src.ref)}</button>}
+              {stepsOn && !wantSteps(src.ref) && <button type="button" onClick={() => ask(`s|${src.ref}`)}><span aria-hidden="true">✦</span> Steps of this {sectionWord(src.ref)}</button>}
               {settings.pshat && !wantPshat(src.ref) && <button type="button" onClick={() => ask(`p|${src.ref}`)}><span aria-hidden="true">✦</span> Pshat of this {sectionWord(src.ref)}</button>}
             </div>
           )}
@@ -1547,7 +1535,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
             {liOn && !isComm && lineIntros.loading && <div className="ai-note left" role="status">Writing the intros to the lines…</div>}
             {liOn && !isComm && !lineIntros.loading && lineIntros.failed && <div className="ai-note left">The intros to the lines couldn&apos;t be written just now. <button className="linklike" onClick={lineIntros.retry}>Try again</button></div>}
             {Object.keys(lineIntros.byLine).length > 0 && <div className="ai-note left">The intros to the lines are written by AI · AI makes mistakes</div>}
-            {settings.outline && Object.keys(outline.byLine).length > 0 && <div className="ai-note left">The step headings are written by AI · AI makes mistakes</div>}
+            {stepsOn && Object.keys(outline.byLine).length > 0 && <div className="ai-note left">The step headings are written by AI · AI makes mistakes</div>}
             {settings.pshat && Object.keys(pshat.byLine).length > 0 && <div className="ai-note left">The pshat notes are written by AI · AI makes mistakes · ask your rav</div>}
             {src.he.map((line, i) => {
               const isOpen = canTranslate && (showAll || open.has(i));
@@ -1584,7 +1572,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                   if (dbl) { e.stopPropagation(); tap(() => toggleLine(i, pk, atEl)); } else toggleLine(i, pk, atEl); }}>
                   {pairs
                     ? <Interlinear pairs={pairs} heClass={rashi ? 'rashi' : ''} show={heIn(i, line)?.phrases(pairs) ?? showHe} num={i + 1} marks={marks}
-                        after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /> : null)}</>) : undefined} />
+                        after={sayHere || pshIn ? (k) => (<>{pshIn && !sayHere && k === pairs.length - 1 && <PshatInline texts={pshTexts} />}{sayHere && (settings.ilBy === 'sentence' ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} piece={pairs.length > 1 ? pairs[k].he : undefined} si={pairs.length > 1 ? k + 1 : undefined} wholeToo={pairs.length > 1} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} /> : k === pairs.length - 1 ? <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} /> : null)}</>) : undefined} />
                     : uw && isOpen && !isComm ? underGrid(src.ref, i, line, en) : <div className={`he ${rashi ? 'rashi' : ''}`}>{heIn(i, line)?.whole() ?? showHe(line)}<span className="num">{i + 1}</span></div>}
                   {isComm && ownGists?.ref === src.ref && ownGists.list[i] && <div className="gist"><span>AI summary</span> {ownGists.list[i]}</div>}
                   {settings.notes !== false && (() => {
@@ -1623,7 +1611,6 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                         {mkLines.has(i) && all.length >= 2 && settings.lineAi !== 'off' && !/ on /i.test(src.ref) && (
                           <MachlokesHint lineRef={partRef(i)} nice={nice} onOpen={(t) => { const x = lineComms(i).find((y) => y.title === t || nice(y.title) === t); if (x) openLinked(i, x); }} />
                         )}
-                        {/* Nov 27: Big picture is in the line's ✦ now (one button: read, hear, talk). */}
                         {conns === null && !fallback.length && i === 0 && connState === 'loading' && <span className="muted comm-note">Finding commentaries…</span>}
                         {conns === null && i === 0 && connState === 'failed' && (
                           <button className="comm-btn more" onClick={() => setConnTry((n) => n + 1)}>Couldn't load commentaries · try again</button>
@@ -1643,9 +1630,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       ))}
                     </div>
                   )}
-                  {xOpen.has(i) && <ExplainBox lineRef={partRef(i)} onClose={() => flipIn(setXOpen, i)} />}
                   {wordOn?.i === i && <WordBox key={`${wordOn.w}|${wordOn.at.top}|${wordOn.at.left}`} word={wordOn.w} raw={wordOn.raw} lineRef={partRef(i)} at={wordOn.at} onClose={closeWord} />}
-                  {cOpen.has(i) && <LineChat lineRef={partRef(i)} mine={settings.myQuestions} hidden={settings.hideQuestions} onClose={() => flipIn(setCOpen, i)} ask={chatAsk?.i === i ? chatAsk.q : undefined} onAsked={() => setChatAsk(null)} onVoice={talk && onPoint && src && !/:\d+(-\d+)?$/.test(src.ref) ? () => { onPoint(src, i + 1); if (!talk.on) talk.toggle(); } : undefined} />}
                   {bOpen?.startsWith(`${i}|`) && (() => { const b = lineButtons.find((x) => x.id === bOpen.slice(bOpen.indexOf('|') + 1)); return b ? <MyButtonBox key={b.id} id={b.id} name={b.name} refText={partRef(i)} onClose={() => setBOpen(null)} /> : null; })()}
                   {iOpen.has(i) && rel?.ref === src.ref && rel.lines[partNum(i)] && (
                     <IdeasBox groups={rel.lines[partNum(i)]} lineRef={partRef(i)} onClose={() => flipIn(setIOpen, i)} />
@@ -1703,16 +1688,17 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                             const gk = src ? `${src.ref}|${c.title}` : '';
                             return (
                               <div key={k2} className="comm-line">
-                                {/* A long piece can be broken into its steps: Tosafos always (Extras → Tosafos steps); any other meforesh when Steps is on. */}
-                                {stepsPiece(pt.he) && (settings.tosSteps !== false || settings.outline)
-                                  ? <Stepped refText={pt.ref}>{pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}</Stepped>
-                                  : pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}
-                                {/* Nov 30: a short piece (most of Rashi) has no steps: ✦ Explain on the whole piece, then Ask */}
-                                {!stepsPiece(pt.he) && pt.he.some(Boolean) && <StepExplain refText={pt.ref} steps={[{ label: c.title ?? label, he: stripNikud(pt.he.join(' ')), en: '' }]} k={0} />}
+                                {/* Dec 22: the summary comes first: the point of the piece, then its words. */}
                                 {settings.commSummary && c.title && (gists[pt.ref] ? <div className="gist"><span>AI summary</span> {gists[pt.ref]}</div>
                                   : gistState[gk] === 'loading' ? <div className="gist muted">Summarizing…</div>
                                   : gistState[gk] === 'failed' ? <div className="gist muted">Couldn&apos;t summarize this. <button className="linklike" onClick={() => { setGistState((g) => { const n = { ...g }; delete n[gk]; return n; }); wantGists(c.title!); }}>Try again</button></div>
                                   : null)}
+                                {/* A long piece can be broken into its steps: Settings → Steps on the commentaries. */}
+                                {stepsPiece(pt.he) && settings.tosSteps !== false
+                                  ? <Stepped refText={pt.ref} title={c.title} section={src?.ref} sumOn={!!settings.commSummary}>{pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}</Stepped>
+                                  : pt.he.map((h, k3) => <div key={k3} className="he rashi"><Dibbur text={settings.nikud ? h : stripNikud(h)} /></div>)}
+                                {/* Nov 30: a short piece (most of Rashi) has no steps: ✦ Explain on the whole piece, then Ask */}
+                                {!stepsPiece(pt.he) && pt.he.some(Boolean) && <StepExplain refText={pt.ref} steps={[{ label: c.title ?? label, he: stripNikud(pt.he.join(' ')), en: '' }]} k={0} />}
                                 {/* Sefaria's translation: always shown when summaries are off; with summaries on, one tap away. */}
                                 {pt.en.some(Boolean) && (settings.commSummary && c.title
                                   ? (trOpen.has(`${k}#${k2}`)
@@ -1739,7 +1725,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                       if ((e.target as HTMLElement).closest('button')) return;
                       if (window.getSelection()?.toString()) return; // words being selected for a color mark
                       if (dbl) tap(() => toggleLine(i)); else toggleLine(i); }}>
-                      {en ? <>{uw && !isComm ? null : src.enB?.[i] ? <BoldEn text={src.enB[i]} /> : yeshivishEnglish(en)}{pshIn && !sayHere && <PshatInline texts={pshTexts} />}{sayHere && !settings.sbs && <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} />}</> : aiText[key] ? (
+                      {en ? <>{uw && !isComm ? null : src.enB?.[i] ? <BoldEn text={src.enB[i]} /> : yeshivishEnglish(en)}{pshIn && !sayHere && <PshatInline texts={pshTexts} />}{sayHere && !settings.sbs && <SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} />}</> : aiText[key] ? (
                         <><span className="label-ai">AI translation · AI makes mistakes</span><div>{aiText[key]}</div></>
                       ) : (
                         <span className="tr-ai"><small>No approved translation</small>
@@ -1750,7 +1736,7 @@ export default function SeferPanel({ sources, selected, onSelect, onClose, setti
                     </div>
                   )}
                   {/* Nov 29: side by side (as on Sefaria): the line's ✦ gets the whole width under both columns */}
-                  {isOpen && !pairs && sayHere && settings.sbs && en && <div className="sbs-say"><SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} bp={lineBp(i)} /></div>}
+                  {isOpen && !pairs && sayHere && settings.sbs && en && <div className="sbs-say"><SayIt shown={settings.sayMenu === 'open'} lineRef={partRef(i)} pshat={pshIn ? pshTexts : undefined} more={lineActs(i)} /></div>}
                   {tgBox(tg, i)}
                 </div>
                 {!pshIn && aiHere && <AiNotes kind="pshat" texts={pshTexts} tap={settings.pshatMode === 'tap'} keepKey={`${src.ref}:${i + 1}`} />}

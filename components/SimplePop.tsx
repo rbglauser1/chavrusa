@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isHebText } from './AiNote';
+import ReadOut from './ReadOut';
 
 export default function SimplePop({ text, line, from, onClose, onRetry, onTalk }: {
   text: string | null | 'wait' | 'err'; line?: string; from?: { left: number; top: number; right: number; bottom: number } | null; onClose: () => void; onRetry: () => void; onTalk?: (text: string) => void;
@@ -68,6 +69,7 @@ export default function SimplePop({ text, line, from, onClose, onRetry, onTalk }
           </div>
         )}
         <div className="smp-btns">
+          {ready && <ReadOut text={text as string} label="Hear it" />}{/* Dec 22: the voice reads these words */}
           {onTalk && typeof text === 'string' && text !== 'wait' && text !== 'err' && <button type="button" className="smp-talk" onClick={() => { onTalk(text); close(); }}>🎙 Talk it over</button>}
           <button type="button" className="smp-got" onClick={close}>Got it ✓</button>
         </div>

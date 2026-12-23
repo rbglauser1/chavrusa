@@ -302,7 +302,7 @@ async function sayInMyWords(b: { piece?: unknown; si?: unknown; simple?: unknown
       const toneText = t.custom ? `\n\n${customBlock(t.custom, 'your explanation')}` : t.awake ? `\n\n${AWAKE_REPLY}` : '';
       const r = await runKept({
         lang: true, model: model.id, system: `${simple ? SIMPLE : SAY}\n\n${SCOPE}${toneText}`,
-        history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}${mf}${mf}${simple ? `\n\n---\nThe whole amud, for the larger picture (English):\n${s.en.map((e, i) => `[${i + 1}]${i + 1 === n ? ' >>>' : ''} ${e.replace(/<[^>]+>/g, '').slice(0, 400)}`).join('\n').slice(0, 14000)}` : ''}` }],
+        history: [{ role: 'user', content: `${s.ref}, line ${n}\n\n${lineText(s.he, s.en, n)}${piece ? `\n\n---\nJust this sentence of line ${n}:\n${stripNikud(piece)}` : ''}${mf}${simple ? `\n\n---\nThe whole amud, for the larger picture (English):\n${s.en.map((e, i) => `[${i + 1}]${i + 1 === n ? ' >>>' : ''} ${e.replace(/<[^>]+>/g, '').slice(0, 400)}`).join('\n').slice(0, 14000)}` : ''}` }],
         tools: [], execute: async () => '', effort: model.effort, thinking: 'disabled', maxSteps: 1, maxTokens: simple ? 900 : 1500,
       });
       await logCost({ sessionId: null, kind: simple ? 'simple' : 'say', provider: model.id.startsWith('gpt') ? 'openai' : 'anthropic', model: model.id, inputTokens: r.inputTokens, outputTokens: r.outputTokens, costUsd: costUsd(model, r.inputTokens, r.outputTokens) }).catch(() => {});

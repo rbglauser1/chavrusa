@@ -6,7 +6,7 @@
 // nikud, and the size of the Hebrew and the English. Nov 24: the meforshim (tap a line / under every line) and the
 // ✦ AI buttons on the lines (every line / the line I tap / off). "All settings" for the rest.
 import { useEffect, useRef } from 'react';
-import { EN_LAYOUTS, enLayoutOf, isSefariaLook, sefariaLook, setEnLayout, type Settings, SIZE_RANGE } from '@/lib/config';
+import { BEFORE, beforeOf, setBefore, EN_LAYOUTS, enLayoutOf, isSefariaLook, sefariaLook, setEnLayout, type Settings, SIZE_RANGE } from '@/lib/config';
 
 type Opt<T extends string> = [T, string][];
 function Row<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: Opt<T>; onPick: (v: T) => void }) {
@@ -84,7 +84,7 @@ export default function QuickLook({ settings: s, onSet, onAll, onClose }: { sett
       <Row label="Meforshim and ✦ AI buttons" value={s.autoComms && (s.lineAi ?? 'all') === 'all' && s.sayMenu === 'open' ? 'all' : !s.autoComms && s.lineAi === 'tap' && s.sayMenu !== 'open' ? 'tap' : ('' as 'all')}
         options={[['tap', 'When I tap a line'], ['all', 'Always shown']]} onPick={(v) => onSet(v === 'all' ? { autoComms: true, lineAi: 'all', sayMenu: 'open', sayIt: true } : { autoComms: false, lineAi: 'tap', sayMenu: 'tap', sayIt: true })} />
       <Row label="💡 Explain opens" value={s.explainAt ?? 'inline'} options={[['inline', 'Under the line'], ['bubble', 'Bubble'], ['sheet', 'From below']]} onPick={(v) => onSet({ explainAt: v as 'inline' | 'sheet' | 'bubble' })} />
-      <Row label="✦ Intro before each line" value={s.lineIntro !== false ? 'on' : 'off'} options={onOff} onPick={(v) => onSet({ lineIntro: v === 'on' })} />
+      <Row label="✦ Before I read" value={beforeOf(s)} options={BEFORE} onPick={(v) => onSet(setBefore(v))} />
       <Row label="✦ Color the give and take" value={s.flowColors ? 'on' : 'off'} options={onOff} onPick={(v) => onSet({ flowColors: v === 'on' })} />
       {kind === 'mishnah' && <>
         <Row label="Bartenura in its place" value={s.bartInPlace ?? 'off'} options={[['off', 'Off'], ['shown', 'Always'], ['button', 'Button']]} onPick={(v) => onSet({ bartInPlace: v as 'off' | 'shown' | 'button' })} />

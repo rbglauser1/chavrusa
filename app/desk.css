@@ -327,6 +327,15 @@ html:is([data-look='clay'])[data-paper='night'] .seg button.on {
 .cu-mine li span { display: inline-block; min-width: 52px; color: var(--soft); font: 12px var(--f-ui); }
 .cu-go { display: block; width: 100%; margin: 18px 0 8px; padding: 12px 18px; border: 1px solid var(--fun-line, #C9D6EA); border-radius: 14px; background: var(--fun-soft, #E8EEF7); color: var(--fun-a, #2F5F9E); font: 600 15px var(--f-ui); cursor: pointer; }
 [data-paper='night'] .cu-go { background: #1c2738; color: #a9c4ea; border-color: #34465f; }
+.cu-now-ask { margin-top: 8px !important; }
+.cu-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cu-two .cu-go { padding: 12px 10px; }
+.cu-morehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+.cu-morehead h4 { margin: 0; }
+.smp-btns .readout { margin: 0; }
+.go-deeper > .sayit-ex-label { min-height: 32px; margin: 0; line-height: 24px; }
+.go-deeper .lx-p { margin: 0 0 8px; }
+.gist.stepped-sum { margin: 2px 0 10px; }
 .cu-wait, .cu-err { margin: 18px 0; color: var(--soft); font: 15px var(--f-ui); }
 .cu-err { color: #b3261e; }
 

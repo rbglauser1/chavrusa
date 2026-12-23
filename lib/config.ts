@@ -475,10 +475,6 @@ export interface Settings {
   halachaTrail?: boolean;   // a Halacha button on each line: from the Gemara to the Rambam, Shulchan Aruch and Mishnah Berurah (components/HalachaTrail); default on
   tosSteps?: boolean;       // a Steps button on each long Tosafos: the piece cut into its steps, punctuated (app/api/commsteps); default on
   wordTap?: boolean;        // tap a word in an open line for its meaning (Jastrow / BDB via Sefaria, app/api/word); default on
-  myQuestions?: string[];
-  hideQuestions?: string[];  // Back and forth: suggested questions the learner took out (Nov 15)  // Back and forth: the learner's own questions, added to the suggested ones (Nov 15)
-  lineChat?: boolean;       // a Chat button by each line: a written chat with the AI on that line (app/api/linechat); default on
-  explainLine?: boolean;    // an Explain button by each line's meforshim (AI, app/api/explain); default on
   lineSources?: boolean;    // a Sources button by each line's meforshim (Sefaria's links, app/api/related); default on
   review?: boolean;         // review questions to test himself on an amud or perek (app/api/review)
   chazara?: boolean;        // review of what was learned, on Home (app/api/chazara)
@@ -506,7 +502,7 @@ export interface Settings {
   oneLine?: boolean;    // Nov 16, Focus help: one line at a time (the rest faint; Next / Back, or swipe)
   glowLine?: boolean;   // Nov 16, Focus help: a soft glow on the line you're on
   wins?: boolean;       // Nov 16, Focus help: small wins (a quiet ✓ after each Step…) and the days in a row (on unless off)
-  whereWasI?: boolean;  // Nov 16, Focus help: "Where was I?" in the ✦, and offered after 3 minutes away (on unless off)
+  whereWasI?: boolean;  // Nov 16, Focus help: "Remind me" (Catch me up) offered after 3 minutes away (on unless off)
   homeStart?: boolean; // Nov 29: ✨ Help me get started on Home: one switch for all the ways in (on unless off)
   fiveMin?: boolean;    // Nov 16, Focus help: "Just 5 minutes" on Home (on unless off)
   fiveLen?: number;     // Nov 17: how many minutes that button gives (2, 5, 10, 15, 20, 30; default 5)
@@ -529,8 +525,6 @@ export interface Settings {
   customToneId?: string; // which of them is in use
   customTone?: string; // Nov 18: the learner's own tone, in his words (used when lwTone is 'custom') // Nov 18: Learn with me's tone: "Wake me up" (a mix of voices, default) or Calm
   spelling?: 'yeshivish' | 'modern'; // Nov 18: names spelled Shabbos/Brachos (default) or as in Sefaria (Shabbat/Berakhot)
-  bigPictureText?: boolean; // Nov 17: ✦ Big picture under a line, written (a short note to read)
-  bigPicture?: boolean; // Nov 17: 🔊 Big picture under a line: the voice says where the line stands in the sugya, then stops
   learnerName?: string; // Nov 28: the learner's name, used now and then, casually (calls and replies)
   learnerSay?: string; // Nov 28: how his name is said (from his recording, or typed), e.g. RAH-fee
   sayHide?: string[]; // Nov 27: ✦ buttons hidden altogether (ids from lib/sayPrefs)
@@ -683,7 +677,7 @@ export const SIZE_RANGE = { he: [14, 64], comm: [12, 48], en: [12, 44], ai: [12,
 
 // Dec 21: a key missing here is never saved on the server (Big picture first never reached the voice; the newer reader
 // choices only lived on the phone): every new optional setting goes in this list.
-export const OPTIONAL_SETTING_KEYS = ['bigFirst', 'lineIntro', 'bartInPlace', 'bartInPlaceAs', 'underWord', 'enFix', 'underSrc', 'ilAiAll', 'phCenter', 'playfulIcons', 'welcomeBack', 'sayLayout', 'mgMeforshimNach', 'explainAt', 'sbs', 'homeStart', 'learnerName', 'learnerSay', 'voiceLang', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'bigPictureText', 'bigPicture', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiLang', 'partGap', 'sideMargin', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'explainLine', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'lineChat', 'myQuestions', 'hideQuestions', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
+export const OPTIONAL_SETTING_KEYS = ['bigFirst', 'lineIntro', 'bartInPlace', 'bartInPlaceAs', 'underWord', 'enFix', 'underSrc', 'ilAiAll', 'phCenter', 'playfulIcons', 'welcomeBack', 'sayLayout', 'mgMeforshimNach', 'explainAt', 'sbs', 'homeStart', 'learnerName', 'learnerSay', 'voiceLang', 'sayHide', 'sayMenu', 'lineAi', 'sayIt', 'flowColors', 'ilBy', 'callFace', 'lwView', 'lwLook', 'lwDeepTogether', 'homeBg', 'customTones', 'customToneId', 'customTone', 'lwTone', 'spelling', 'stepsMode', 'pshatMode', 'pshat', 'homeOneLine', 'homeStreak', 'windowSize', 'windowDark', 'focusMode', 'spotlight', 'aiHeFont', 'aiSize', 'aiLang', 'partGap', 'sideMargin', 'keptModel', 'notebookPins', 'myButtons', 'disclaimer2', 'billing', 'billingSince', 'lineSources', 'mapComms', 'ilEn', 'darkCall', 'wordTap', 'tosSteps', 'listenDaf', 'halachaTrail', 'elsewhere', 'byHeart', 'marks', 'sourceSheet', 'daySummary', 'timeGoal', 'justify', 'paper', 'autoScrollBtn', 'mussarAngle', 'followLead', 'showSteinsaltz', 'mySeforim', 'diag', 'oneLine', 'glowLine', 'wins', 'whereWasI', 'fiveMin', 'sitWithMe', 'sitCheck', 'amudBar', 'goal', 'readAlong', 'quietMode', 'fiveLen', 'paperTex', 'teasers', 'leftQ', 'homeTeaser'] as const;
 
 export const OWNER_ID = 'owner';
 
@@ -785,6 +779,14 @@ export function styleForChat(s: { style?: string; customStyles?: CustomStyle[] |
 
 // Dec 21: where the English goes, as ONE choice (Aa and Settings → Page layout). It was three switches that could
 // contradict each other (by phrase and under each word both on: only one of them showed).
+// Dec 22: "Before I read": one choice for what comes before the words, in place of two switches (Steps, and the Intro
+// before each line) that did nearly the same job and, both on, introduced the first line of each step twice.
+export type Before = 'off' | 'step' | 'line';
+export const BEFORE: [Before, string][] = [['off', 'Nothing'], ['step', 'Each step'], ['line', 'Each line']];
+export const beforeOf = (s: { lineIntro?: boolean; outline?: boolean }): Before => (s.lineIntro !== false ? 'line' : s.outline ? 'step' : 'off');
+// (Choosing Each step shows them at once; Settings can still make them wait for a tap.)
+export const setBefore = (v: Before): Partial<Settings> => ({ lineIntro: v === 'line', outline: v === 'step', ...(v === 'step' ? { stepsMode: 'auto' as const } : {}) });
+
 export type EnLayout = 'line' | 'sentence' | 'phrase' | 'under';
 export const EN_LAYOUTS: [EnLayout, string][] = [['line', 'Under the line'], ['sentence', 'By sentence'], ['phrase', 'By phrase'], ['under', 'Under each word']];
 export function enLayoutOf(s: Settings): EnLayout {

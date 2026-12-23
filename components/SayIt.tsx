@@ -5,13 +5,14 @@
 // Nov 23: "✦ In my words?" at the end of a line (or of each sentence, in Sentence by sentence): one tap, and the
 // chavrusa says what it means and what it is doing, in its own plain words (made once and kept); under it, a box to
 // ask a follow-up (and another, and another), answered right there. Settings → The AI → The ✦ and its tools, and Aa.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import SimplePop from './SimplePop';
 import ExplainPop from './ExplainPop';
 import MicDictate from './MicDictate';
 import { isHebText } from './AiNote';
 import SugyaChart from './SugyaChart';
+import { GoDeeper } from './LineExtras';
 import ExplainSheet from './ExplainSheet';
 import { useBackLayer } from '@/lib/back';
 import { useKept, wasKept } from '@/lib/uiKeep';
@@ -48,14 +49,13 @@ const DEEPER: [string, string][] = [['kashya', 'Kashya'], ['kashyamf', 'Meforshi
 type Ex = { text?: string; sources?: string[]; err?: string; shown?: boolean; draft?: string; wait?: boolean };
 
 // Nov 27: the terracotta ✦ is gone; what it had that the line's ✦ didn't comes here: for the line (Learn with me from
-// here, Where it goes, By heart, Where was I?, Sit with me) and for the page (Sugya map, Ask about the whole page,
+// here, Where it goes, By heart, Sit with me) and for the page (Sugya map, Ask about the whole page,
 // Review, Listen, Source sheet, your own buttons). Given by the reader (SeferPanel), only on the line's last ✦.
 export type MoreActs = { line: { label: string; run: () => void }[]; page: { label: string; run: () => void }[] };
-export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more: acts, bp }: { lineRef: string; piece?: string; si?: number; noChart?: boolean; pshat?: string[]; shown?: boolean; wholeToo?: boolean; more?: () => MoreActs; bp?: () => ReactNode }) {
+export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more: acts }: { lineRef: string; piece?: string; si?: number; noChart?: boolean; pshat?: string[]; shown?: boolean; wholeToo?: boolean; more?: () => MoreActs }) {
   // Nov 27: every choice on every ✦, and the repeats folded together: Whole line is inside In my words; Sharp kashya
   // inside Kashya; Rashi vs Tosafos inside Meforshim; the Sugya map inside the Sugya chart; one Big picture (read,
   // hear, talk) instead of two buttons under the line.
-  const [bpOpen, setBpOpen] = useKept(`say:${lineRef}:${si ?? 0}:bp`, false);
   // Nov 26: in Sentence by sentence, the last sentence also offers the whole line's In my words: the same one made
   // (and kept) when the English is shown alone, so switching views shows what was already made.
   const K = `say:${lineRef}:${si ?? 0}`; // Nov 26: what's open here, and what came back, stays when he goes to Settings and back
@@ -108,6 +108,11 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     setExp((v) => !v);
   };
   const expText = (): string => (lvl === 'simple' ? (simple && simple !== 'wait' && simple !== 'err' ? simple : '') : lvl === 'plain' ? (wholeOpen && typeof whole === 'string' && whole !== 'wait' && whole !== 'err' ? whole : text ?? '') : (pshat ?? []).join('\n'));
+  // Dec 22: ＋ Go deeper, at the end of Explain: the whole line with the other meforshim and the sources, each tappable
+  // (it was "Full depth", which no button opened any more). Only on a line of a sefer, not of his own.
+  const [full, setFull] = useKept(`${K}:full`, false);
+  const [fullText, setFullText] = useState('');
+  const fullRef = lm && !/^Mine /.test(lineRef) && !/ on /i.test(lineRef) ? `${lm[1]}:${lm[2]}` : null;
   const [thread, setThread] = useKept<QA[]>(`${K}:thread`, []);
   const [q, setQ] = useState('');
   const inp = useRef<HTMLTextAreaElement | null>(null);
@@ -183,7 +188,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
     setThread((t) => [...t, { q: qq, a: null }]); setQ('');
     const put = (a: string, bad = false) => setThread((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, a, bad } : x)));
     const more = exOrder.map((k) => (ex[k]?.text ? `\n${DEEPER.find((d) => d[0] === k)?.[1]}: ${ex[k]!.text}` : '')).join('');
-    post({ ask: qq, card: `${piece ? `The sentence: ${piece}\n` : ''}${exp && expText() ? `What you told him about it (${lvl === 'simple' ? 'in simple words' : lvl === 'move' ? 'the pshat of the whole move' : 'plainly'}): ${expText()}\n` : ''}${more}` || '(He asks about this line.)', thread: before })
+    post({ ask: qq, card: `${piece ? `The sentence: ${piece}\n` : ''}${exp && expText() ? `What you told him about it (${lvl === 'simple' ? 'in simple words' : lvl === 'move' ? 'the pshat of the whole move' : 'plainly'}): ${expText()}\n${full && fullText ? `Going deeper you told him: ${fullText}\n` : ''}` : ''}${more}` || '(He asks about this line.)', thread: before })
       .then((d) => (d.text ? put(d.text) : put(d.error || 'It couldn’t answer just now.', true)))
       .catch(() => put('It couldn’t answer just now.', true));
   };
@@ -287,6 +292,9 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           </>}
           {lvl === 'move' && (pshat ?? []).map((t, k) => { const h = isHebText(t); return <span key={k} className={`pshat ${h ? 'he-note' : ''}`} dir={h ? 'rtl' : 'ltr'}>{t}</span>; })}
           {talkBtn(lvl === 'move' ? 'Whole move' : 'Explain', expText())}
+          {fullRef && lvl === 'plain' && !!expText() && (full
+            ? <GoDeeper lineRef={fullRef} onText={setFullText} onClose={() => setFull(false)} />
+            : <button type="button" className="sayit-inner" onClick={() => setFull(true)}>＋ Go deeper, with sources</button>)}
           {thread.map((x, i) => {
             const h = !!x.a && isHebText(x.a);
             return (
@@ -324,7 +332,7 @@ export default function SayIt({ lineRef, piece, si, pshat, shown, wholeToo, more
           <div className="sx-head"><span>💡 Explain<small>{place}</small></span><button type="button" onClick={() => setExp(false)} aria-label="Close">×</button></div>
           {expBox}
         </div>, deskSlot)}
-      {chart && <SugyaChart refText={chartRef} title={/\d+[ab]$/.test(chartRef) ? 'Sugya chart' : /^Mishnah |^[A-Z][A-Za-z' ]+ \d+$/.test(chartRef) ? 'Perek chart' : 'Chart'} here={chartHere} total={chartTotal.current} onGo={goChartLine} onClose={() => setChart(false)} extra={bp ? bp() : undefined} />}
+      {chart && <SugyaChart refText={chartRef} title={/\d+[ab]$/.test(chartRef) ? 'Sugya chart' : /^Mishnah |^[A-Z][A-Za-z' ]+ \d+$/.test(chartRef) ? 'Perek chart' : 'Chart'} here={chartHere} total={chartTotal.current} onGo={goChartLine} onClose={() => setChart(false)} />}
       {(exOrder.length > 0 || (!exp && (anyText || askOpen))) && (
         <span className="sayit-box sayit-more" role="region" aria-label="Go deeper">
           {exOrder.map((k) => {

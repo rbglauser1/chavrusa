@@ -94,7 +94,6 @@ const TAG: Record<string, string> = { kashya: 'Kashya', answer: 'Answer', reject
 export default function SugyaChart({ refText, title, here, total, onGo, onClose, extra }: {
   refText: string; title: string; here: number; total: number; onGo: (line: number) => void; onClose: () => void; extra?: ReactNode;
 }) {
-  const [lineBig, setLineBig] = useState(false); // Nov 29: this line in the big picture (was its own ✦ button)
   const [data, setData] = useState<ChartData | null>(chartKept.get(refText) ?? null);
   const [err, setErr] = useState(false);
   const [tick, setTick] = useState(0);
@@ -142,7 +141,6 @@ export default function SugyaChart({ refText, title, here, total, onGo, onClose,
           <span className="sch-mode" role="tablist"><button className={simple ? 'on' : ''} onClick={() => pickSimple(true)}>Simple</button><button className={!simple ? 'on' : ''} onClick={() => pickSimple(false)}>Full</button></span>
           <button className="sch-x" onClick={onClose} aria-label="Close">×</button>
         </div>
-        {extra && <div className="sch-linebig"><button className="sch-linebig-btn" onClick={() => setLineBig((v) => !v)}>🔭 This line in the big picture {lineBig ? '▴' : '▾'}</button>{lineBig && <div className="sch-linebig-body">{extra}</div>}</div>}
         {!data && !err && <div className="muted sch-wait"><span className="wait-dots"><span /><span /><span /></span> Drawing the chart… (the first time on this {/\d[ab]$/.test(refText) ? 'amud' : 'perek'} takes a moment)</div>}
         {err && <div className="muted sch-wait">The chart couldn’t be made just now. <button className="linklike" onClick={() => setTick((k) => k + 1)}>Try again</button></div>}
         {data && simple && (

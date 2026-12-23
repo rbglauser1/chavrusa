@@ -2,10 +2,14 @@
 // Nov 30: 🔁 Catch me up: coming back after days away. From the bottom, in the Learn with me blue: what the sugya is
 // about, its steps so far, where you stopped, your own words on this page (your step names and notes), what's next,
 // one question, and "Start at line N". Made from the text by AI (app/api/catchup), kept per line.
+// Dec 22: it opens with the short answer, right now: the question on the table and where this line fits (what "Where was
+// I?" gave, app/api/recap), its words lit in the text; then From the beginning opens the rest. Back after days (from
+// Home), all of it opens at once.
 import { useEffect, useState } from 'react';
 import { useBackLayer } from '@/lib/back';
 import ExplainSheet from './ExplainSheet';
 import ReadOut from './ReadOut';
+import { isHebText } from './AiNote';
 
 type Data = { topic: string; sofar: string[]; stopped: string; next?: string; ask?: string };
 type Mine = { line: number; text: string };
@@ -17,7 +21,22 @@ const KIND: Record<string, { icon: string; name: string }> = {
 };
 const MODE_KEY = 'chavrusa-catchup-mode';
 
-export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: number; onGo: (n: number) => void; onClose: () => void }) {
+type Now = { text: string; ask?: string };
+export default function CatchUp({ base, n, all = false, onWords, onGo, onClose }: { base: string; n: number; all?: boolean; onWords?: (w: { line: number; phrase: string }[]) => void; onGo: (n: number) => void; onClose: () => void }) {
+  const [now, setNow] = useState<Now | null>(null);
+  const [nowErr, setNowErr] = useState(false);
+  const [nowTick, setNowTick] = useState(0);
+  const [more, setMore] = useState(all);
+  useEffect(() => {
+    let gone = false;
+    setNow(null); setNowErr(false);
+    fetch(`/api/recap?ref=${encodeURIComponent(`${base}:${n}`)}`).then((r) => r.json()).then((j) => {
+      if (gone) return;
+      if (!j.text) { setNowErr(true); return; }
+      setNow({ text: j.text, ask: j.ask }); if (j.words?.length) onWords?.(j.words);
+    }).catch(() => { if (!gone) setNowErr(true); });
+    return () => { gone = true; };
+  }, [base, n, nowTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const [d, setD] = useState<Data | null>(null);
   const [err, setErr] = useState('');
   const [mine, setMine] = useState<Mine[]>([]);
@@ -28,14 +47,14 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
   useEffect(() => {
     let gone = false;
     setErr('');
-    if (easy ? e : d) return;
+    if (!more || (easy ? e : d)) return;
     fetch(`/api/catchup?ref=${encodeURIComponent(`${base}:${n}`)}${easy ? '&simple=1' : ''}`).then((r) => r.json()).then((j) => {
       if (gone) return;
       if (easy) { if (j.error || (!j.oneliner && !j.steps?.length)) setErr(j.error || 'The refresher couldn’t be made just now.'); else setE(j); return; }
       if (j.error || (!j.topic && !j.sofar?.length)) setErr(j.error || 'The refresher couldn’t be made just now.'); else setD(j);
     }).catch(() => { if (!gone) setErr('The refresher couldn’t be made just now. Check the connection and try again.'); });
     return () => { gone = true; };
-  }, [base, n, easy]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [base, n, easy, more]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setD(null); setE(null); }, [base, n]);
   useEffect(() => {
     let gone = false;
@@ -60,7 +79,18 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
       <button type="button" role="radio" aria-checked={easy} className={easy ? 'on' : ''} onClick={() => pick(true)}>🎈 Simple</button>
     </span>
   );
-  return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · you stopped at line ${n}`} keyH="chavrusa-catchup-h" startH={78} onClose={onClose} seg={seg} body={<div className="cu-body">
+  const heb = (t?: string) => (t && isHebText(t) ? 'rtl' : 'auto');
+  return <ExplainSheet title="🔁 Catch me up" label="Catch me up" place={`${base} · line ${n}`} keyH="chavrusa-catchup-h2" startH={62} onClose={onClose} body={<div className="cu-body">
+          <section className="cu-here cu-now"><h4>Right now · line {n}</h4>
+            <p dir={heb(now?.text)}>{now ? now.text : nowErr ? <>It couldn’t be made just now. <button type="button" className="linklike" onClick={() => setNowTick((x) => x + 1)}>Try again</button></> : 'Finding your place…'}</p>
+            {now?.ask && <p className="cu-now-ask" dir={heb(now.ask)}><b>Think about it:</b> {now.ask}</p>}
+          </section>
+          {!more ? <div className="cu-two">
+            <button type="button" className="cu-go" onClick={() => setMore(true)}>From the beginning</button>
+            <button type="button" className="cu-go" onClick={() => onGo(n)}>Back to line {n} →</button>
+          </div> : <div className="cu-morehead"><h4>From the beginning</h4>{seg}</div>}
+          {!more && now && <div className="ai-note">Written by AI from the text · AI makes mistakes · ask your rav</div>}
+          {more && <>
           {(easy ? !e : !d) && !err && <p className="cu-wait">Reading back over the sugya…</p>}
           {err && <p className="cu-err">{err}</p>}
           {/* Nov 30: the voice can read it out */}
@@ -84,12 +114,13 @@ export default function CatchUp({ base, n, onGo, onClose }: { base: string; n: n
           {!easy && d && <>
             {d.topic && <section><h4>What it’s about</h4><p>{d.topic}</p></section>}
             {d.sofar.length > 0 && <section><h4>So far</h4><ol>{d.sofar.map((x, i) => <li key={i}>{x}</li>)}</ol></section>}
-            {d.stopped && <section className="cu-here"><h4>Where you stopped · line {n}</h4><p>{d.stopped}</p></section>}
+            {!now && d.stopped && <section className="cu-here"><h4>Where you stopped · line {n}</h4><p>{d.stopped}</p></section>}
             {mine.length > 0 && <section><h4>Your own words</h4><ul className="cu-mine">{mine.map((x, i) => <li key={i}><span>line {x.line}</span> {x.text}</li>)}</ul></section>}
             {d.next && <section><h4>Up next</h4><p>{d.next}</p></section>}
-            {d.ask && <section className="cu-ask"><h4>Think about it</h4><p>{d.ask}</p></section>}
+            {!now?.ask && d.ask && <section className="cu-ask"><h4>Think about it</h4><p>{d.ask}</p></section>}
             <button type="button" className="cu-go" onClick={() => onGo(n)}>Start at line {n} →</button>
             <div className="ai-note">Written by AI from the text · AI makes mistakes · ask your rav</div>
+          </>}
           </>}
 </div>} />;
 }

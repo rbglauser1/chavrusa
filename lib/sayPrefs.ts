@@ -27,7 +27,6 @@ export const SAY_ITEMS: SayItem[] = [
   { id: 'l:Where it goes', icon: '⇄', label: 'Where it goes', group: 'Sources' },
   { id: 'bechina', icon: '📝', label: 'Bechina', group: 'Practice' }, // Nov 28: moved here from the ⋯ menu
   { id: 'l:By heart', icon: '🧠', label: 'By heart', group: 'Practice' },
-  { id: 'l:Where was I?', icon: '↩', label: 'Where was I?', group: 'Understand' },
   { id: 'l:Sit with me while I learn', icon: '🎙', label: 'Sit with me while I learn', group: 'Practice' },
   { id: 'p:Ask about the whole page', icon: '💬', label: 'Ask about the whole page', group: 'Practice' },
   { id: 'p:Review this passage', icon: '✓', label: 'Review this passage', group: 'Practice' },
